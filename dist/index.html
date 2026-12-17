@@ -32,7 +32,7 @@
   </form>
   <p>The tunnel computes how light travels through selected spacetime geometries and maps the energy density, expansion, or shift that goes with those geometries.</p>
   <dl>
-    <dt>Run an experiment</dt><dd>Choose a model and change its speed, radius, or wall scale. Turn on <strong>Compare two models</strong> to use the same launches and field scale in both panels.</dd>
+    <dt>Run an experiment</dt><dd>Choose a model and change its speed, radius, or wall scale. Turn on <strong>Compare two models</strong> to view each model with its own scale and photon settings.</dd>
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
@@ -50,12 +50,13 @@
 <aside class="controls" aria-label="Simulation controls">
   <h2>Configuration</h2>
   <label for="model">Spacetime model</label>
-  <select id="model"><option value="alcubierre">Alcubierre bubble</option><option value="natario">Natário bubble</option><option value="pocket">Van Den Broeck pocket</option><option value="shell">Ultrastatic comparison shell</option><option value="flat">Minkowski control</option><option value="custom">Custom equation</option></select>
+  <select id="model"><option value="alcubierre">Alcubierre bubble</option><option value="natario">Natário bubble</option><option value="pocket">Van Den Broeck pocket</option><option value="shell">Ultrastatic comparison shell</option><option value="gaussian">Alcubierre · Gaussian</option><option value="compact">Natário · compact wall</option><option value="flat">Minkowski control</option><option value="custom">Custom equation A</option></select>
   <label class="check compare-toggle"><input id="compare" type="checkbox"> Compare two models</label>
   <div id="comparison-controls" hidden>
     <label for="second-model">Comparison model</label>
-    <select id="second-model"><option value="alcubierre">Alcubierre bubble</option><option value="natario" selected>Natário bubble</option><option value="pocket">Van Den Broeck pocket</option><option value="shell">Ultrastatic comparison shell</option><option value="flat">Minkowski control</option><option value="custom">Custom equation</option></select>
-    <p id="comparison-note">Both views use the same coordinates, field scale, and photon launches.</p>
+    <select id="second-model"><option value="alcubierre">Alcubierre bubble</option><option value="natario" selected>Natário bubble</option><option value="pocket">Van Den Broeck pocket</option><option value="shell">Ultrastatic comparison shell</option><option value="gaussian">Alcubierre · Gaussian</option><option value="compact">Natário · compact wall</option><option value="flat">Minkowski control</option><option value="customB">Custom equation B</option></select>
+    <label><input type="checkbox" id="shared"> Share color scale and photon settings</label>
+    <p id="comparison-note">Independent scales keep each view stable. Enable sharing to compare colors directly across panels.</p>
   </div>
   <p id="model-note"></p>
   <a class="model-source-jump" href="#model-notes">Model equations and sources ↓</a>
@@ -84,7 +85,6 @@
   <p id="plot-error" role="alert" hidden></p>
   <p id="plot-progress" class="launch-note" role="status" hidden>Calculating spacetime fields… <button id="cancel-calculation" type="button">Cancel calculation</button></p>
   <div class="plots" id="plots"></div>
-  <div class="legend" id="field-legend"><span id="legend-title"></span><span id="legend-min"></span><span id="gradient"></span><span id="legend-max"></span><span id="clock-key" hidden><i aria-hidden="true"></i> No stationary clock</span><span class="ray-key">─ &nbsp; Null geodesics</span></div>
   <p class="launch-note" id="orbit-note" hidden>Drag to rotate or focus the view and use the arrow keys. The mesh samples the selected field at the reference radius. Readouts still use the meridional slice.</p>
   <p class="launch-note" id="clock-note" hidden>Each clock stays at a fixed position in the model coordinates. For moving models it travels with the bubble. For the presets, coordinate time is normalized to the distant lab. Custom profiles require a separate asymptotic check.</p>
   <p class="launch-note" id="nec-note" hidden>Moving bubbles show the lowest value among 198 sampled null directions per point. Click the 2D slice or use the <a href="#null-title">directional probe</a> to inspect a location.</p>
@@ -95,6 +95,7 @@
   <section class="plot">
     <h3 data-role="title" hidden></h3>
     <div class="viewport"><canvas role="img"></canvas><span class="slice" data-role="slice">z = 0</span></div>
+    <div class="legend"><span data-role="legend-title"></span><span data-role="legend-min"></span><span data-role="gradient"></span><span data-role="legend-max"></span><span data-role="clock-key" hidden><i aria-hidden="true"></i> No stationary clock</span><span class="ray-key">─ &nbsp; Null geodesics</span></div>
     <div class="readouts">
       <div><span>CENTER CLOCK</span><strong data-role="clock"></strong><small data-role="clock-note"></small><small data-role="clock-range" hidden></small></div>
       <div><span>PROPER VOLUME · r ≤ R</span><strong data-role="volume"></strong><small>Constant-t slice · ℓ³</small></div>
@@ -123,7 +124,9 @@
       <p>Use smooth profiles near the region of interest. The editor samples the domain and uses finite differences. Very narrow features can fall between samples. Custom profiles may change the exterior geometry and photon entry behavior.</p>
     </details>
     <div class="editor-actions">
-      <button type="submit">Apply custom equation</button>
+      <button type="submit">Apply to primary (A)</button>
+      <button type="submit" id="apply-second">Apply to comparison (B)</button>
+      <button type="button" id="edit-second">Load comparison</button>
       <button type="button" id="load-preset">Load family preset</button>
     </div>
     <p id="equation-status" role="status"></p>

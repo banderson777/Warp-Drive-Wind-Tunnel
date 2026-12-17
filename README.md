@@ -63,7 +63,9 @@ Use the field legend for units and signs. For signed maps, purple indicates nega
 
 ## Comparison experiments
 
-Enable **Compare two models** and choose the comparison metric. Both panels use the same coordinate domain, field units and color scale. They share the ray launch positions, initial momenta and integrator time step. A translating metric at or above light speed switches both beams to launch from the right. The common constraints match coordinates and momenta across these geometries. They do not imply that physical rulers or distant observer frames agree across all metrics.
+Enable **Compare two models** and choose the comparison metric. Each panel has its own legend, photon launch direction and integration step by default. With the same field, sliders, camera and animation phase, changing the second model leaves the first image unchanged. Compare numeric legends before interpreting color intensity. Clock rates always use 0–1.
+
+Enable **Share color scale and photon settings** for direct color comparisons. Both panels then use the largest absolute field magnitude and smaller time step. If either model requires right-side entry, both beams enter from the right. This can change the first image when the second model changes. Saved experiments record the mode and integration settings. Older two-model files reopen in shared mode.
 
 Compare Alcubierre and Natário at the default settings in the Expansion layer, then switch to Energy density. Natário has zero expansion while its wall still has negative Eulerian density. The Local NEC layer is available in comparison mode when both metrics support it.
 
@@ -85,7 +87,9 @@ The separate **Shell experiments** display **Lapse deficit** as $1-N$, where $N$
 
 ## Custom equations
 
-Choose **Edit equations** to load an editable copy of the active model, or select a metric family in the editor. Change the radial expression and click **Apply custom equation**. The applied profile appears as **Custom equation** in both model selectors, so it can be compared with the built-in preset at the same slider values. The browser saves the last applied expressions locally when storage is available.
+Choose **Edit equations** to copy the primary model or **Load comparison** to copy the second. Edit the formula and choose **Apply to primary (A)** or **Apply to comparison (B)**. Applying B enables comparison. Both slots share sliders and retain independent formulas in browser storage and experiment files. Older single-formula experiments initialize both slots from their saved equation.
+
+Two simulator variations use the custom solver and its sampled diagnostics. **Alcubierre · Gaussian** uses `exp(-(r/R)^2)` with R the 1/e radius and no physical dependence on w (w still affects numerical steps). **Natário · compact wall** uses `1-smooth5((r-R+w/2)/w)` as the vector potential profile. Its first two derivatives match the constant regions at the edges. Compare expansion and density at the same R and speed. The linked papers describe the metric families. These profile choices are illustrative and do not establish physical feasibility.
 
 | Metric family | Editable functions |
 | --- | --- |

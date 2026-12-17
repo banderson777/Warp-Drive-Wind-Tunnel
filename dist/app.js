@@ -95,13 +95,32 @@ try{
   // Local storage may be disabled or contain an earlier invalid draft.
 }
 
+let customB=custom;
+try{
+  const saved=JSON.parse(localStorage.getItem(storageKey+'-B'));
+  if(saved) customB=WarpEquations.create(saved.family,saved.formulas);
+}catch{/* Storage is optional. */}
+const variants={
+  gaussian:WarpEquations.create('alcubierre',{f:'exp(-(r/R)^2)'}),
+  compact:WarpEquations.create('natario',{f:'1-smooth5((r-R+w/2)/w)'})
+};
+const variantNotes={
+  gaussian:'Gaussian axial shift. R is the 1/e radius. The profile has an infinite tail and no wall-width parameter.',
+  compact:'Divergence-free shift from a quintic potential. The transition spans R − w/2 to R + w/2.'
+};
+function profileFor(id,a=custom,b=customB){
+  return id==='custom'?a:id==='customB'?b:variants[id];
+}
+function modelLabel(id){
+  return document.querySelector('#model option[value="'+id+'"],#second-model option[value="'+id+'"]').textContent;
+}
 function currentValues(){
   return Object.fromEntries(inputs.map(id=>[id,Number(byId(id).value)]));
 }
-function settingsFor(model,values,profile=custom){
-  const family=model==='custom'?profile.family:model;
+function settingsFor(model,values,a=custom,b=customB){
+  const profile=profileFor(model,a,b), family=profile?.family || model;
   return {...values,model:family,speed:['flat','shell'].includes(family)?0:values.speed,
-    ...(model==='custom'?{custom:profile}: {})};
+    ...(profile?{custom:profile}: {})};
 }
 function loadEditor(family,formulas){
   byId('equation-family').value=family;
@@ -142,9 +161,8 @@ function traceOptions(settings){
   return {direction:Math.min(...settings.map(Warp.rayDirection)),
     dt:Math.min(...settings.map(Warp.rayTimeStep)),maxSteps:2300};
 }
-function panelJobs(settings,field,rays){
-  const options=traceOptions(settings);
-  return settings.map(s=>panelJob(s,field,rays,options));
+function panelJobs(settings,field,rays,shared=byId('shared').checked){
+  return settings.map(s=>panelJob(s,field,rays,traceOptions(shared?settings:[s])));
 }
 async function getPanelData(jobs,signal){
   const results=[];
@@ -166,22 +184,27 @@ async function getPanelData(jobs,signal){
 async function applyEquation(event){
   event.preventDefault();
   const status=byId('equation-status'), controller=beginTransaction();
-  const comparing=byId('compare').checked;
-  const replacePrimary=!comparing || byId('second-model').value!=='custom';
-  const selected=[replacePrimary?'custom':byId('model').value];
-  if(comparing) selected.push(byId('second-model').value);
+  const second=event.submitter===byId('apply-second');
+  const selected=[second?byId('model').value:'custom'];
+  if(second || byId('compare').checked) selected.push(second?'customB':byId('second-model').value);
   try{
     const family=byId('equation-family').value;
     const candidate=WarpEquations.create(family,Object.fromEntries(new FormData(event.currentTarget)));
-    const values=currentValues(), settings=selected.map(id=>settingsFor(id,values,candidate));
+    const values=currentValues(), settings=selected.map(id=>settingsFor(id,values,second?custom:candidate,second?candidate:customB));
     const field=layer==='nec' && settings.some(s=>!WarpNec.supported(s))?'rho':layer;
     status.classList.remove('error');
     status.textContent='Validating the equation and calculating the view…';
     await getPanelData(panelJobs(settings,field,byId('rays').checked),controller.signal);
     if(controller.signal.aborted) throw cancelled();
-    custom=candidate;
-    try{localStorage.setItem(storageKey,JSON.stringify(candidate));}catch(error){/* Storage is optional. */}
-    if(replacePrimary) byId('model').value='custom';
+    if(second){
+      customB=candidate;
+      byId('compare').checked=true;
+      byId('second-model').value='customB';
+    }else{
+      custom=candidate;
+      byId('model').value='custom';
+    }
+    try{localStorage.setItem(storageKey+(second?'-B':''),JSON.stringify(candidate));}catch(error){/* Storage is optional. */}
     status.textContent='Applied to the tunnel. Adjust the sliders or compare with a preset.';
     queue();
   }catch(error){
@@ -213,19 +236,21 @@ async function update(signal){
   byId('plots').classList.toggle('comparing',comparing);
   panels[1].element.hidden=!comparing;
   for(const id of inputs){
-    const needed=settings.some(s=>{
+    const needed=settings.some((s,i)=>{
       if(s.model==='flat') return false;
       if(id==='speed') return s.model!=='shell';
-      if(id==='compactness') return s.model==='shell' || Boolean(s.custom);
+      if(id==='width' && selected[i]==='gaussian') return false;
+      if(id==='compactness') return s.model==='shell' || (s.custom && !variants[selected[i]]);
       return true;
     });
     byId(id+'-row').hidden=!needed;
     byId(id+'-out').textContent=values[id].toFixed(2)+({speed:' c',radius:' ℓ',width:' ℓ',compactness:''}[id]);
   }
-  byId('model-note').textContent=primary==='custom'?'Custom profile · '+custom.family:models[primary][0];
+  byId('model-note').textContent=variantNotes[primary] || (primary==='custom'?'Custom profile · '+custom.family:models[primary][0]);
   const {direction}=jobs[0].options;
   byId('launch-note').hidden=!comparing || !traceEnabled;
-  byId('launch-note').textContent=direction===1?'Photons enter both views from the left.':'Photons enter both views from the right at the selected bubble speed.';
+  byId('launch-note').textContent=comparing && jobs[1].options.direction!==direction?
+    'Photon entry · primary from the '+(direction===1?'left, comparison from the right.':'right, comparison from the left.'):direction===1?'Photons enter both views from the left.':'Photons enter both views from the right at the selected bubble speed.';
   for(const [index,panel] of active.entries()){
     const snapshot=settings[index], model=snapshot.model;
     const title=byId(index?'second-model':'model').selectedOptions[0].textContent;
@@ -267,7 +292,7 @@ async function update(signal){
       clockRange.textContent='Inside reference radius: '+range+
         (insideUnavailable && insideMin!==Infinity?' · some positions unavailable':'')+'.';
     }
-    if(snapshot.custom){
+    if(snapshot.custom && !vacuum){
       const violation=snapshot.model==='shell'?panel.samples.minNec < -1e-10:panel.samples.minRho < -1e-10;
       panel.get('condition').textContent=violation?(snapshot.model==='shell'?'NEC violated':'WEC violated'):'Undetermined';
       panel.get('condition-note').textContent=violation?'Negative value on the sampled slice.':'Sampling alone cannot certify energy conditions.';
@@ -278,45 +303,60 @@ async function update(signal){
     button.disabled=button.dataset.field==='nec' && !supportsNEC;
     button.setAttribute('aria-pressed',button.dataset.field===layer);
   }
-  const negativeValues=active.some(p=>p.samples.min<0), positiveValues=active.some(p=>p.samples.max>0);
-  const clock=layer==='clock';
-  const limit=clock?1:Math.max(...active.map(p=>Math.max(-p.samples.min,p.samples.max)));
-  byId('clock-note').hidden=!clock;
+  byId('clock-note').hidden=field!=='clock';
   byId('nec-note').hidden=field!=='nec' || !settings.some(WarpNec.moving);
-  byId('clock-key').hidden=!clock || !active.some(p=>p.samples.unavailable);
-
-  byId('legend-title').textContent=(comparing?'Shared scale · ':'')+fieldNames[layer];
-  byId('legend-min').textContent=scientific(negativeValues?-limit:0);
-  byId('legend-max').textContent=scientific(clock || positiveValues?limit:0);
-  byId('gradient').style.background=clock?'linear-gradient(90deg,#080f1c,#3fe0cd)':negativeValues && positiveValues?'linear-gradient(90deg,#e76ff7,#080f1c,#3fe0cd)':negativeValues?'linear-gradient(90deg,#e76ff7,#080f1c)':positiveValues?'linear-gradient(90deg,#080f1c,#3fe0cd)':'#28364d';
+  const shared=comparing && byId('shared').checked;
   byId('plots').hidden=false;
-  byId('field-legend').hidden=false;
   for(const panel of active){
-    colorize(panel,limit);
+    setScale(panel,shared?active:[panel],shared);
     resize(panel);
     paint(panel);
   }
   document.dispatchEvent(new Event('tunnel-settings'));
 }
+function setScale(panel,group,shared){
+  const field=panel.field;
+  // The radius-R mesh can hit extrema between slice pixels.
+  const surface=[];
+  if(in3D) for(const {samples,snapshot} of group){
+    if(snapshot.model==='flat') continue;
+    samples.surface ??= Array.from({length:15},(_,i)=>{
+      const angle=Math.PI*i/14, x=snapshot.radius*Math.cos(angle), y=snapshot.radius*Math.sin(angle);
+      return field==='clock'?Warp.clockRate(x,y,snapshot):Warp.field(x,y,snapshot)[field];
+    });
+    surface.push(...samples.surface);
+  }
+  const negativeValues=group.some(p=>p.samples.min<0) || surface.some(v=>v<0);
+  const positiveValues=group.some(p=>p.samples.max>0) || surface.some(v=>v>0);
+  const clock=layer==='clock';
+  const limit=clock?1:Math.max(...surface.map(Math.abs),...group.map(p=>Math.max(-p.samples.min,p.samples.max)));
+  panel.get('clock-key').hidden=!clock || (!group.some(p=>p.samples.unavailable) && !surface.includes(null));
+
+  panel.get('legend-title').textContent=(shared?'Shared scale · ':'')+fieldNames[layer];
+  panel.get('legend-min').textContent=scientific(negativeValues?-limit:0);
+  panel.get('legend-max').textContent=scientific(clock || positiveValues?limit:0);
+  panel.get('gradient').style.background=clock?'linear-gradient(90deg,#080f1c,#3fe0cd)':negativeValues && positiveValues?'linear-gradient(90deg,#e76ff7,#080f1c,#3fe0cd)':negativeValues?'linear-gradient(90deg,#e76ff7,#080f1c)':positiveValues?'linear-gradient(90deg,#080f1c,#3fe0cd)':'#28364d';
+  colorize(panel,limit);
+}
 function updateEquations(selected){
-  const key=JSON.stringify([selected,custom.family,custom.formulas]);
+  const key=JSON.stringify([selected,custom,customB]);
   if(key===metric) return;
   metric=key;
   const sections=[...new Set(selected)].map(model=>{
-    const family=model==='custom'?custom.family:model;
+    const profile=profileFor(model), family=profile?.family || model;
     const [,,,equation,interpretation]=models[family];
     const section=document.createElement('section'), formula=document.createElement('p'), explanation=document.createElement('p');
     if(selected.length>1){
       const heading=document.createElement('h3');
-      heading.textContent=Array.from(byId('model').options).find(option=>option.value===model).textContent;
+      heading.textContent=modelLabel(model);
       section.append(heading);
     }
     formula.className='formula';
     formula.textContent=equation;
-    explanation.textContent=model==='custom'?'The metric family uses the applied radial functions below.':interpretation;
+    explanation.textContent=variantNotes[model]?variantNotes[model]+' Simulator variation of the cited family.':profile?'Applied radial functions for '+family+'.':interpretation;
     section.append(formula,explanation);
-    if(model==='custom'){
-      for(const [name,expression] of Object.entries(custom.formulas)){
+    if(profile){
+      for(const [name,expression] of Object.entries(profile.formulas)){
         const line=document.createElement('p');
         line.className='formula';
         line.textContent=name+'(r) = '+expression;
@@ -482,7 +522,7 @@ function queue(){
     scheduled=false;
     const controller=new AbortController();
     renderController=controller;
-    const error=byId('plot-error'), plots=byId('plots'), legend=byId('field-legend');
+    const error=byId('plot-error'), plots=byId('plots');
     try{
       await update(controller.signal);
       if(!controller.signal.aborted) error.hidden=true;
@@ -491,7 +531,6 @@ function queue(){
       error.textContent='The tunnel could not evaluate these settings. '+cause.message;
       error.hidden=false;
       plots.hidden=true;
-      legend.hidden=true;
       byId('launch-note').hidden=true;
       byId('clock-note').hidden=true;
       byId('nec-note').hidden=true;
@@ -529,7 +568,7 @@ function animate(now){
   }
   requestAnimationFrame(animate);
 }
-for(const id of [...inputs,'model','compare','second-model','rays','grid']) byId(id).addEventListener('input',()=>{cancelTransaction();queue();});
+for(const id of [...inputs,'model','compare','second-model','shared','rays','grid']) byId(id).addEventListener('input',()=>{cancelTransaction();queue();});
 for(const button of document.querySelectorAll('[data-field]')) button.addEventListener('click',()=>{cancelTransaction();layer=button.dataset.field;queue();});
 byId('pause').addEventListener('click',()=>{paused=!paused;setPause();});
 byId('cancel-calculation').addEventListener('click',()=>{
@@ -539,7 +578,6 @@ byId('cancel-calculation').addEventListener('click',()=>{
   error.textContent='Calculation cancelled. Change a setting to try again.';
   error.hidden=false;
   byId('plots').hidden=true;
-  byId('field-legend').hidden=true;
 });
 byId('reset').addEventListener('click',()=>{
   cancelTransaction();
@@ -547,6 +585,7 @@ byId('reset').addEventListener('click',()=>{
   byId('model').value='alcubierre';
   byId('second-model').value='natario';
   byId('compare').checked=false;
+  byId('shared').checked=false;
   for(const id of ['rays','grid']) byId(id).checked=true;
   paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
   Object.assign(camera,WarpView3D.defaultCamera);
@@ -569,13 +608,15 @@ byId('load-preset').addEventListener('click',()=>{
   const family=byId('equation-family').value;
   loadEditor(family,WarpEquations.defaults[family]);
 });
-byId('edit-model').addEventListener('click',()=>{
+function editSelection(id){
   cancelTransaction();
-  const selected=byId('model').value;
-  if(selected==='custom') loadEditor(custom.family,custom.formulas);
+  const selected=byId(id).value, profile=profileFor(selected);
+  if(profile) loadEditor(profile.family,profile.formulas);
   else if(selected!=='flat') loadEditor(selected,WarpEquations.defaults[selected]);
   else loadEditor('alcubierre',{f:'0'});
-});
+}
+byId('edit-model').addEventListener('click',()=>editSelection('model'));
+byId('edit-second').addEventListener('click',()=>editSelection('second-model'));
 loadEditor(custom.family,custom.formulas);
 byId('open-help').addEventListener('click',()=>byId('sim-help').showModal());
 byId('view-space').addEventListener('click',()=>{cancelTransaction();setView(true);});

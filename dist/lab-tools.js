@@ -1,13 +1,14 @@
 'use strict';
 (() => {
   const version=1, observer='fixed-model-coordinate';
-  const modelNames=id=>Array.from(byId('model').options).find(o=>o.value===id).textContent;
+  const modelNames=modelLabel;
   const activeIds=()=>[byId('model').value,...(byId('compare').checked?[byId('second-model').value]:[])];
   const activeSettings=()=>activeIds().map(id=>settingsFor(id,currentValues()));
-  function numericalSettings(settings){
+  function numericalSettings(settings,shared){
+    const perPanel=!shared && settings.length>1;
     return {extent,aspect,fieldGrid:[200,Math.round(200/aspect)],
-      photonIntegrator:'RK4',dt:Math.min(...settings.map(Warp.rayTimeStep)),
-      direction:Math.min(...settings.map(Warp.rayDirection)),maxSteps:2300};
+      photonIntegrator:'RK4',dt:perPanel?settings.map(Warp.rayTimeStep):Math.min(...settings.map(Warp.rayTimeStep)),
+      direction:perPanel?settings.map(Warp.rayDirection):Math.min(...settings.map(Warp.rayDirection)),maxSteps:2300};
   }
 
   function snapshot(){
@@ -17,14 +18,15 @@
       field:layer,view:in3D?'3d':'2d',camera:{...camera},
       rays:byId('rays').checked,grid:byId('grid').checked,
       custom:{family:custom.family,formulas:custom.formulas},
-      numerical:numericalSettings(activeSettings())};
+      customB:{family:customB.family,formulas:customB.formulas},
+      shared:byId('shared').checked,numerical:numericalSettings(activeSettings(),byId('shared').checked)};
   }
 
   async function restore(run,signal){
     if(!run || run.format!=='warp-drive-wind-tunnel' || run.version!==version || run.observer!==observer)
       throw Error('Choose a version 1 Warp Drive Wind Tunnel experiment.');
-    const allowed=[...Object.keys(models),'custom'];
-    if(!Array.isArray(run.models) || run.models.length!==2 || !run.models.every(m=>allowed.includes(m)) ||
+    const allowed=[...Object.keys(models),...Object.keys(variants),'custom'];
+    if(!Array.isArray(run.models) || run.models.length!==2 || !run.models.every((m,i)=>allowed.includes(m) || (i===1 && m==='customB' && !!run.customB)) ||
       (typeof run.field!=='string' || !Object.prototype.hasOwnProperty.call(fieldNames,run.field)) || !['2d','3d'].includes(run.view) ||
       !['compare','rays','grid'].every(k=>typeof run[k]==='boolean')) throw Error('The experiment settings are incomplete.');
     for(const id of inputs){
@@ -37,24 +39,30 @@
       Math.abs(run.camera.pitch)>1.5) throw Error('Invalid camera angles.');
     if(!run.custom || !run.custom.formulas) throw Error('The custom equation data is missing.');
     const candidate=WarpEquations.create(run.custom.family,run.custom.formulas);
-    const selected=run.compare?run.models:run.models.slice(0,1);
+    const candidateB=run.customB?WarpEquations.create(run.customB.family,run.customB.formulas):candidate;
+    const second=run.models[1]==='custom'?'customB':run.models[1];
+    const selected=run.compare?[run.models[0],second]:run.models.slice(0,1);
     const parameters=Object.fromEntries(inputs.map(id=>[id,run.parameters[id]]));
-    const settings=selected.map(id=>settingsFor(id,parameters,candidate));
+    const settings=selected.map(id=>settingsFor(id,parameters,candidate,candidateB));
     if(run.field==='nec' && settings.some(s=>!WarpNec.supported(s))) throw Error('Local NEC is unavailable for these models.');
-    const expected=numericalSettings(settings);
+    const shared=run.shared===undefined?run.compare:run.shared;
+    if(typeof shared!=='boolean') throw Error('Invalid comparison mode.');
+    const expected=numericalSettings(settings,shared);
     const actual=run.numerical;
     if(!actual || !Object.keys(expected).every(key=>JSON.stringify(expected[key])===JSON.stringify(actual[key])))
       throw Error('The recorded numerical settings do not match this experiment version.');
-    await getPanelData(panelJobs(settings,run.field,run.rays),signal);
+    await getPanelData(panelJobs(settings,run.field,run.rays,shared),signal);
     if(signal.aborted) throw cancelled();
     custom=candidate;
+    customB=candidateB;
     loadEditor(custom.family,custom.formulas);
     // Imported profiles are session-local. Only an explicit editor apply saves a profile.
 
     for(const id of inputs) byId(id).value=run.parameters[id];
     byId('model').value=run.models[0];
-    byId('second-model').value=run.models[1];
+    byId('second-model').value=second;
     for(const key of ['compare','rays','grid']) byId(key).checked=run[key];
+    byId('shared').checked=shared;
     layer=run.field;
     camera.yaw=run.camera.yaw%(2*Math.PI);
     camera.pitch=run.camera.pitch;
@@ -113,7 +121,7 @@
       const jobs=panelJobs(settings,field,rays);
       status('Preparing export…');
       const data=await getPanelData(jobs);
-      callback({ids,data,field,rays,dt:jobs[0].options.dt});
+      callback({ids,data,field,rays,dt:jobs.map(job=>job.options.dt)});
     }catch(error){status(error.message,true);}
     finally{
       exporting=false;
@@ -137,7 +145,7 @@
     const rows=['panel,model,ray,step,t_l,x_l,y_l,z_l'];
     for(const [i,{trace}] of data.entries())
       for(const [ray,{path}] of trace.entries())
-        for(const [step,[x,y]] of path.entries()) rows.push([i+1,ids[i],ray,step,step*dt,x,y,0].join(','));
+        for(const [step,[x,y]] of path.entries()) rows.push([i+1,ids[i],ray,step,step*dt[i],x,y,0].join(','));
     download('warp-photons.csv',rows.join('\n')+'\n','text/csv');
     status('Exported the underlying meridional photon paths.');
   }));
@@ -185,7 +193,7 @@
   byId('cancel-numerics').addEventListener('click',()=>{if(numericController) numericController.abort();});
   byId('run-numerics').addEventListener('click',async()=>{
     const node=byId('numerics-results'), button=byId('run-numerics'), cancel=byId('cancel-numerics');
-    const ids=activeIds(), settings=activeSettings(), options=traceOptions(settings);
+    const ids=activeIds(), settings=activeSettings(), shared=byId('shared').checked;
     const controller=new AbortController();
     numericController=controller;
     button.disabled=true;
@@ -194,7 +202,7 @@
     const results=[];
     try{
       for(const s of settings){
-        const job={...panelJob(s,layer,true,options),kind:'numerics'};
+        const job={...panelJob(s,layer,true,traceOptions(shared?settings:[s])),kind:'numerics'};
         results.push(await WarpCompute.run(job,controller.signal));
       }
       node.replaceChildren();

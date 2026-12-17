@@ -45,7 +45,7 @@ button:disabled{opacity:.4}
 canvas{width:100%;height:auto;aspect-ratio:1.93;display:block}
 .slice{position:absolute;right:12px;top:10px;padding:3px 8px;border:1px solid var(--line);background:#0c1425cc;border-radius:5px;color:var(--muted);font:400 .68rem var(--mono);pointer-events:none}
 .legend{padding:10px 15px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;color:var(--muted);font:400 .67rem var(--mono)}
-#gradient{height:8px;border:1px solid #506078;border-radius:5px;width:100px}
+[data-role="gradient"]{height:8px;border:1px solid #506078;border-radius:5px;width:100px}
 .ray-key{margin-left:auto;color:#9ae9fd}
 .readouts{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
 .readouts>div{padding:13px 15px;min-width:0}
@@ -140,7 +140,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 .orbit canvas{touch-action:none;cursor:grab}
 .orbit canvas.dragging{cursor:grabbing}
 .orbit canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
-#clock-key i{display:inline-block;width:12px;height:9px;margin-right:3px;border:1px solid #aa743c;background:repeating-linear-gradient(135deg,#8d5b28 0 2px,#33231e 2px 4px)}
+[data-role="clock-key"] i{display:inline-block;width:12px;height:9px;margin-right:3px;border:1px solid #aa743c;background:repeating-linear-gradient(135deg,#8d5b28 0 2px,#33231e 2px 4px)}
 .readouts{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1200px){.plots.comparing .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:630px){.readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
