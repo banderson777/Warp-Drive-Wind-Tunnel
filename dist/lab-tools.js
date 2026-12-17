@@ -3,8 +3,9 @@
   const version=1, observer='fixed-model-coordinate';
   const modelNames=modelLabel;
   const activeIds=()=>[byId('model').value,...(byId('compare').checked?[byId('second-model').value]:[])];
-  const activeSettings=()=>activeIds().map(id=>settingsFor(id,currentValues()));
+  const activeSettings=()=>activeIds().map((id,i)=>settingsFor(id,currentValues(),custom,customB,i));
   function numericalSettings(settings,shared){
+    if(settings.some(s=>s.tensor))return {panels:settings.map(s=>s.tensor?MetricPanels.numeric(s.model):numericalSettings([s],false))};
     const perPanel=!shared && settings.length>1;
     return {extent,aspect,fieldGrid:[200,Math.round(200/aspect)],
       photonIntegrator:'RK4',dt:perPanel?settings.map(Warp.rayTimeStep):Math.min(...settings.map(Warp.rayTimeStep)),
@@ -13,6 +14,7 @@
 
   function snapshot(){
     return {format:'warp-drive-wind-tunnel',version,observer,
+      metricParameters:MetricPanels.parameters(),
       models:[byId('model').value,byId('second-model').value],
       compare:byId('compare').checked,parameters:currentValues(),
       field:layer,view:in3D?'3d':'2d',camera:{...camera},
@@ -25,7 +27,7 @@
   async function restore(run,signal){
     if(!run || run.format!=='warp-drive-wind-tunnel' || run.version!==version || run.observer!==observer)
       throw Error('Choose a version 1 Warp Drive Wind Tunnel experiment.');
-    const allowed=[...Object.keys(models),...Object.keys(variants),'custom'];
+    const allowed=[...Object.keys(models),...Object.keys(variants),...MetricPanels.cases.keys(),'custom'];
     if(!Array.isArray(run.models) || run.models.length!==2 || !run.models.every((m,i)=>allowed.includes(m) || (i===1 && m==='customB' && !!run.customB)) ||
       (typeof run.field!=='string' || !Object.prototype.hasOwnProperty.call(fieldNames,run.field)) || !['2d','3d'].includes(run.view) ||
       !['compare','rays','grid'].every(k=>typeof run[k]==='boolean')) throw Error('The experiment settings are incomplete.');
@@ -43,8 +45,9 @@
     const second=run.models[1]==='custom'?'customB':run.models[1];
     const selected=run.compare?[run.models[0],second]:run.models.slice(0,1);
     const parameters=Object.fromEntries(inputs.map(id=>[id,run.parameters[id]]));
-    const settings=selected.map(id=>settingsFor(id,parameters,candidate,candidateB));
-    if(run.field==='nec' && settings.some(s=>!WarpNec.supported(s))) throw Error('Local NEC is unavailable for these models.');
+    const settings=selected.map((id,i)=>settingsFor(id,parameters,candidate,candidateB,i,run.metricParameters||[]));
+    if(!MetricPanels.supported(settings,run.field))throw Error('Field unavailable for this pair.');
+    if(MetricPanels.cases.has(second)&&!run.compare)MetricPanels.settings(second,1,run.metricParameters||[]);
     const shared=run.shared===undefined?run.compare:run.shared;
     if(typeof shared!=='boolean') throw Error('Invalid comparison mode.');
     const expected=numericalSettings(settings,shared);
@@ -63,6 +66,7 @@
     byId('second-model').value=second;
     for(const key of ['compare','rays','grid']) byId(key).checked=run[key];
     byId('shared').checked=shared;
+    MetricPanels.sync(run.metricParameters||[]);
     layer=run.field;
     camera.yaw=run.camera.yaw%(2*Math.PI);
     camera.pitch=run.camera.pitch;
@@ -129,11 +133,12 @@
     }
   }
   byId('export-field').addEventListener('click',()=>exported(({ids,data,field})=>{
-    const rows=['panel,model,x_l,y_l,z_l,field,value'];
+    const rows=[data.some(d=>d.samples.box)?'panel,model,x,y,z,field,value':'panel,model,x_l,y_l,z_l,field,value'];
     for(const [i,{samples}] of data.entries()){
       const {nx,ny,values}=samples;
+      const [l,r,b,t]=samples.box||[-extent,extent,-vertical,vertical];
       for(const [j,value] of values.entries()){
-        const x=(2*(j%nx+.5)/nx-1)*extent, y=(1-2*(Math.floor(j/nx)+.5)/ny)*vertical;
+        const x=l+(r-l)*(j%nx+.5)/nx, y=t-(t-b)*(Math.floor(j/nx)+.5)/ny;
         rows.push([i+1,ids[i],x,y,0,field,Number.isFinite(value)?value:''].join(','));
       }
     }
@@ -142,12 +147,12 @@
   }));
   byId('export-rays').addEventListener('click',()=>exported(({ids,data,rays,dt})=>{
     if(!rays) throw Error('Turn on Trace photon paths before exporting photon data.');
-    const rows=['panel,model,ray,step,t_l,x_l,y_l,z_l'];
+    const rows=[data.some(d=>d.samples.box)?'panel,model,ray,step,t,x,y,z':'panel,model,ray,step,t_l,x_l,y_l,z_l'];
     for(const [i,{trace}] of data.entries())
       for(const [ray,{path}] of trace.entries())
-        for(const [step,[x,y]] of path.entries()) rows.push([i+1,ids[i],ray,step,step*dt[i],x,y,0].join(','));
+        for(const [step,[x,y,z,time]] of path.entries()) rows.push([i+1,ids[i],ray,step,data[i].samples.box?time:step*dt[i],x,y,data[i].samples.box?z:0].join(','));
     download('warp-photons.csv',rows.join('\n')+'\n','text/csv');
-    status('Exported the underlying meridional photon paths.');
+    status('Exported photon paths including all sampled launch depths.');
   }));
 
   const lessons={

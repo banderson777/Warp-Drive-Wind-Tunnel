@@ -18,7 +18,7 @@ The calculation and packaged research data work offline. The simulator uses syst
 
 ## Metric Lab
 
-Open **Metric Lab** in the top navigation. Select a geometry, field and particle type. Choose **Calculate slice**. Click a point or use the x and y boxes to inspect the metric, curvature and local observer diagnostics. The original two-panel wind tunnel and this single-chart laboratory run independently. The latter shows a 2D projection of 4D geodesics. The angular coordinates in some presets are dimensionless. Screen distances are coordinate differences.
+Open **Metric Lab** in the top navigation. Select a geometry, field and particle type. Choose **Calculate slice**. Click a point or use the x and y boxes to inspect the metric, curvature and local observer diagnostics. All ten presets are also available in both main wind tunnel selectors. The standalone editor retains its own draft and controls. The latter shows a 2D projection of 4D geodesics. The angular coordinates in some presets are dimensionless. Screen distances are coordinate differences.
 
 Try the wormhole at x = y = 0. Its unit stationary clock coexists with negative radial null contraction. Then select the corridor and change t from −1 to 6. A negative g₁₁ in the interior changes which observers can be defined on constant-time slices. For the dynamic preset compare t = −3, 0 and 3 with paths off, then trace photons from t = −3. The paths encounter later geometry during their flight.
 
@@ -97,6 +97,22 @@ Use the field legend for units and signs. For signed maps, purple indicates nega
 **Min. Eulerian density** is a sampled slice minimum. **Energy condition** gives the built-in condition result or a sampled result for custom profiles. An undetermined result leaves the condition open. **Ray integration** reports the largest absolute change in stationary photon Hamiltonian normalized by the larger of 1 or the initial Hamiltonian magnitude. Finite ray-integration time can truncate paths. The **Center clock** and the interior range are described under [Clock rates](#clock-rates).
 
 ## Comparison experiments
+
+### Side-by-side Metric Lab charts
+
+1. Under **Spacetime model**, scroll to **Metric Lab** and choose a geometry. Enable **Compare two models**. Both selectors include the ten presets, so either panel can use an original wind tunnel model or a Metric Lab chart.
+2. Try **Formation and collapse** in both panels with time 0 in A and 3 in B. Confirm each numeric edit by pressing Enter or leaving the field. Each chart has its own parameters. Switching a chart resets its preset values. The original sliders affect only original wind tunnel models.
+3. Choose **2D slice** or **3D view**. Drag either plot or focus it and use the arrow keys to rotate both. **Reset angle** restores the initial camera. Pause to compare the same animation phase.
+4. Use **Clock rate** or **Energy density** for mixed comparisons. If every active panel uses Metric Lab, **Ricci scalar** and **Cross term g₀₁** are also available. Selecting a pair that cannot show the current layer switches to density. The rocket exterior uses null time slices, so Eulerian density is undefined. Choose the clock layer for that chart. Amber also flags invalid chart samples.
+5. Use **Save experiment** to preserve both parameter sets, the selected field and camera. **Field CSV** contains z = 0 samples. **Photon CSV** includes every launch depth and actual coordinate times. Tensor chart coordinates can be angular. The model identifiers metric-0 to metric-9 follow the preset table above. The main selectors use the distributed preset equations. For arbitrary edited tensors, massive particles, the Bach probe and point convergence tests use the standalone Metric Lab.
+
+The main tensor slice uses 80 × 48 cell centers. Cartesian bounds match the original tunnel. The rocket and throat keep their own radial and angular ranges. Rotatable tensor views sample three orthogonal coordinate sections at z = 0, y = 0 and the x midpoint. Dots encode the field, with opacity increasing with magnitude. The displayed box scales each coordinate range to fit. This is a chart visualization, not an isometric embedding or a spherical shell. The wormhole’s azimuth and rocket’s azimuth span ±π. The original models retain their radius-R mesh.
+
+Nine photon launches start on z = 0 and three more at each of two off-plane depths (±28% of the half-depth). The latter appear in 3D. Integration uses the Metric Lab conventions above. Animation markers advance by integration sample, not by a shared physical clock. With tensor models present, the optional shared setting links color scales only. Observer definitions, launch conditions and coordinates may differ. In particular, the fixed-coordinate clock in a moving chart need not describe the same worldline as one in a stationary chart. Read the chart labels before comparing numbers.
+
+Run **node metric-comparison-test.cjs** with the same Playwright setup described above to check all presets in pairs, linked rotation, independent parameters, mixed-model image stability, experiment reload and photon export.
+
+### Original wind tunnel comparisons
 
 Enable **Compare two models** and choose the comparison metric. Each panel has its own legend, photon launch direction and integration step by default. With the same field, sliders, camera and animation phase, changing the second model leaves the first image unchanged. Compare numeric legends before interpreting color intensity. Clock rates always use 0–1.
 

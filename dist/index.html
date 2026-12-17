@@ -17,6 +17,7 @@
 <script defer src="compute-core.js"></script>
 <script defer src="compute-client.js"></script>
 <script defer src="view3d.js"></script>
+<script defer src="metric-panels.js"></script>
 <script defer src="app.js"></script>
 <script defer src="research-data.js"></script>
 <script defer src="research-rotation.js"></script>
@@ -39,6 +40,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>Compare metrics</dt><dd>Choose a Metric Lab preset in either tunnel selector. Each has independent settings. Drag either 3D plot to orbit both charts. Compare clock rates or density, and check the coordinate ranges below each plot.</dd>
     <dt>Metric Lab</dt><dd>Select a spacetime, inspect or edit its ten components and run a slice. Click a point to inspect curvature. The lab has independent coordinates and controls.</dd>
     <dt>Explore the research</dt><dd>Use <strong>Edit equations</strong> to try a custom radial profile. <strong>Shell experiments</strong> shows the separate matter-shell studies. <strong>Model equations and sources</strong> explains the metrics and links to the papers.</dd>
   </dl>
@@ -62,6 +64,7 @@
     <label><input type="checkbox" id="shared"> Share color scale and photon settings</label>
     <p id="comparison-note">Independent scales keep each view stable. Enable sharing to compare colors directly across panels.</p>
   </div>
+  <div id="metric-controls" hidden></div>
   <p id="model-note"></p>
   <a class="model-source-jump" href="#model-notes">Model equations and sources ↓</a>
   <a class="model-source-jump" id="edit-model" href="#equation-editor">Edit equations ↓</a>
@@ -84,7 +87,7 @@
     <button id="reset-camera" type="button" hidden>Reset angle</button>
   </div>
   <div class="layers" role="group" aria-label="Field layer">
-    <button data-field="rho" aria-pressed="true">Energy density</button><button data-field="expansion" aria-pressed="false">Expansion</button><button data-field="shift" aria-pressed="false">Bubble flow (lab frame)</button><button data-field="clock" aria-pressed="false">Clock rate</button><button data-field="nec" aria-pressed="false">Local NEC</button>
+    <button data-field="scalar" hidden>Ricci scalar</button><button data-field="cross" hidden>Cross term g₀₁</button><button data-field="rho" aria-pressed="true">Energy density</button><button data-field="expansion" aria-pressed="false">Expansion</button><button data-field="shift" aria-pressed="false">Bubble flow (lab frame)</button><button data-field="clock" aria-pressed="false">Clock rate</button><button data-field="nec" aria-pressed="false">Local NEC</button>
   </div>
   <p id="plot-error" role="alert" hidden></p>
   <p id="plot-progress" class="launch-note" role="status" hidden>Calculating spacetime fields… <button id="cancel-calculation" type="button">Cancel calculation</button></p>
@@ -100,6 +103,7 @@
     <h3 data-role="title" hidden></h3>
     <div class="viewport"><canvas role="img"></canvas><span class="slice" data-role="slice">z = 0</span></div>
     <div class="legend"><span data-role="legend-title"></span><span data-role="legend-min"></span><span data-role="gradient"></span><span data-role="legend-max"></span><span data-role="clock-key" hidden><i aria-hidden="true"></i> No stationary clock</span><span class="ray-key">─ &nbsp; Null geodesics</span></div>
+    <div data-role="metric-info" class="metric-info" hidden></div>
     <div class="readouts">
       <div><span>CENTER CLOCK</span><strong data-role="clock"></strong><small data-role="clock-note"></small><small data-role="clock-range" hidden></small></div>
       <div><span>PROPER VOLUME · r ≤ R</span><strong data-role="volume"></strong><small>Constant-t slice · ℓ³</small></div>

@@ -183,3 +183,8 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 #ml-components label{grid-template-columns:3rem minmax(0,1fr)}
 #metric-lab .editor-actions{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:600px){#metric-lab .tensor-row label:has(select){width:100%}#metric-lab{padding:12px}}
+#metric-controls fieldset{border:1px solid var(--line);border-radius:9px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;margin:12px 0;color:var(--mint);font-size:.83rem}
+#metric-controls input{width:100%;min-width:0;padding:6px;color:var(--white);background:var(--bg);border:1px solid var(--line);border-radius:5px;font:13px var(--mono)}
+#metric-controls label{display:block;color:var(--muted);font-size:.78rem}
+.metric-info{color:var(--muted);padding:10px 15px;border-top:1px solid var(--line);font:12px/1.75 var(--mono)}
+.metric-info div:first-child{color:var(--mint)}

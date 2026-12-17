@@ -1,4 +1,40 @@
 'use strict';
+const MetricPaths=(()=>{
+  const T=TensorLab;
+  function sample(metric,q,field){
+    const g=metric(q);T.inverse(g);
+    if(field==='clock') return g[0][0]<0?Math.sqrt(-g[0][0]):null;
+    if(field==='shift') return g[0][1];
+    const m=T.curvature(metric,q);
+    return field==='K'?T.invariants(m).K:m[field];
+  }
+  // Launch along the projection of +x in the stationary observer's frame.
+  function trace(metric,q,box,kind){
+    const path=[],target=kind==='mass'?-1:0;
+    let drift=0,reason='step limit';
+    try{
+      const g=metric(q);
+      T.inverse(g);
+      if(g[0][0]>=0) throw Error('no stationary launch observer');
+      const u=[1/Math.sqrt(-g[0][0]),0,0,0];
+      const e=[-g[0][1]/g[0][0],1,0,0];
+      const norm=Math.sqrt(T.dot(g,e,e)),speed=target ? .6 : 1;
+      const v=u.map((x,i)=>(x+speed*e[i]/norm)*(target?1.25:1));
+      let s=q.concat(v);
+      for(let i=0;i<420;i++){
+        const [t,x,y,z]=s;
+        if(x<box[0]||x>box[1]||y<box[2]||y>box[3]){reason='left plot';break;}
+        const a=metric([t,x,y,z]),p=s.slice(4);
+        const error=Math.abs(T.dot(a,p,p)-target);
+        if(!Number.isFinite(error)||error>.001){reason='norm tolerance';break;}
+        drift=Math.max(drift,error);path.push(s);
+        s=T.step(metric,s,.04);
+      }
+    }catch(e){reason=e.message;}
+    return {path,drift,reason};
+  }
+  return {sample,trace};
+})();
 (()=>{
   const T=TensorLab, el=id=>document.getElementById('ml-'+id);
   const canvas=el('canvas'),ctx=canvas.getContext('2d');
@@ -51,38 +87,7 @@
   el('components').addEventListener('input',()=>Object.values(fields).forEach(i=>i.parentElement.hidden=false));
   el('stop').onclick=()=>{invalidate();el('status').textContent='Calculation cancelled.';};
   const pause=()=>new Promise(resolve=>setTimeout(resolve,0));
-  function sample(metric,q,field){
-    const g=metric(q);T.inverse(g);
-    if(field==='clock') return g[0][0]<0?Math.sqrt(-g[0][0]):null;
-    if(field==='shift') return g[0][1];
-    const m=T.curvature(metric,q);
-    return field==='K'?T.invariants(m).K:m[field];
-  }
-  // Launch along the projection of +x in the stationary observer's frame.
-  function trace(metric,q,box,kind){
-    const path=[],target=kind==='mass'?-1:0;
-    let drift=0,reason='step limit';
-    try{
-      const g=metric(q);
-      T.inverse(g);
-      if(g[0][0]>=0) throw Error('no stationary launch observer');
-      const u=[1/Math.sqrt(-g[0][0]),0,0,0];
-      const e=[-g[0][1]/g[0][0],1,0,0];
-      const norm=Math.sqrt(T.dot(g,e,e)),speed=target ? .6 : 1;
-      const v=u.map((x,i)=>(x+speed*e[i]/norm)*(target?1.25:1));
-      let s=q.concat(v);
-      for(let i=0;i<420;i++){
-        const [t,x,y,z]=s;
-        if(x<box[0]||x>box[1]||y<box[2]||y>box[3]){reason='left plot';break;}
-        const a=metric([t,x,y,z]),p=s.slice(4);
-        const error=Math.abs(T.dot(a,p,p)-target);
-        if(!Number.isFinite(error)||error>.001){reason='norm tolerance';break;}
-        drift=Math.max(drift,error);path.push(s);
-        s=T.step(metric,s,.04);
-      }
-    }catch(e){reason=e.message;}
-    return {path,drift,reason};
-  }
+  const {sample,trace}=MetricPaths;
   const nx=80,ny=46;
   el('run').onclick=async()=>{
     invalidate();

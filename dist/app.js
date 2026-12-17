@@ -66,7 +66,7 @@ for(const [year,title,note,url] of library){
   article.append(label,link,description);
   byId('papers').append(article);
 }
-const fieldNames={rho:'Eulerian density ρ · ℓ⁻²',expansion:'Volume expansion θ · ℓ⁻¹',shift:'Bubble flow (lab frame) · c',clock:'Stationary clock rate · dτ/dt',nec:'Minimum null contraction · ℓ⁻²'};
+const fieldNames={scalar:'Ricci scalar · ℓ⁻²',cross:'Metric component g₀₁',rho:'Eulerian density ρ · ℓ⁻²',expansion:'Volume expansion θ · ℓ⁻¹',shift:'Bubble flow (lab frame) · c',clock:'Stationary clock rate · dτ/dt',nec:'Minimum null contraction · ℓ⁻²'};
 const background=[8,15,28], negative=[231,111,247], positive=[63,224,205];
 const scientific=value=>value===0?'0':value.toExponential(2);
 const extent=6.2, aspect=1.65, vertical=extent/aspect;
@@ -117,7 +117,8 @@ function modelLabel(id){
 function currentValues(){
   return Object.fromEntries(inputs.map(id=>[id,Number(byId(id).value)]));
 }
-function settingsFor(model,values,a=custom,b=customB){
+function settingsFor(model,values,a=custom,b=customB,index=0,saved){
+  if(MetricPanels.cases.has(model))return MetricPanels.settings(model,index,saved);
   const profile=profileFor(model,a,b), family=profile?.family || model;
   return {...values,model:family,speed:['flat','shell'].includes(family)?0:values.speed,
     ...(profile?{custom:profile}: {})};
@@ -162,7 +163,8 @@ function traceOptions(settings){
     dt:Math.min(...settings.map(Warp.rayTimeStep)),maxSteps:2300};
 }
 function panelJobs(settings,field,rays,shared=byId('shared').checked){
-  return settings.map(s=>panelJob(s,field,rays,traceOptions(shared?settings:[s])));
+  const matched=shared&&!settings.some(s=>s.tensor);
+  return settings.map(s=>panelJob(s,field,rays,s.tensor?MetricPanels.numeric(s.model):traceOptions(matched?settings:[s])));
 }
 async function getPanelData(jobs,signal){
   const results=[];
@@ -171,7 +173,7 @@ async function getPanelData(jobs,signal){
     const key=JSON.stringify(job);
     let result=panelCache.get(key);
     if(!result){
-      result=await WarpCompute.run(job,signal);
+      result=job.snapshot.tensor?await MetricPanels.calculate(job,signal):await WarpCompute.run(job,signal);
       if(signal && signal.aborted) throw cancelled();
       if(panelCache.size>=4) panelCache.delete(panelCache.keys().next().value);
       panelCache.set(key,result);
@@ -190,8 +192,8 @@ async function applyEquation(event){
   try{
     const family=byId('equation-family').value;
     const candidate=WarpEquations.create(family,Object.fromEntries(new FormData(event.currentTarget)));
-    const values=currentValues(), settings=selected.map(id=>settingsFor(id,values,second?custom:candidate,second?candidate:customB));
-    const field=layer==='nec' && settings.some(s=>!WarpNec.supported(s))?'rho':layer;
+    const values=currentValues(), settings=selected.map((id,i)=>settingsFor(id,values,second?custom:candidate,second?candidate:customB,i));
+    const field=MetricPanels.supported(settings,layer)?layer:'rho';
     status.classList.remove('error');
     status.textContent='Validating the equation and calculating the view…';
     await getPanelData(panelJobs(settings,field,byId('rays').checked),controller.signal);
@@ -222,22 +224,27 @@ async function update(signal){
   const selected=comparing?[primary,byId('second-model').value]:[primary];
   const active=panels.slice(0,selected.length);
   const values=currentValues();
-  const settings=selected.map(model=>settingsFor(model,values));
-  const supportsNEC=settings.every(WarpNec.supported);
-  const field=layer==='nec' && !supportsNEC?'rho':layer;
+  MetricPanels.sync();
+  const settings=selected.map((model,i)=>settingsFor(model,values,custom,customB,i));
+  const tensor=settings.some(s=>s.tensor),allTensor=settings.every(s=>s.tensor);
+  const field=MetricPanels.supported(settings,layer)?layer:'rho';
+  byId('comparison-controls').hidden=!comparing;
+  byId('comparison-note').textContent=tensor?'Shared mode links color scales only. Metric Lab launches use a local stationary observer. Coordinates and units may differ.':'Independent scales keep each view stable. Enable sharing to compare colors directly across panels.';
+  byId('shared').parentElement.lastChild.textContent=tensor?' Share color scale':' Share color scale and photon settings';
+  byId('run-numerics').disabled=tensor;
+  byId('run-numerics').title=tensor?'Use the Metric Lab point probe for tensor convergence checks.':'';
   const traceEnabled=byId('rays').checked, jobs=panelJobs(settings,field,traceEnabled);
   const progress=byId('plot-progress');
-  progress.hidden=!jobs.some(job=>WarpComputeCore.needsWorker(job) && !panelCache.has(JSON.stringify(job)));
+  progress.hidden=!jobs.some(job=>(job.snapshot.tensor||WarpComputeCore.needsWorker(job)) && !panelCache.has(JSON.stringify(job)));
   const results=await getPanelData(jobs,signal);
   if(signal.aborted) throw cancelled();
   layer=field;
   progress.hidden=true;
-  byId('comparison-controls').hidden=!comparing;
   byId('plots').classList.toggle('comparing',comparing);
   panels[1].element.hidden=!comparing;
   for(const id of inputs){
     const needed=settings.some((s,i)=>{
-      if(s.model==='flat') return false;
+      if(s.tensor||s.model==='flat') return false;
       if(id==='speed') return s.model!=='shell';
       if(id==='width' && selected[i]==='gaussian') return false;
       if(id==='compactness') return s.model==='shell' || (s.custom && !variants[selected[i]]);
@@ -246,11 +253,17 @@ async function update(signal){
     byId(id+'-row').hidden=!needed;
     byId(id+'-out').textContent=values[id].toFixed(2)+({speed:' c',radius:' ℓ',width:' ℓ',compactness:''}[id]);
   }
-  byId('model-note').textContent=variantNotes[primary] || (primary==='custom'?'Custom profile · '+custom.family:models[primary][0]);
+  byId('model-note').textContent=MetricPanels.cases.get(primary)?.note || variantNotes[primary] || (primary==='custom'?'Custom profile · '+custom.family:models[primary][0]);
   const {direction}=jobs[0].options;
   byId('launch-note').hidden=!comparing || !traceEnabled;
   byId('launch-note').textContent=comparing && jobs[1].options.direction!==direction?
     'Photon entry · primary from the '+(direction===1?'left, comparison from the right.':'right, comparison from the left.'):direction===1?'Photons enter both views from the left.':'Photons enter both views from the right at the selected bubble speed.';
+  if(tensor){
+    byId('launch-note').hidden=false;
+    byId('launch-note').textContent='Metric Lab plots use chart coordinates scaled to fit. Photons launch along local +x. The field is a snapshot, paths evolve in spacetime. Amber indicates unavailable samples.';
+  }
+  byId('view-label').textContent=tensor?(in3D?'COORDINATE SECTIONS':'COORDINATE SLICE'):(in3D?'AXISYMMETRIC GEOMETRY':'MERIDIONAL SLICE');
+  byId('orbit-note').textContent='Drag either plot or use arrow keys to rotate. '+(tensor?'Metric Lab dots sample three intersecting coordinate planes. Angular axes are chart coordinates.':'The mesh samples the selected field at the reference radius. Readouts use the meridional slice.');
   for(const [index,panel] of active.entries()){
     const snapshot=settings[index], model=snapshot.model;
     const title=byId(index?'second-model':'model').selectedOptions[0].textContent;
@@ -258,6 +271,12 @@ async function update(signal){
     panel.get('title').textContent=title;
     panel.get('title').hidden=!comparing;
     panel.canvas.setAttribute('aria-label',title+' · '+fieldNames[layer]+(in3D?' 3D rotational view':' cross-section'));
+    panel.element.querySelector('.readouts').hidden=!!snapshot.tensor;
+    panel.get('metric-info').hidden=!snapshot.tensor;
+    if(snapshot.tensor){
+      MetricPanels.assign(panel,results[index],field);
+      continue;
+    }
     const center=Warp.clockRate(0,0,snapshot);
     panel.get('clock').textContent=center===null?'Unavailable':center.toFixed(6)+' s/s';
     panel.get('clock-note').textContent=center===null?'Fixed-center motion is not timelike.':
@@ -300,10 +319,11 @@ async function update(signal){
   }
   updateEquations(selected);
   for(const button of document.querySelectorAll('[data-field]')){
-    button.disabled=button.dataset.field==='nec' && !supportsNEC;
+    button.disabled=!MetricPanels.supported(settings,button.dataset.field);
+    button.hidden=['scalar','cross'].includes(button.dataset.field)&&!allTensor;
     button.setAttribute('aria-pressed',button.dataset.field===layer);
   }
-  byId('clock-note').hidden=field!=='clock';
+  byId('clock-note').hidden=field!=='clock'||tensor;
   byId('nec-note').hidden=field!=='nec' || !settings.some(WarpNec.moving);
   const shared=comparing && byId('shared').checked;
   byId('plots').hidden=false;
@@ -329,7 +349,7 @@ function setScale(panel,group,shared){
   const negativeValues=group.some(p=>p.samples.min<0) || surface.some(v=>v<0);
   const positiveValues=group.some(p=>p.samples.max>0) || surface.some(v=>v>0);
   const clock=layer==='clock';
-  const limit=clock?1:Math.max(...surface.map(Math.abs),...group.map(p=>Math.max(-p.samples.min,p.samples.max)));
+  const limit=Math.max(clock?1:0,...surface.map(Math.abs),...group.map(p=>Math.max(-p.samples.min,p.samples.max)));
   panel.get('clock-key').hidden=!clock || (!group.some(p=>p.samples.unavailable) && !surface.includes(null));
 
   panel.get('legend-title').textContent=(shared?'Shared scale · ':'')+fieldNames[layer];
@@ -343,6 +363,7 @@ function updateEquations(selected){
   if(key===metric) return;
   metric=key;
   const sections=[...new Set(selected)].map(model=>{
+    if(MetricPanels.cases.has(model))return MetricPanels.notes(model);
     const profile=profileFor(model), family=profile?.family || model;
     const [,,,equation,interpretation]=models[family];
     const section=document.createElement('section'), formula=document.createElement('p'), explanation=document.createElement('p');
@@ -405,6 +426,9 @@ let in3D=false;
 const camera={...WarpView3D.defaultCamera};
 function paint(panel){
   if(!panel.snapshot || !panel.w) return;
+  // Fractional CSS dimensions can leave a partially painted edge pixel.
+  panel.ctx.clearRect(0,0,panel.w+1,panel.h+1);
+  if(panel.snapshot.tensor)return MetricPanels.draw(panel,in3D,camera,byId('grid').checked,phase);
   if(in3D) WarpView3D.draw(panel,camera,extent,panel.field,byId('grid').checked,phase);
   else paintSlice(panel);
 }
@@ -611,6 +635,7 @@ byId('load-preset').addEventListener('click',()=>{
 function editSelection(id){
   cancelTransaction();
   const selected=byId(id).value, profile=profileFor(selected);
+  if(MetricPanels.cases.has(selected))return;
   if(profile) loadEditor(profile.family,profile.formulas);
   else if(selected!=='flat') loadEditor(selected,WarpEquations.defaults[selected]);
   else loadEditor('alcubierre',{f:'0'});
