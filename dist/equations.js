@@ -12,7 +12,7 @@ const WarpEquations = (() => {
     }]]
   ]);
 
-  function compile(source) {
+  function compile(source,names=variables) {
     if(typeof source!=='string' || source.length>600) throw new Error('Use an expression of up to 600 characters.');
     const tokens=[];
     const pattern=/\s*(?:(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?|([a-zA-Z][a-zA-Z0-9]*)|([+*/^(),-]))/y;
@@ -71,7 +71,7 @@ const WarpEquations = (() => {
         return ()=>token;
       }
       if(token==='pi') return ()=>Math.PI;
-      const index=variables.indexOf(token);
+      const index=names.indexOf(token);
       if(index>=0) return s=>s[index];
       const entry=functions.get(token);
       if(!entry) throw new Error(token?'Unexpected token “'+token+'”.':'Expected a number, variable, or function.');
@@ -87,6 +87,7 @@ const WarpEquations = (() => {
     }
     const evaluate=sum();
     if(i!==tokens.length) throw new Error('Unexpected token “'+tokens[i]+'”. Use * for multiplication.');
+    if(names!==variables) return evaluate;
     return (r,{radius,width,speed,compactness})=>evaluate([r,radius,width,speed,compactness]);
   }
 

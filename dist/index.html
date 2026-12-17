@@ -9,6 +9,9 @@
 <title>Warp Drive Wind Tunnel</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="equations.js"></script>
+<script defer src="tensor.js"></script>
+<script defer src="metrics.js"></script>
+<script defer src="metric-lab.js"></script>
 <script defer src="physics.js"></script>
 <script defer src="nec.js"></script>
 <script defer src="compute-core.js"></script>
@@ -24,7 +27,7 @@
 <script defer src="sweep.js"></script>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="mark" aria-hidden="true">◎</span> Warp Drive Wind Tunnel</div><nav aria-label="Main"><a href="#tunnel">Simulator</a><a href="#research-lab">Shell experiments</a><button id="open-help" type="button" aria-haspopup="dialog">Help</button></nav></header>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">◎</span> Warp Drive Wind Tunnel</div><nav aria-label="Main"><a href="#tunnel">Simulator</a><a href="#metric-lab">Metric Lab</a><a href="#research-lab">Shell experiments</a><button id="open-help" type="button" aria-haspopup="dialog">Help</button></nav></header>
 <dialog id="sim-help" aria-labelledby="help-title">
   <form method="dialog" class="help-head">
     <h2 id="help-title">How the wind tunnel works</h2>
@@ -36,6 +39,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>Metric Lab</dt><dd>Select a spacetime, inspect or edit its ten components and run a slice. Click a point to inspect curvature. The lab has independent coordinates and controls.</dd>
     <dt>Explore the research</dt><dd>Use <strong>Edit equations</strong> to try a custom radial profile. <strong>Shell experiments</strong> shows the separate matter-shell studies. <strong>Model equations and sources</strong> explains the metrics and links to the papers.</dd>
   </dl>
   <p>The models are general-relativity experiments. Photon paths and stress–energy maps describe what a prescribed geometry does and what it would require.</p>
@@ -106,6 +110,33 @@
     </div>
   </section>
 </template>
+<section class="notebook" id="metric-lab">
+  <div class="eyebrow">EXPERIMENTAL · 4D METRICS</div>
+  <h2>Metric Lab</h2>
+  <p>Explore a spacetime slice and trace free particles through the full metric. These experiments use separate controls from the wind tunnel. G = c = 1.</p>
+  <div class="tensor-row">
+    <label>Geometry<select id="ml-model"></select></label>
+    <label>Slice field<select id="ml-field"><option value="clock">Fixed-coordinate clock</option><option value="scalar">Ricci scalar</option><option value="rho">Eulerian density · GR</option><option value="shift">Cross term g₀₁</option><option value="K">Kretschmann scalar</option></select></label>
+    <label>Paths<select id="ml-path"><option value="null">Photons</option><option value="mass">Massive particles</option><option value="none">No paths</option></select></label>
+  </div>
+  <p id="ml-note"></p><a id="ml-paper">Read the source ↗</a>
+  <a href="https://arxiv.org/abs/2511.18251" id="ml-critique">Energy-condition critique ↗</a>
+  <div id="ml-params" class="tensor-row"></div>
+  <details><summary>Inspect or edit all ten components</summary>
+    <p>Coordinates 0–3 are t, x, y, z. r = √(x² + y² + z²). Use explicit multiplication and the equation editor’s functions. Off-diagonal entries are mirrored. Edits stay in this draft until you switch presets or restore it.</p>
+    <div id="ml-components"></div><button id="ml-reset">Restore preset</button>
+  </details>
+  <div class="editor-actions"><button id="ml-run">Calculate slice</button><button id="ml-stop" disabled>Cancel</button><button id="ml-export" disabled>Save result JSON</button></div>
+  <p id="ml-status" role="status">Choose Calculate slice to start.</p>
+  <div id="ml-result" hidden>
+    <canvas id="ml-canvas" width="960" height="540" aria-label="Coordinate field with geodesic projections"></canvas>
+    <div class="legend"><span id="ml-min"></span><span class="ml-scale"></span><span id="ml-max"></span><span>Amber · unavailable or invalid</span><span>White · projected paths</span></div>
+    <p id="ml-key"></p>
+    <h3>Point probe</h3><p>Click the map or enter coordinates. The probe uses the slice time and z = 0.</p>
+    <div class="tensor-row"><label>x<input type="number" id="ml-x" step="any"></label><label>y<input type="number" id="ml-y" step="any"></label><button id="ml-probe">Inspect point</button></div>
+    <pre id="ml-output"></pre>
+  </div>
+</section>
 <section class="notebook editor" id="equation-editor" aria-labelledby="editor-title">
   <h2 id="editor-title">Equation editor</h2>
   <p>Edit a radial function within a metric family. The tunnel recomputes field maps and photon paths from the applied functions.</p>

@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,41 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
+
+## Metric Lab
+
+Open **Metric Lab** in the top navigation. Select a geometry, field and particle type. Choose **Calculate slice**. Click a point or use the x and y boxes to inspect the metric, curvature and local observer diagnostics. The original two-panel wind tunnel and this single-chart laboratory run independently. The latter shows a 2D projection of 4D geodesics. The angular coordinates in some presets are dimensionless. Screen distances are coordinate differences.
+
+Try the wormhole at x = y = 0. Its unit stationary clock coexists with negative radial null contraction. Then select the corridor and change t from −1 to 6. A negative g₁₁ in the interior changes which observers can be defined on constant-time slices. For the dynamic preset compare t = −3, 0 and 3 with paths off, then trace photons from t = −3. The paths encounter later geometry during their flight.
+
+### Presets and scope
+
+All components can be inspected and edited. Families and citations indicate the motivation for each chart. Parameter values are dimensionless examples in geometric units, not fitted physical sources.
+
+| Geometry | What is calculated |
+|---|---|
+| [Lentz](https://arxiv.org/abs/2006.07125) | A gradient shift from an analytic Gaussian potential. This exercises the potential ansatz without solving the hyperbolic source equation or reproducing the soliton lattice. See the [energy-condition critique](https://arxiv.org/abs/2511.18251). |
+| [Krasnikov tube](https://arxiv.org/abs/gr-qc/9702049) | Cylindrical corridor in Cartesian coordinates with a smooth finite front. The teaching switch changes k from 1 to −v. v = 1 at full activation is degenerate. |
+| [Fuchs shell](https://arxiv.org/abs/2405.02709) | Prescribed mass, lapse and axial cross term. A simplified moving-shell ansatz without the published matter reconstruction or its claimed energy properties. |
+| [Dynamic axial bubble](https://arxiv.org/abs/gr-qc/0009013) | Prescribed pulse translating at v. The center of the profile need not be a material trajectory. |
+| [Kinnersley exterior](https://arxiv.org/abs/2606.22531) | Equation 2.1 with constant acceleration H and exponential mass loss. Use C > 0 and H ≥ 0 for the illustrative burn. No shell junction or interior. |
+| [De Sitter](https://arxiv.org/abs/2502.13153) | Illustrative interpolation with expansion rate H. Outside the wall the expected scalar curvature is 12H². No claim about the published energy bounds. |
+| [Black hole](https://arxiv.org/abs/2311.06757) | Local flow interpolation. Use C > 0. Outside the bubble the expected Kretschmann scalar is 48C²/d⁶ at coordinate distance d from the mass. Avoid d = 0. |
+| [Morris–Thorne](https://doi.org/10.1119/1.15620) | Proper radial coordinate x and areal radius √(x²+R²). This is a two-ended shortcut geometry, with no formation dynamics. |
+| [Conformal gravity](https://arxiv.org/abs/1208.3706) | Gaussian axial geometry with an experimental Bach tensor probe at two step sizes. No separate matter coupling or change to photon equations. |
+| Minkowski | Cartesian vacuum reference and blank starting point for arbitrary metrics. |
+
+### Tensor conventions and accuracy
+
+Edit the upper triangle in order 00, 01, 02, 03, 11, 12, 13, 22, 23, 33. Cross terms appear twice in the line element. Use the radial parser syntax below plus t, x, y, z and H. Here r is always the Euclidean norm of the last three coordinate labels. Use x directly for the radial coordinate in the rocket and throat charts. Edits invalidate the last result. Restore preset or switch charts to discard edits. Save result JSON before leaving to retain the expressions, chart bounds, parameters, field samples, paths and most recent valid probe. The file is a research export and is separate from the wind tunnel experiment importer.
+
+- The solver checks for one negative direction by symmetric elimination. The fixed-coordinate clock reads √(−g₀₀) where timelike. Eulerian density uses G(n,n)/(8π) for the unit normal n where constant-t slices are spacelike. The GR diagnostics include any background cosmological contribution on the matter side. Amber cells indicate missing or invalid values. Check a point directly for the relevant chart.
+- The raster has 80 × 46 cell centers, top row first, x increasing fastest. The field is sampled at z = 0 only. Every trajectory starts at the displayed time at the left edge with local direction given by projecting +x into a stationary observer’s rest space. The massive launch speed is 0.6. Null tangents have unit initial observer frequency. RK4 uses affine steps of 0.04 for at most 420 samples. Paths store [t,x,y,z,dt/dλ,dx/dλ,dy/dλ,dz/dλ]. They stop at plot exit, an invalid chart, or absolute norm drift above 0.001. Null paths can have decreasing coordinate time. No causal ordering is inferred from a projection.
+- Christoffel symbols use centered differences with h = 0.0005 for geodesics. Curvature uses h = 0.001 for both derivative levels with Rᵃ_bcd = ∂c Γᵃ_db − ∂d Γᵃ_cb + Γᵃ_ce Γᵉ_db − Γᵃ_de Γᵉ_cb. Compare the probe scalar at half step. The quadratic contractions use the inverse metric on every index. The Bach convention is B_ab = ∇ᶜ(∇_c P_ab − ∇_a P_cb) + Pᶜᵈ W_acbd, with Schouten P = (Ric − Rg/6)/2. Fourth derivatives are particularly sensitive to roundoff and require smooth inputs.
+- In the stationary orthonormal frame the probe samples 26 normalized nonzero grid directions from {−1,0,1}³ and the same timelike boosts at speed 0.6 plus rest. Minima near zero require convergence checks. Finite sampling cannot certify an energy condition. The tidal matrices give the instantaneous geodesic deviation operator for initially stationary free fall and the transverse optical screen along local +x. They do not integrate beam expansion or shear.
+- Use smooth, well-conditioned charts on a neighborhood of each sample. No adaptive error control, matter evolution, event-horizon finder or proof of physical realizability is supplied. Near singularities or transitions, reduce numerical steps in the source and compare before interpreting results. A fixed chart boundary may truncate a trajectory.
+
+Run **node tensor-test.cjs** for analytic checks. The optional **node metric-browser-test.cjs** requires Playwright with Chromium or an EDGE environment variable pointing to the browser executable.
 
 ## Models and assumptions
 

@@ -165,3 +165,21 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 #sweep-table table {border-collapse:collapse;font-variant-numeric:tabular-nums}
 #sweep-table th,#sweep-table td {padding:.3rem .6rem;text-align:right}
 #sweep-table th:first-child,#sweep-table td:first-child {text-align:left}
+#metric-lab{scroll-margin-top:5rem}
+.tensor-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:16px 0}
+.tensor-row label{display:grid;gap:5px;color:var(--muted);max-width:100%}
+#metric-lab input,#metric-lab textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--white);font:14px var(--mono)}
+#metric-lab input{width:105px}
+#metric-lab select{max-width:100%}
+#ml-components label{display:grid;grid-template-columns:3rem 1fr;align-items:center;margin:6px 0}
+#ml-components textarea{width:100%;resize:vertical}
+#ml-canvas{display:block;width:100%;height:auto;cursor:crosshair;position:static}
+#ml-output{overflow:auto;color:var(--mint);background:var(--bg);padding:14px;font:13px/1.65 var(--mono)}
+#ml-paper{margin-right:16px}
+.ml-scale{background:linear-gradient(90deg,#e76ff7,#080f1c,#3fe0cd);width:130px;height:9px;border-radius:5px}
+#metric-lab{min-width:0;overflow-wrap:anywhere}
+#metric-lab .tensor-row label{min-width:0;grid-template-columns:minmax(0,1fr)}
+#metric-lab select,#metric-lab textarea,#metric-lab button{min-width:0;max-width:100%}
+#ml-components label{grid-template-columns:3rem minmax(0,1fr)}
+#metric-lab .editor-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){#metric-lab .tensor-row label:has(select){width:100%}#metric-lab{padding:12px}}
