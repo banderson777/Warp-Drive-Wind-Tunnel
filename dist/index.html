@@ -19,6 +19,9 @@
 <script defer src="view3d.js"></script>
 <script defer src="metric-panels.js"></script>
 <script defer src="app.js"></script>
+<script defer src="lensing.js"></script>
+<script defer src="warp-optics.js"></script>
+<script defer src="observatory.js"></script>
 <script defer src="research-data.js"></script>
 <script defer src="research-rotation.js"></script>
 <script defer src="research-second-order.js"></script>
@@ -40,6 +43,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>Virtual observatory</dt><dd>Choose Observatory above the simulator. Select two lenses and use Align source to form a ring. Drag the 3D diagram to follow the light paths.</dd>
     <dt>Compare metrics</dt><dd>Choose a Metric Lab preset in either tunnel selector. Each has independent settings. Drag either 3D plot to orbit both charts. Compare clock rates or density, and check the coordinate ranges below each plot.</dd>
     <dt>Metric Lab</dt><dd>Select a spacetime, inspect or edit its ten components and run a slice. Click a point to inspect curvature. The lab has independent coordinates and controls.</dd>
     <dt>Explore the research</dt><dd>Use <strong>Edit equations</strong> to try a custom radial profile. <strong>Shell experiments</strong> shows the separate matter-shell studies. <strong>Model equations and sources</strong> explains the metrics and links to the papers.</dd>
@@ -52,7 +56,49 @@
   <h1>Warp Drive Wind Tunnel<span>.</span></h1>
   <p>Explore warp spacetime models with photon paths, clocks, and matter-shell experiments.</p>
 </section>
-<div class="lab">
+<div class="view-controls lab-switch" id="observatory" aria-label="Simulator workspace">
+  <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
+  <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
+</div>
+<div class="lab" id="sky-lab" hidden>
+  <aside class="controls" aria-label="Observatory configuration">
+    <h2>Gravitational lensing</h2>
+    <div id="sky-a"></div>
+    <label class="check"><input type="checkbox" id="sky-pair" checked> Compare two lenses</label>
+    <div id="sky-b"></div>
+    <h3>Shared sky</h3>
+    <label for="sky-distance">Source distance · pc</label><input id="sky-distance" type="number" min="0.001" max="1000000" step="any" value="50000">
+    <label for="sky-span">Sky height · mas</label><input id="sky-span" type="number" min="0.001" max="288000000" step="any" value="140">
+    <div class="editor-actions"><button id="sky-fit">Fit lenses</button><button id="sky-align">Align source</button></div>
+    <label for="sky-offset">Source offset <output id="sky-offset-value"></output></label>
+    <input type="range" id="sky-offset" min="-70" max="70" step=".25" value="6">
+    <label for="sky-size">Source radius <output id="sky-size-value"></output></label>
+    <input type="range" id="sky-size" min=".25" max="8" step=".25" value="2">
+    <label class="check"><input type="checkbox" id="sky-grid" checked> Angular guides</label>
+    <label class="check"><input type="checkbox" id="sky-stars" checked> Background stars</label>
+    <button class="reset" id="sky-reset">Reset observatory</button>
+  </aside>
+  <section class="instrument" aria-label="Observatory">
+    <div class="instrument-head"><div><span class="eyebrow">VIRTUAL OBSERVATORY</span><h2 id="sky-title">Observer’s sky</h2></div><button id="sky-save">Export JSON</button></div>
+    <div class="view-controls"><button id="sky-2d" aria-pressed="true">2D sky</button><button id="sky-3d" aria-pressed="false">3D light paths</button><button id="sky-angle" hidden>Reset angle</button></div>
+    <div class="layers" id="sky-examples"><button data-sky="alignment">Einstein rings</button><button data-sky="solar">Sun &amp; Jupiter</button><button data-sky="stellar">Stellar microlensing</button><button data-sky="eclipse">Planetary occultation</button><button data-sky="warp">Warp optics</button></div>
+    <p class="launch-note" id="sky-guide"></p>
+    <p class="launch-note" id="sky-status" role="status"></p>
+    <div class="plots comparing" id="sky-plots"></div>
+    <section class="sky-method">
+      <h3>Reading the observation</h3>
+      <p>The same synthetic background and extended gold target appear behind both lenses. A milliarcsecond (mas) is 1/1000 of an arcsecond. Lens distances are hypothetical unless stated. Adjusting sky height also rescales the teaching target and star pattern.</p>
+      <p id="sky-warp-note" hidden>Warp optics traces null rays backwards from an Eulerian camera at x = −6.2 ℓ to a stationary pattern at x = +6.2 ℓ in bubble coordinates. The sky uses angular offsets from the optical axis. The 3D fan samples camera directions and the wireframe marks the reference radius. Amber marks unresolved paths. Astronomical distances apply only to mass lenses.</p>
+      <p>For astronomical lenses, 2D uses the inverse thin-lens map β = θ − θᴇ² θ / |θ|². The dotted circle marks θᴇ, the Einstein radius. Opaque foreground disks block rays. Dark amber hatching excludes paths within 100 GM/c² where the weak-field model is unreliable.</p>
+      <p>Positions, magnification, flux-weighted centroid shift and image delay refer to the target center as a point source. The centroid omits foreground light. The rendered target has a finite radius. Perfect alignment makes a ring, and the point-source magnification diverges. Lens emission, diffraction, rotation and strong-field images are omitted.</p>
+      <details><summary>Equations, units and observational references</summary>
+        <p>θᴇ² = (4GM/c²)(1/Dₗ − 1/Dₛ). Images lie at (β ± √(β² + 4θᴇ²))/2. Limb bending is 4GM/(Rc²). Distances use a static Euclidean approximation. The model uses mass in solar units, radius in km, lens distance in astronomical units (AU) and source distance in parsecs (pc).</p>
+        <p><a href="https://arxiv.org/abs/1207.3720">Microlensing theory</a> · <a href="https://arxiv.org/abs/2206.09886">Gaia near Jupiter</a> · <a href="https://science.nasa.gov/asset/hubble/white-dwarf-star-stein-2051-b/">Hubble and Stein 2051 B</a> · <a href="https://arxiv.org/abs/1703.05783">Solar wave optics</a></p>
+      </details>
+    </section>
+  </section>
+</div>
+<div class="lab" id="wind-lab">
 <aside class="controls" aria-label="Simulation controls">
   <h2>Configuration</h2>
   <label for="model">Spacetime model</label>

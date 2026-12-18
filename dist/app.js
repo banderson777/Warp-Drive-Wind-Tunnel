@@ -584,7 +584,7 @@ function setPause(){
   byId('pause').setAttribute('aria-pressed',paused);
 }
 function animate(now){
-  const running=byId('plots').hidden?[]:panels.filter(panel=>!panel.element.hidden && panel.trace.length);
+  const running=byId('wind-lab').hidden||byId('plots').hidden?[]:panels.filter(panel=>!panel.element.hidden && panel.trace.length);
   if(!paused && running.length && now-last>32){
     phase=(phase+Math.min(now-last,100)*.026)%75;
     running.forEach(paint);

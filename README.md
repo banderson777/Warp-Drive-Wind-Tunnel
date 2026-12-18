@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Virtual observatory](#virtual-observatory) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,32 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
+
+## Virtual observatory
+
+Select **Virtual observatory** above the main controls or open **dist/index.html#observatory**. The observatory and wind tunnel retain separate settings on the same page. Switch back with **Wind tunnel**. The observatory starts with a white dwarf analogue and a solar twin at the same distance. This is a controlled comparison, not a reconstruction of a particular observation.
+
+- Choose lenses A and B independently. Under **Mass, radius & distance**, edit the mass in solar units, opaque radius in km and lens distance in AU. Editing creates a custom spherical lens. Place the shared source beyond both lenses. A dark foreground disk can hide one or both images.
+- **2D sky** maps every observer pixel back to a deterministic synthetic star pattern and extended gold source. Both cameras use the same angular scale. **Source offset** and **Source radius** are fractions of the sky height with angular readouts. Changing the sky height rescales the pattern and the target. **Fit lenses** reframes both panels together. A single framing may not resolve widely different Einstein radii.
+- **Einstein rings** centers the source. Move the offset through zero to see arcs split and merge. **Stellar microlensing** pairs a clear sky with a white dwarf. **Sun & Jupiter** places a solar mass at 5.5 pc and a Jupiter mass at 20,000 AU. **Planetary occultation** puts an Earth mass at 1 AU and a Jupiter mass at 5.2 AU. These are illustrative distances.
+- In **3D light paths**, drag either panel or use arrow keys with a plot focused. The two cameras share orientation. **Reset angle** restores the initial view. The astronomical diagram plots angular source and image coordinates at equally spaced planes. Teal and violet denote positive and negative parity. The diagram exaggerates transverse angles and is not a physical length scale. It samples the center and 32 rim points, omitting blocked rays and clipping very distant image points. The 2D star background is not repeated in the path diagram.
+- **Export JSON** saves the current measurement and model inputs, camera, derived lens quantities, and sampled bundles. The point limit at perfect alignment is represented by the string Infinity. This is a separate result export from the wind tunnel experiment importer.
+
+### Astronomical assumptions and checks
+
+For angular source separation β and Einstein angle E, E² = (4GM/c²)(1/Dₗ − 1/Dₛ). The point-lens mapping is β⃗ = θ⃗(1 − E²/|θ⃗|²). The two signed image positions satisfy θ² − βθ − E² = 0. For u = |β|/E, A = (u²+2)/(u√(u²+4)). Absolute point magnifications are (A+1)/2 and (A−1)/2. The centroid is their flux-weighted position minus β, retaining unblocked images only. The differential arrival time in seconds is (4GM/c³)[u√(u²+4)/2 + 2 asinh(u/2)]. These diagnostics use the target center. The display uses a finite disk with illustrative glow and is not photometrically calibrated. Point magnification can diverge while the disk image stays finite.
+
+The mass models assume a static, spherical, weak-field thin lens in Euclidean space. Angular positions are in milliarcseconds (mas). The calculation uses c = 299792458 m/s, solar GM = 1.3271244 × 10²⁰ m³/s² and AU = 149597870700 m. Physical limb bending is 4GM/(Rc²), distinct from apparent image displacement. Amber hatching excludes impact parameters below 100 GM/c² outside opaque disks. This conservative cutoff is a numerical modeling choice and does not predict a black-hole shadow. The black-hole presets model distant, weak deflection only. There is no accretion flow, instrument response, lens light, quadrupole, spin, cosmological correction or wave diffraction.
+
+[Microlensing theory](https://arxiv.org/abs/1207.3720) provides the analytic reference. [Gaia observations near Jupiter](https://arxiv.org/abs/2206.09886) and [Hubble observations of Stein 2051 B](https://science.nasa.gov/asset/hubble/white-dwarf-star-stein-2051-b/) are observational context. No telescope data are loaded or fitted. For the solar focal region see [wave-optical treatment](https://arxiv.org/abs/1703.05783).
+
+### Warp optics
+
+Choose **Warp optics** for a 40° field with Alcubierre and Natário, then replace one side with **Unlensed sky** or set its speed to zero. An astronomical mass lens requires a narrow field (at most 10,000,000 mas). Comparisons with a warp model use identical angular backgrounds but different physical distances, frames and propagation laws. Camera angles are local to an Eulerian observer at x = −6.2 ℓ. A static coordinate screen sits at x = +6.2 ℓ. This screen is a mathematical boundary condition. In particular, a fixed-coordinate emitter there need not be timelike at superluminal speeds. The source distance in pc does not apply to the warp screen.
+
+For 193 radial directions the tunnel Hamiltonian is integrated backward in coordinate time with initial spatial momentum (−cos θ, −sin θ). The returned angle is atan2(y at screen, 12.4 ℓ). Interpolation uses axial symmetry. Amber flags unresolved trajectories or jumps over 0.12 radians between samples. Rays stop at 1200 steps, domain escape or absolute Hamiltonian drift above 0.001. Fine caustics can be missed. Axial travel time is a coordinate interval, not a distant observer's measured delay. The 3D fan uses selected geodesics rotated about the symmetry axis and the radius-R wireframe. Unlike astronomical diagrams these are spatial coordinates in ℓ. Exported warp scan angles are radians. The model does not calculate frequency transport, intensity redshift or physical telescope exposure.
+
+Run **node lensing-test.cjs** for limb angles, solar focal scale, image positions, delay, visibility, inverse mapping, and warp-ray symmetry. Run **node observatory-test.cjs** with Playwright and Chromium or EDGE for browser interaction tests.
 
 ## Metric Lab
 
