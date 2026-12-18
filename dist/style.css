@@ -217,3 +217,11 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 #bh-lab .plot canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
 #bh-lab summary{color:var(--mint);cursor:pointer;margin-bottom:12px}
 @media(max-width:780px){#bh-lab{grid-template-columns:minmax(0,1fr)}#bh-lab .controls{grid-row:1}#bh-lab .instrument{grid-row:2}}
+#wh-controls fieldset{border:1px solid var(--line);border-radius:9px;min-width:0;padding:10px;margin:12px 0}
+#wh-controls legend{color:var(--mint);font-size:.85rem}
+#wh-lab .plot>a{display:block;padding:0 14px 14px;font:12px var(--mono);overflow-wrap:anywhere}
+#wh-lab .controls,#wh-lab .plot{min-width:0}
+#wh-lab .orbit canvas{cursor:grab}
+#wh-lab summary{color:var(--mint);cursor:pointer;margin-bottom:12px}
+#wh-lab .plot canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+@media(max-width:780px){#wh-lab{grid-template-columns:minmax(0,1fr)}#wh-lab .controls{grid-row:1}#wh-lab .instrument{grid-row:2}}

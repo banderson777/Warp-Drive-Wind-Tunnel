@@ -24,6 +24,8 @@
 <script defer src="strong-field.js"></script>
 <script defer src="observatory.js"></script>
 <script defer src="black-holes.js"></script>
+<script defer src="wormhole.js"></script>
+<script defer src="wormhole-view.js"></script>
 <script defer src="research-data.js"></script>
 <script defer src="research-rotation.js"></script>
 <script defer src="research-second-order.js"></script>
@@ -45,6 +47,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>Wormholes</dt><dd>Select two geometries and follow a ray from the near end. Change its signed impact parameter or reverse the spin. Drag the 3D embedding to inspect the throat.</dd>
     <dt>Black holes</dt><dd>Compare strong-field shadows and follow the same ray in two geometries. Click a shadow to select a ray and drag either 3D camera to rotate both.</dd>
     <dt>Virtual observatory</dt><dd>Choose Observatory above the simulator. Select two lenses and use Align source to form a ring. Drag the 3D diagram to follow the light paths.</dd>
     <dt>Compare metrics</dt><dd>Choose a Metric Lab preset in either tunnel selector. Each has independent settings. Drag either 3D plot to orbit both charts. Compare clock rates or density, and check the coordinate ranges below each plot.</dd>
@@ -62,7 +65,32 @@
 <div class="view-controls lab-switch" id="observatory" aria-label="Simulator workspace">
   <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
+  <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="wh-lab" hidden>
+  <aside class="controls" aria-label="Wormhole comparison">
+    <h2>Throat geometry</h2>
+    <div id="wh-controls"></div>
+    <label for="wh-impact">Impact b = L/E <output id="wh-b"></output></label>
+    <input type="range" id="wh-impact" min="-4" max="4" step=".01" value="1.15">
+    <label class="check"><input id="wh-fan" type="checkbox" checked> Nearby rays</label>
+    <button id="wh-reset" class="reset">Reset wormholes</button>
+  </aside>
+  <section class="instrument" aria-label="Wormhole views">
+    <div class="instrument-head"><div><span class="eyebrow">NULL GEODESICS · EQUATOR</span><h2 id="wh-title">Two asymptotic ends</h2></div><button id="wh-save">Export JSON</button></div>
+    <div class="view-controls"><button id="wh-flat" aria-pressed="true">2D lensing</button><button id="wh-space" aria-pressed="false">3D throat</button><button id="wh-angle" hidden>Reset angle</button></div>
+    <div class="layers"><button id="wh-spin">Rotation test</button><button id="wh-wide">Throat shapes</button><button id="wh-delay">Clock delay</button></div>
+    <p class="launch-note" id="wh-guide"></p>
+    <div class="plots comparing" id="wh-plots"></div>
+    <div class="sky-method">
+      <h3>Where does the photon emerge?</h3>
+      <p>The gold ray enters at areal radius R = 8. It can return to the near end or cross the throat to the far end. Teal neighbors traverse, violet neighbors return. A dashed radial guide marks zero azimuth. Start with Rotation test, then reverse the sign of b.</p>
+      <p>The two circles in each 2D plot join at their inner rims at equal azimuth. The 3D surface embeds a constant-time equatorial slice. Height represents spatial geometry, not an extra travel direction. Both diagrams use the same integrated ray.</p>
+      <details><summary>Reading the measurements</summary><p>G = c = 1. Lengths and times use the same arbitrary unit. Δφ is signed and unwrapped between finite endpoints. It is not the bending angle at infinity. Δt is coordinate time. The throat clock follows a locally nonrotating observer. The null residual checks radial integration. The open crossing interval gives the signed impact values that reach the other end. Exact boundaries approach critical photon orbits. An unresolved integration does not establish trapping.</p>
+      <p>These are prescribed theoretical metrics. The simulation does not establish material feasibility, stability or faster-than-light travel. Each panel links to its geometry reference.</p></details>
+    </div>
+  </section>
 </div>
 <div class="lab" id="bh-lab" hidden>
   <aside class="controls" aria-label="Strong-field controls">

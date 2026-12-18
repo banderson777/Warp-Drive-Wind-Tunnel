@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,33 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
+
+## Wormholes
+
+Open **Wormholes** in the simulator or visit **dist/index.html#wormholes**. The two panels share signed impact parameter b = L/E, with independent geometry and throat controls. Each 2D panel shows two ends of one geometry. Starting on the right edge of the near end, the gold ray either returns there or reaches the opposite end. The inner circles match at equal azimuth. Switch to **3D throat** and drag either plot or use arrow keys to orbit both transparent surfaces. **Export JSON** saves the geometry parameters, critical intervals, selected and neighboring trajectories, camera, endpoint classes and residuals. The path columns are signed radial coordinate x, dx/dλ, unwrapped azimuth in radians and coordinate time. Samples are decimated for plotting.
+
+### Three reproducible comparisons
+
+- **Rotation test** sets a = 1 and b = 1.15. Ellis returns the photon, while Teo at J/a² = −0.18 transmits it. Set b = −1.15 to make Teo return it too. Reverse J as well to recover transmission. The two-sided crossing interval is (−1, 1) for Ellis and approximately (−0.7353, 1.5588) for this rotating example. The positive boundary comes from a photon orbit outside the throat.
+- **Throat shapes** compares the ordinary and quartic Ellis profiles at b = 0.97. Both have the same crossing threshold. Their different radial profiles change angular sweep and travel time. Approach b = 1 from either side to explore near-critical trajectories.
+- **Clock delay** sends a radial photon through Ellis and Simpson–Visser at M/a = 0.3. With a = 1 the respective coordinate intervals are about 15.8745 and 21.0960 between R = 8 on opposite sides. Locally nonrotating throat clocks run at 1 and √0.4 per unit coordinate time. These are comparisons of prescribed spacetimes, not a time advantage over a known external route.
+
+### Geometry and numerical method
+
+For the equatorial line element ds² = −A dt² + B dx² + R²(dφ − ω dt)², set G = c = E = 1. Both endpoints are at areal radius 8, and x changes sign at the throat. Unless specified, A = B = 1 and ω = 0.
+
+| Model and source | Coefficients |
+|---|---|
+| [Ellis–Bronnikov](https://arxiv.org/abs/1204.3710) | R² = a² + x² |
+| [Generalized Ellis–Bronnikov](https://arxiv.org/abs/1910.08746) | R⁴ = a⁴ + x⁴ |
+| [Rotating Teo](https://arxiv.org/abs/gr-qc/9803098) | R² = a² + x², B = 1 + a/R, ω = 2J/R³. The signed chart regularizes the equatorial radial coefficient dR²/(1 − a/R). See also [finite-distance lensing](https://arxiv.org/abs/1806.05360). |
+| [Simpson–Visser](https://arxiv.org/abs/1812.07114) | R² = a² + x², A = 1 − 2M/R, B = 1/A. Only the traversable branch a > 2M is used. |
+
+For affine parameter λ define V = [(1 − ωb)²/A − b²/R²]/B. Integrate x″ = (dV/dx)/2, t′ = (1 − ωb)/A and φ′ = b/R² + ωt′ starting with x′ = −√V. The maximum residual is |x′² − V| sampled during integration. RK4 uses step 0.012 and an affine budget of 60. The last step is interpolated at the endpoint. Reported Δφ is a finite signed sweep, not an asymptotic deflection. The embedding integrates dz/dx = √(B − (dR/dx)²) on a constant-time equatorial slice. Its height is not physical distance along a third travel direction.
+
+An independent threshold check maximizes √A/R + sign(b)ω over R ≥ a. In these four cases the maximum occurs at the largest of a, 3M and √max(0, −6 sign(b)J), using zero for absent parameters. The reciprocal gives the magnitude of the critical impact for that sign. At the boundary numerical drift could produce a false exit. The solver flags critical orbits separately and withholds any conflicting classification. A residual above 10⁻⁵ or exhausted budget can leave a ray unresolved. No claim of stability, realizable stress-energy or three-dimensional off-equatorial propagation is implied.
+
+Run **node wormhole-test.cjs** for finite-distance Ellis quadrature, radial travel, spin reflection, critical orbits and half-step convergence. **node wormhole-browser-test.cjs** checks both panels, camera controls, export and mobile layout with Playwright and Chromium or EDGE.
 
 ## Black holes
 

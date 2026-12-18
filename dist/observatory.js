@@ -252,13 +252,16 @@
     $('save').disabled=!last;
   }
   function schedule(){if(active&&!frame)frame=requestAnimationFrame(render);}
-  function mode(on,strong=false){
+  function mode(on,strong=false,worm=false){
+    byId('wh-lab').hidden=!worm;byId('wh-mode').setAttribute('aria-pressed',worm);
     byId("bh-lab").hidden=!strong;byId("bh-mode").setAttribute("aria-pressed",strong);
-    active=on;$('lab').hidden=!on;byId('wind-lab').hidden=on||strong;
-    $('mode').setAttribute('aria-pressed',on);byId('tunnel-mode').setAttribute('aria-pressed',!on&&!strong);
-    if(on)schedule();else if(!strong)queue();
-    history.replaceState(null,'',strong?'#black-holes':on?'#observatory':'#tunnel');
+    active=on;$('lab').hidden=!on;byId('wind-lab').hidden=on||strong||worm;
+    $('mode').setAttribute('aria-pressed',on);byId('tunnel-mode').setAttribute('aria-pressed',!on&&!strong&&!worm);
+    if(on)schedule();else if(!strong&&!worm)queue();
+    history.replaceState(null,'',worm?'#wormholes':strong?'#black-holes':on?'#observatory':'#tunnel');
   }
+  byId('wh-mode').onclick=()=>mode(false,false,true);
+  if(location.hash==='#wormholes')mode(false,false,true);
   byId('bh-mode').onclick=()=>mode(false,true);
   if(location.hash==='#black-holes')mode(false,true);
   $('mode').onclick=()=>mode(true);byId('tunnel-mode').onclick=()=>mode(false);
