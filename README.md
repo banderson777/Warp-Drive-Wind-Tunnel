@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,37 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
+
+## Gravitational waves
+
+Open **Gravitational waves** in the simulator or go to **dist/index.html#waves**. Each panel can show formation, collapse, the complete bubble cycle, a continuous plus, cross or circular wave, a smooth memory step or a zero signal. The panels share time, detector angle, displacement gain and camera orientation. Play advances the slowed clock in a loop. Scrub either chart or the common slider to pause at the same time on both sides.
+
+**These are synthetic signals.** [Clough, Dietrich and Khan](https://arxiv.org/abs/2406.02466) evolved a particular unstable warp configuration with matter assumptions and extracted outgoing curvature. Their burst timescale and possible lower-frequency tail motivate the collapse illustration. No numerical-relativity waveform data were imported. This tool does not evolve matter, extract radiation from the simulated wall, infer distance, or estimate detectability. The formation pulse, tail weight, damping, polarization and amplitudes are modeling choices. A formation signature is particularly uncertain. A memory step is a separate example, without any claim that these bubbles produce permanent displacement.
+
+### Experiments
+
+- **Formation vs collapse** starts with R = 1 km in both panels. Compare the initial bipolar formation pulse with the damped collapse burst. Use **Show bubble wall** for a centered 2D density slice or rotatable 3D surface at r = R. Both signals must use bubble profiles. The wall builds or fades at fixed radius. A reference outline remains when the field is zero.
+- **Plus vs cross** starts with detector arms at 0°. The cross response vanishes. Rotate to 45° to exchange the two responses. The bright ring represents local freely falling test masses. The arms represent an ideal short-arm detector at normal incidence. See [polarization geometry](https://dcc.ligo.org/public/0112/G1400227/001/DPG_Poster.pdf).
+- **Bubble size** compares collapse at R = 1 and 2 km. The reference frequencies are 299.792458 and 149.896229 kHz. These are carrier scales, not guarantees about the largest Fourier bin. Vary tail weight to compare the slower component.
+- **Full cycle vs memory** contrasts a transient with a persistent offset. Use **3D wave train** to see the response sampled down the propagation axis. Drag either plot or focus it and use arrow keys to rotate both views. The retarded phase travels toward +z. Rotation changes only the camera.
+
+### Signals and units
+
+Use u = (ct − z)/R and c = 299792.458 km/s. For nonbubble controls R denotes c times a chosen time scale. Time zero at the detector removes a common propagation delay. Define S(x) = 10x³ − 15x⁴ + 6x⁵ on [0,1], extended by 0 and 1. The dimensionless formation envelope is S(u/2), collapse is 1 − S(u/2) and the complete cycle is S(u/2)[1 − S((u − 4)/2)].
+
+The plus-polarized formation strain shape is the normalized second derivative of the ramp, 6√3 x(1 − x)(1 − 2x) for x = u/2 in [0,1] and zero elsewhere. The collapse shape for u > 0 is
+
+    S(u/0.35) [ exp(−u/2.5) sin(2πu) + tail S((u−1)/2) exp(−u/6) sin(πu/2) ].
+
+The cycle adds formation and collapse delayed by four light-crossing times. Each shape is multiplied by the selected strain scale in units of 10⁻²¹. The circular control uses quadrature cosine and sine waves. The long-wavelength differential response is h₊ cos(2ψ) + h× sin(2ψ). For transverse position (x,y), first-order displacements are (h₊x + h×y, h×x − h₊y)/2. Display gain exaggerates displacements only. Each 3D ring illustrates the local transverse response at its own retarded time. The train is not a material surface.
+
+### Independent source calculation
+
+The [Alcubierre](https://arxiv.org/abs/gr-qc/0009013) axial shift uses the Metric Lab lifecycle in units of R with wall width R/2. At each time the tensor engine evaluates the metric at the transverse wall midpoint in coordinates following the center. It computes the Ricci scalar and Eulerian density G(n,n)/(8π) for the unit slice normal, scaled by 1/R². The wall rendering uses the analytic flat-slice constraint ρ = −(v F f′)²(y²+z²)/(32πr²), where F is the envelope and f the clamped radial profile. Magenta brightness uses log(1 + 10⁶|ρ|) with ρ in km⁻². Speed affects these local diagnostics, independent of the assumed strain. In particular, a zero-speed metric can still be compared with a nonzero synthetic detector template. Coordinate time on the wall and retarded time on the waveform are aligned for illustration.
+
+**Export JSON** records both configurations, camera, detector angle, 1,024 samples per panel on [−2,24) km/c, and 513 one-sided amplitude bins. Samples include microseconds, strain coefficients in units of 10⁻²¹, bubble fraction and applicable wall quantities. The spectrum uses a periodic Hann window and coherent-gain normalization with single weighting at DC and Nyquist. Short transients near the record edges are attenuated. The display uses 20 log₁₀ of the amplitude relative to 10⁻²¹, clipped at −80 dB and shown through 1 MHz. This is not a noise spectral density.
+
+Run **node wave-test.cjs** for timing, polarization, inverse-radius scaling, propagation, spectral normalization and wall density checks. **node wave-browser-test.cjs** exercises comparison, playback, linked rotation, source views, export, responsive layout and switching between workspaces.
 
 ## Wormholes
 

@@ -225,3 +225,14 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 #wh-lab summary{color:var(--mint);cursor:pointer;margin-bottom:12px}
 #wh-lab .plot canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
 @media(max-width:780px){#wh-lab{grid-template-columns:minmax(0,1fr)}#wh-lab .controls{grid-row:1}#wh-lab .instrument{grid-row:2}}
+#gw-controls fieldset{border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0;margin:12px 0}
+#gw-controls legend{color:var(--mint);font-size:.85rem}
+#gw-lab .plot,#gw-lab .controls{min-width:0}
+#gw-lab canvas{aspect-ratio:1.9;outline-offset:-2px}
+#gw-lab .gw-chart{aspect-ratio:2.55;cursor:crosshair;touch-action:none;border-top:1px solid var(--line)}
+#gw-lab .orbit canvas:first-of-type{touch-action:none;cursor:grab}
+#gw-lab summary{color:var(--mint);cursor:pointer;margin-bottom:12px}
+.gw-transport{display:flex;align-items:center;gap:12px;padding:0 18px}
+.gw-transport input{flex:1;min-width:0}
+.gw-transport output{min-width:9ch;font:13px var(--mono);color:var(--mint)}
+@media(max-width:780px){#gw-lab{grid-template-columns:minmax(0,1fr)}#gw-lab .controls{grid-row:1}#gw-lab .instrument{grid-row:2}}

@@ -26,6 +26,8 @@
 <script defer src="black-holes.js"></script>
 <script defer src="wormhole.js"></script>
 <script defer src="wormhole-view.js"></script>
+<script defer src="waves.js"></script>
+<script defer src="wave-view.js"></script>
 <script defer src="research-data.js"></script>
 <script defer src="research-rotation.js"></script>
 <script defer src="research-second-order.js"></script>
@@ -47,6 +49,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>Gravitational waves</dt><dd>Compare polarizations or synthetic bubble signals. Play the shared timeline, scrub the strain chart, and rotate the 3D wave train. The wall calculation and the illustrative radiation templates are independent.</dd>
     <dt>Wormholes</dt><dd>Select two geometries and follow a ray from the near end. Change its signed impact parameter or reverse the spin. Drag the 3D embedding to inspect the throat.</dd>
     <dt>Black holes</dt><dd>Compare strong-field shadows and follow the same ray in two geometries. Click a shadow to select a ray and drag either 3D camera to rotate both.</dd>
     <dt>Virtual observatory</dt><dd>Choose Observatory above the simulator. Select two lenses and use Align source to form a ring. Drag the 3D diagram to follow the light paths.</dd>
@@ -65,8 +68,39 @@
 <div class="view-controls lab-switch" id="observatory" aria-label="Simulator workspace">
   <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
+  <button id="gw-mode" aria-pressed="false">Gravitational waves</button>
   <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="gw-lab" hidden>
+  <aside class="controls" aria-label="Wave controls">
+    <h2>Wave comparison</h2>
+    <div id="gw-controls"></div>
+    <label for="gw-axis">Detector angle <output id="gw-deg"></output></label>
+    <input id="gw-axis" type="range" min="0" max="180" step="1" value="0">
+    <label for="gw-gain">Display gain <output id="gw-mag"></output></label>
+    <input id="gw-gain" type="range" min="0" max="20" step="1" value="12">
+    <button id="gw-reset" class="reset">Reset waves</button>
+  </aside>
+  <section class="instrument" aria-label="Gravitational waves">
+    <div class="instrument-head"><div><span class="eyebrow">LINEAR WAVES · SYNTHETIC SIGNALS</span><h2 id="gw-title">Detector response</h2></div><button id="gw-save">Export JSON</button></div>
+    <div class="view-controls"><button id="gw-flat" aria-pressed="true">2D detector</button><button id="gw-space" aria-pressed="false">3D wave train</button><button id="gw-source" aria-pressed="false">Show bubble wall</button><button id="gw-angle" hidden>Reset angle</button></div>
+    <div class="layers"><button id="gw-events">Formation vs collapse</button><button id="gw-pol">Plus vs cross</button><button id="gw-sizes">Bubble size</button><button id="gw-life">Full cycle vs memory</button></div>
+    <div class="gw-transport"><button id="gw-play">Play</button><input type="range" aria-label="Retarded time" id="gw-time" min="-2" max="24" step=".002" value=".75"><output id="gw-us"></output></div>
+    <p class="launch-note" id="gw-guide"></p>
+    <div class="plots comparing" id="gw-plots"></div>
+    <div class="sky-method">
+      <h3>What the signals represent</h3>
+      <p>Teal and violet trace plus and cross strain. Gold shows the ideal differential arm response. The dotted reference is undeformed. Motion is slowed and displacement is magnified. Drag a time plot to scrub both panels.</p>
+      <p>Bubble fraction and local wall diagnostics come from a prescribed axial shift with a smooth ramp. Speed affects this metric only. The strain templates are independent illustrations, not radiation extracted from a numerical spacetime evolution. Amplitude is an input, not a prediction.</p>
+      <p>The collapse example uses a damped burst near c/R with an optional lower-frequency tail. The formation pulse follows a smooth ramp’s second derivative. The complete cycle starts collapsing at 4R/c. Retarded time omits the common travel delay.</p>
+      <details><summary>Detector, units and research</summary>
+        <p>For normal incidence the ideal long-wavelength response is h₊ cos(2ψ) + h× sin(2ψ). This excludes detector noise and finite light-travel effects. The spectrum uses a Hann window and a display range of −80 to +10 dB relative to 10⁻²¹. Short events near the record edges are attenuated. The displayed band ends at 1 MHz. Export includes all frequency bins.</p>
+        <p>The equatorial wall probe is at transverse distance R from the moving center. The wall display follows the moving center. It shows a density slice or the surface at r = R. Density is G(n,n)/(8π) for the slice normal in geometric units. Ricci curvature is measured locally. Neither diagnostic measures outgoing gravitational waves.</p>
+        <p><a href="https://arxiv.org/abs/2406.02466">Clough et al. · simulated warp collapse</a> · <a href="https://arxiv.org/abs/gr-qc/0009013">Alcubierre metric</a> · <a href="https://dcc.ligo.org/public/0112/G1400227/001/DPG_Poster.pdf">Gravitational-wave polarization</a></p>
+      </details>
+    </div>
+  </section>
 </div>
 <div class="lab" id="wh-lab" hidden>
   <aside class="controls" aria-label="Wormhole comparison">
