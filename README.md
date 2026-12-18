@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Virtual observatory](#virtual-observatory) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,26 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
+
+## Black holes
+
+Choose **Black holes** in the main workspace or open **dist/index.html#black-holes**. Each panel can show Schwarzschild, Kerr, Reissner–Nordström or Kerr–Newman. Spin and charge are dimensionless. The controls cap the other parameter when necessary to keep a² + Q² < 1. Charged geometries are theoretical comparison cases. The weak-field observatory presets remain separate.
+
+Start with the default α = −4, β = 0. A nonrotating hole captures the ray while the a = 0.9 Kerr ray escapes. Reverse the spin or move the common marker by clicking either 2D shadow. The teal boundary marks the capture threshold for a distant equatorial camera. It is not the event horizon or a synthetic telescope image. Choose **3D photon paths** and drag either panel or use the arrow keys. This rotates both plots, keeping the observer inclination fixed. The orange path follows the marker. Teal and violet paths sample nearby escaping and captured trajectories. The dashed stationary limit encloses the horizon outside the poles when a is nonzero.
+
+### Geodesic calculation
+
+Following the separated potentials in [Wang, Lee and Lin](https://arxiv.org/abs/2208.11906) and the screen conventions of [Kerr lensing](https://arxiv.org/abs/1910.12873), set G = c = M = E = 1. The length unit is GM/c². Write b = −α, η = β², K = (b − a)² + η, A = a² − b² − η and C = Q² K + a²η. For reciprocal radius u = 1/r and μ = cos θ, the squared Mino-time derivatives are
+
+- (u′)² = 1 + A u² + 2K u³ − C u⁴
+- (μ′)² = η + A μ² − a² μ⁴
+- φ′ = b/(1 − μ²) + a[2u − (Q² + ab)u²]/[1 − 2u + (a² + Q²)u²].
+
+The first exterior radial minimum determines whether an incoming photon turns around. Bisection along 256 screen directions locates the critical curve. The Schwarzschild shadow radius is √27, versus a horizon radius of 2. The outer horizon radius is r₊ = 1 + √(1 − a² − Q²), with angular velocity Ωₕ = a/(r₊² + a²). The stationary limit radius is 1 + √(1 − Q² − a²μ²).
+
+The trajectory solver integrates the differentiated radial and polar equations with RK4, starting at infinity with u′ = 1 and μ′ = β. Mino-time steps are at most 0.002 and reduced for rapid azimuth changes. The plot shows r ≤ 14 in spherical display coordinates [r sin θ cos φ, r cos θ, r sin θ sin φ]. Integration stops at r₊ + 0.025, outward exit, an axis singularity, a potential residual above 10⁻⁴ or 16,000 steps. A trajectory near the critical curve may truncate before its analytic outcome. The residual is a numerical diagnostic, not a bound on position error. The coordinate drawing omits radiative transfer, accretion, plasma, disk illumination and horizon crossing.
+
+**Export JSON** saves parameters, critical curves, selected and surrounding paths, stop reasons, camera and residuals. Run **node strong-field-test.cjs** for analytic radii, spin reflection and 120 ray classifications, and **node strong-browser-test.cjs** with Playwright for interaction checks.
 
 ## Virtual observatory
 

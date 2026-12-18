@@ -252,12 +252,15 @@
     $('save').disabled=!last;
   }
   function schedule(){if(active&&!frame)frame=requestAnimationFrame(render);}
-  function mode(on){
-    active=on;$('lab').hidden=!on;byId('wind-lab').hidden=on;
-    $('mode').setAttribute('aria-pressed',on);byId('tunnel-mode').setAttribute('aria-pressed',!on);
-    if(on)schedule();else queue();
-    if(location.hash==='#observatory'||on)history.replaceState(null,'',on?'#observatory':'#tunnel');
+  function mode(on,strong=false){
+    byId("bh-lab").hidden=!strong;byId("bh-mode").setAttribute("aria-pressed",strong);
+    active=on;$('lab').hidden=!on;byId('wind-lab').hidden=on||strong;
+    $('mode').setAttribute('aria-pressed',on);byId('tunnel-mode').setAttribute('aria-pressed',!on&&!strong);
+    if(on)schedule();else if(!strong)queue();
+    history.replaceState(null,'',strong?'#black-holes':on?'#observatory':'#tunnel');
   }
+  byId('bh-mode').onclick=()=>mode(false,true);
+  if(location.hash==='#black-holes')mode(false,true);
   $('mode').onclick=()=>mode(true);byId('tunnel-mode').onclick=()=>mode(false);
   $('2d').onclick=()=>{spatial=false;schedule();};$('3d').onclick=()=>{spatial=true;schedule();};
   $('angle').onclick=()=>{Object.assign(camera,{yaw:.58,pitch:.36});schedule();};

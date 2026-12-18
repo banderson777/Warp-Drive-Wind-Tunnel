@@ -209,3 +209,11 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 .sky-method h3{color:var(--white);margin:3px 0}
 .sky-method p{margin:8px 0 12px}
 @media(max-width:780px){#sky-lab{grid-template-columns:minmax(0,1fr)}#sky-lab .controls{grid-row:1}#sky-lab .instrument{grid-row:2}}
+#bh-controls fieldset{border:1px solid var(--line);border-radius:8px;padding:10px;margin:12px 0;min-width:0}
+#bh-controls legend{color:var(--mint);font-size:.85rem}
+#bh-lab .controls{min-width:0}
+#bh-lab .plot canvas{cursor:crosshair;touch-action:none}
+#bh-lab .orbit canvas{cursor:grab}
+#bh-lab .plot canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+#bh-lab summary{color:var(--mint);cursor:pointer;margin-bottom:12px}
+@media(max-width:780px){#bh-lab{grid-template-columns:minmax(0,1fr)}#bh-lab .controls{grid-row:1}#bh-lab .instrument{grid-row:2}}

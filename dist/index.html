@@ -21,7 +21,9 @@
 <script defer src="app.js"></script>
 <script defer src="lensing.js"></script>
 <script defer src="warp-optics.js"></script>
+<script defer src="strong-field.js"></script>
 <script defer src="observatory.js"></script>
+<script defer src="black-holes.js"></script>
 <script defer src="research-data.js"></script>
 <script defer src="research-rotation.js"></script>
 <script defer src="research-second-order.js"></script>
@@ -43,6 +45,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>Black holes</dt><dd>Compare strong-field shadows and follow the same ray in two geometries. Click a shadow to select a ray and drag either 3D camera to rotate both.</dd>
     <dt>Virtual observatory</dt><dd>Choose Observatory above the simulator. Select two lenses and use Align source to form a ring. Drag the 3D diagram to follow the light paths.</dd>
     <dt>Compare metrics</dt><dd>Choose a Metric Lab preset in either tunnel selector. Each has independent settings. Drag either 3D plot to orbit both charts. Compare clock rates or density, and check the coordinate ranges below each plot.</dd>
     <dt>Metric Lab</dt><dd>Select a spacetime, inspect or edit its ten components and run a slice. Click a point to inspect curvature. The lab has independent coordinates and controls.</dd>
@@ -59,6 +62,33 @@
 <div class="view-controls lab-switch" id="observatory" aria-label="Simulator workspace">
   <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
+  <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="bh-lab" hidden>
+  <aside class="controls" aria-label="Strong-field controls">
+    <h2>Black hole comparison</h2>
+    <div id="bh-controls"></div>
+    <h3>Shared camera ray</h3>
+    <label for="bh-x">Horizontal α <output id="bh-ox"></output></label>
+    <input id="bh-x" type="range" min="-8" max="8" step=".01" value="-4">
+    <label for="bh-y">Vertical β <output id="bh-oy"></output></label>
+    <input id="bh-y" type="range" min="-6" max="6" step=".01" value="0">
+    <label class="check"><input id="bh-rays" type="checkbox" checked> Surrounding photon paths</label>
+    <button id="bh-reset" class="reset">Reset black holes</button>
+  </aside>
+  <section class="instrument" aria-label="Black hole views">
+    <div class="instrument-head"><div><span class="eyebrow">STRONG FIELD · M = 1</span><h2 id="bh-title">Capture shadows</h2></div><button id="bh-save">Export JSON</button></div>
+    <div class="view-controls"><button id="bh-flat" aria-pressed="true">2D shadow</button><button id="bh-space" aria-pressed="false">3D photon paths</button><button id="bh-angle" hidden>Reset angle</button></div>
+    <p class="launch-note" id="bh-guide"></p>
+    <div class="plots comparing" id="bh-plots"></div>
+    <section class="sky-method">
+      <h3>Shadow versus horizon</h3>
+      <p>The dark 2D region marks photon capture for a distant equatorial observer against uniform illumination. The teal edge is the critical curve. The orange marker selects one ray in both views. Try α = −4 and β = 0, then reverse the spin.</p>
+      <p>In 3D the dark sphere marks the outer horizon and the dashed violet curves trace the stationary limit. The region between them is the ergoregion. Ωₕ measures horizon rotation. Dragging changes the diagram viewpoint, leaving the physical observer fixed.</p>
+      <details><summary>Conventions and limits</summary><p>All lengths use GM/c². Spin a and charge Q are dimensionless, with a² + Q² &lt; 1. This is the vacuum or electrovacuum Kerr–Newman family. The charged cases are theoretical examples. The plot uses Boyer–Lindquist coordinates displayed as spherical coordinates. Light paths stop just outside the horizon or on returning to r = 14. Near-critical and polar paths can hit numerical limits. Capture is classified independently by the radial potential. No accretion disk or radiation transport is modeled.</p>
+      <p><a href="https://arxiv.org/abs/2208.11906">Kerr–Newman geodesics</a> · <a href="https://arxiv.org/abs/1910.12873">Kerr lensing</a></p></details>
+    </section>
+  </section>
 </div>
 <div class="lab" id="sky-lab" hidden>
   <aside class="controls" aria-label="Observatory configuration">
