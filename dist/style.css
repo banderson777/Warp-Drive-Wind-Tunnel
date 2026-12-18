@@ -244,3 +244,18 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 #q-lab .plot canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
 #q-compare{color:var(--mint)}
 @media(max-width:780px){#q-lab{grid-template-columns:minmax(0,1fr)}#q-lab .controls{grid-row:1}#q-lab .instrument{grid-row:2}}
+#al-controls fieldset{border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0;margin:12px 0}
+#al-controls legend,#al-lab summary{color:var(--mint);cursor:pointer;font-size:.9rem}
+#al-controls select{appearance:none;padding-right:22px;background:linear-gradient(45deg,transparent 50%,var(--mint) 50%) right 14px top 50%/6px 6px no-repeat,linear-gradient(135deg,var(--mint) 50%,transparent 50%) right 8px top 50%/6px 6px no-repeat,#090f1a}
+#al-lab .plot,#al-lab .controls{min-width:0}
+#al-lab .orbit canvas{cursor:grab;touch-action:none}
+#al-lab canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+#al-lab .sky-data,#al-lab .sky-data strong,#al-lab button,#al-lab label{font-size:.875rem}
+#al-lab .sky-data div:last-child{border-top:1px solid var(--line);padding-top:8px;color:var(--white)}
+#al-lab details,.al-caption,.al-trial{padding:10px 14px;color:var(--muted);font-size:.9rem}
+#al-lab details p{margin:10px 0;font-size:1rem}
+.al-trial{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;background:#0b1424}
+.al-trial input{min-width:0;background:#090f1a;color:var(--white);border:1px solid #394764;border-radius:7px;padding:5px}
+.al-trial label,.al-trial div{grid-column:1/-1}
+#al-summary{color:var(--mint)}
+@media(max-width:780px){#al-lab{grid-template-columns:minmax(0,1fr)}#al-lab .controls{grid-row:1}#al-lab .instrument{grid-row:2}}

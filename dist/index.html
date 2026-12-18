@@ -28,6 +28,8 @@
 <script defer src="wormhole-view.js"></script>
 <script defer src="waves.js"></script>
 <script defer src="wave-view.js"></script>
+<script defer src="analog.js"></script>
+<script defer src="analog-view.js"></script>
 <script defer src="quantum.js"></script>
 <script defer src="quantum-view.js"></script>
 <script defer src="research-data.js"></script>
@@ -51,6 +53,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>Analog lab</dt><dd>Compare water waves, bottle resonances and metamaterial circuits. Choose a preset, play the slowed demonstration and open the bench instructions below each panel to test the prediction.</dd>
     <dt>Quantum vacuum</dt><dd>Compare ideal Casimir plates, test hypothetical pulses against a quantum energy inequality, or inspect negative density in two warp metrics. Drag the 3D plots to rotate both. Only pulse models receive an inequality test.</dd>
     <dt>Gravitational waves</dt><dd>Compare polarizations or synthetic bubble signals. Play the shared timeline, scrub the strain chart, and rotate the 3D wave train. The wall calculation and the illustrative radiation templates are independent.</dd>
     <dt>Wormholes</dt><dd>Select two geometries and follow a ray from the near end. Change its signed impact parameter or reverse the spin. Drag the 3D embedding to inspect the throat.</dd>
@@ -71,10 +74,32 @@
 <div class="view-controls lab-switch" id="observatory" aria-label="Simulator workspace">
   <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
+  <button id="al-mode" aria-pressed="false">Analog lab</button>
   <button id="q-mode" aria-pressed="false">Quantum vacuum</button>
   <button id="gw-mode" aria-pressed="false">Gravitational waves</button>
   <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="al-lab" hidden>
+  <aside class="controls" aria-label="Analog lab controls">
+    <h2>Bench settings</h2>
+    <div id="al-controls"></div>
+    <button id="al-reset" class="reset">Reset comparison</button>
+  </aside>
+  <section class="instrument" aria-label="Analog gravity and metamaterials">
+    <div class="instrument-head"><div><span class="eyebrow">ANALOG GRAVITY · METAMATERIALS</span><h2>Tabletop experiments</h2></div><button id="al-save">Export JSON</button></div>
+    <div class="view-controls"><button id="al-flat" aria-pressed="true">2D view</button><button id="al-space" aria-pressed="false">3D view</button><button id="al-angle" hidden>Reset angle</button></div>
+    <div class="layers"><button id="al-block">Wave blocking</button><button id="al-still">Tray depth</button><button id="al-air">Bottle pitch</button><button id="al-phase">Backward phase</button><button id="al-stop">Stop band</button></div>
+    <div class="gw-transport"><button id="al-play">Play</button><input type="range" id="al-time" aria-label="Fraction of demonstration" min="0" max="200" value="100"><output id="al-progress" for="al-time"></output></div>
+    <p class="launch-note" id="al-guide"></p>
+    <div class="plots comparing" id="al-plots"></div>
+    <div class="sky-method">
+      <h3>What the comparison tests</h3>
+      <p id="al-summary" role="status"></p>
+      <p>These analogs reproduce aspects of wave propagation in a medium. They provide no evidence for spacetime curvature, negative mass or propulsion. The 3D apparatus drawings are schematic.</p>
+      <p>Readings stay in this tab for each panel and setting until reload. Export before leaving to keep all trials. Residual is the measured mean minus the prediction. SD is the sample standard deviation.</p>
+    </div>
+  </section>
 </div>
 <div class="lab" id="q-lab" hidden>
   <aside class="controls" aria-label="Quantum vacuum controls">

@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,48 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
+
+## Analog lab
+
+Open **Analog lab** in the main simulator or load `dist/index.html#analog`. Select either model independently, or use the paired presets. Choose **3D view**, then drag either canvas or focus it and press the arrow keys. **Reset angle** restores both cameras. Play loops in six seconds. Drag the slider to pause and inspect a frame. Each replay represents 0.5 s of water motion or one drive cycle for a bottle or circuit. Equal replay fractions can represent different physical times.
+
+These are **classical wave analogs**. The water experiment mimics the tipping of characteristic directions near a horizon. The bottle demonstrates a local resonator of the kind used in acoustic metamaterials. The electrical ladder models a one-dimensional metamaterial transmission line. None produces gravitational curvature, a warp bubble, negative mass or faster-than-light signaling. The predictions below are calculated examples. No hardware measurements are bundled.
+
+### First experiment with off-the-shelf equipment
+
+Choose **Bottle pitch**. Use a rigid narrow-neck bottle, graduated measuring cup, ruler and a phone running [phyphox Audio Spectrum](https://phyphox.org/wiki/index.php/Experiment%3A_Audio_Spectrum). Measure the air volume below the neck, the inner neck diameter and the straight neck length. Enter your own dimensions in each panel. Blow gently across the opening, then read the lowest strong resonance. Repeat at least three times. Add a measured volume of water, leave the neck clear and repeat.
+
+With a 20 mm bore, 40 mm neck and total end correction of 1.5 radii, reducing the air volume from 500 to 250 mL raises the predicted pitch from 184.5 to 260.9 Hz. For neck radius r, area S = πr², air volume V and effective length ℓ = neck length + correction × r, the model uses f₀ = 343√(S/(Vℓ))/(2π) in SI units. The neck velocity amplitude relative to resonance is 1/√(1 + Q²(f/f₀ − f₀/f)²). Q controls damping. The 2D curve uses a logarithmic frequency axis, gold for the drive and a violet bar for instantaneous normalized velocity. The 3D plug motion is exaggerated. The lumped model assumes a wavelength much larger than the cavity. Neck geometry, wall compliance, temperature, microphone response and blowing technique can shift the observed peak. See [UNSW on Helmholtz resonance](https://phys.unsw.edu.au/jw/Helmholtz.html).
+
+### Water waves and analog gravity
+
+**Tray depth** uses a flat 1 m trough, ruler, paddle and slow-motion phone video. Use still water at 10 and 20 mm depths. Generate a small, broad pulse with the paddle across the width, film beside a scale and track a crest near the midpoint before wall reflections return. Divide signed displacement by elapsed time. Use the left-going wave in still water, giving predicted speeds of −0.313 and −0.443 m/s. Use wavelengths much greater than the water depth. Repeat at several amplitudes to check the small-wave approximation.
+
+**Wave blocking** adds a recirculating teaching flume. Measure discharge with a graduated jug and timer, measure the inside width and sample depths along the channel. Keep powered electronics dry. The depth-transition preset assumes a linear depth between the inlet and outlet. It does not solve for a bed profile or predict how a particular pump, gate or hydraulic jump will set the depth. Use measured profiles to assess that approximation.
+
+For discharge Q in m³/s, width b and depth h, the prescribed speed U = Q/(bh), long-wave speed c = √(gh), and Froude number Fr = U/c. The gold and teal trajectories solve dx/dt = U − c and U + c respectively with 200 midpoint steps over 0.5 s. The 2D plot shows distance horizontally and time upward. The two lanes in 3D separate the two branches visually. Gold can move to the right in the lab when Fr > 1. Violet marks an isolated crossing of the critical depth ((Q/b)²/g)^(1/3). The default 24 L/min, 100 mm wide, 24 to 8 mm profile gives x ≈ 0.764 m. Test the signed speed of the gold branch near x = 0.5 m. This kinematic analogy neglects dispersion, dissipation, transverse modes and surface tension. See [free surface flows in analog gravity](https://arxiv.org/abs/2408.15629) and the [analogue gravity review](https://link.springer.com/article/10.12942/lrr-2011-3).
+
+### Electrical metamaterial experiment
+
+For **Backward phase**, use a breadboard, eight 220 µH inductors, eight 10 nF capacitors, a 150 Ω resistor, a sine generator and a two-channel oscilloscope with high-impedance probes. Rebuild one line at a time or double the passive parts for two simultaneous circuits. Measure the component values if possible. Use frequencies below component self-resonances. With the source disconnected, repeat the chosen cell eight times.
+
+```text
+Ordinary line                 Left-handed line
+in ── L ──●── next            in ── C ──●── next
+          C                             L
+          │                             │
+common ───┴──────             common ───┴──────
+```
+
+Put the 150 Ω load from the final output node to common, in parallel with the last shunt. Use the same common return for generator and both probe grounds. Begin with a small sine signal around 0.2 V peak-to-peak at 107.5 kHz, zero DC offset. Measure the actual input node and output simultaneously. Divide the output peak-to-peak voltage by the input peak-to-peak voltage. Compare neighboring nodes for phase progression. Try **Stop band** and reduce the left-handed drive to 40 kHz. An output below the noise floor should be recorded separately as an upper limit. Winding resistance, component tolerances, parasitic capacitance and probe loading matter.
+
+With exp(iωt), each cell has series impedance iX then shunt admittance iB. For the ordinary line (X,B) = (ωL,ωC). For the left-handed line (X,B) = (−1/(ωC),−1/(ωL)). The infinite periodic dispersion is cos k = 1 − XB/2. For energy toward the load, k is positive for the ordinary line and negative for the left-handed line in their pass bands. The ordinary upper edge is 1/(π√(LC)) and the left-handed lower edge is 1/(4π√(LC)). The finite lossless calculation starts at the resistive load and works back through each shunt and series element, then divides all phasors by the input voltage. Reflections affect the loaded phase and amplitude. Teal traces show instantaneous voltage and violet traces show the envelope normalized to each panel’s largest amplitude. The 3D vertical axis represents voltage. See [left-handed transmission lines and filters](https://www.ursi.org/proceedings/procGA02/papers/p2093.pdf).
+
+### Keeping a bench record
+
+Expand **Equipment & procedure** under either panel. Enter each measured result in the indicated unit and select **Record**. **Undo** removes the last reading for that panel and parameter set. Each set retains its own mean, sample standard deviation (two or more trials) and signed residual, mean minus prediction. The standard deviation describes repeatability and omits systematic uncertainty. Returning to identical settings restores the readings. **Reset comparison** keeps them. **Export JSON** saves current inputs, calculated paths, spectrum or complex node voltages, camera, replay fraction and all recorded settings. Data stays in memory until you reload or close the tab.
+
+Run `node analog-test.cjs` for trajectory, resonance, pass-band, power and statistics checks. With Playwright available, `node analog-browser-test.cjs` checks linked views, presets, trial isolation, export, navigation and mobile layout. Set `EDGE` to an installed Chromium-based executable if needed.
 
 ## Quantum vacuum
 

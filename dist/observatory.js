@@ -252,25 +252,18 @@
     $('save').disabled=!last;
   }
   function schedule(){if(active&&!frame)frame=requestAnimationFrame(render);}
-  function mode(on,strong=false,worm=false,waves=false,quantum=false){
-    byId('q-lab').hidden=!quantum;byId('q-mode').setAttribute('aria-pressed',quantum);
-    byId('gw-lab').hidden=!waves;byId('gw-mode').setAttribute('aria-pressed',waves);
-    byId('wh-lab').hidden=!worm;byId('wh-mode').setAttribute('aria-pressed',worm);
-    byId("bh-lab").hidden=!strong;byId("bh-mode").setAttribute("aria-pressed",strong);
-    active=on;$('lab').hidden=!on;byId('wind-lab').hidden=on||strong||worm||waves||quantum;
-    $('mode').setAttribute('aria-pressed',on);byId('tunnel-mode').setAttribute('aria-pressed',!on&&!strong&&!worm&&!waves&&!quantum);
-    if(on)schedule();else if(!strong&&!worm&&!waves&&!quantum)queue();
-    history.replaceState(null,'',quantum?'#quantum':waves?'#waves':worm?'#wormholes':strong?'#black-holes':on?'#observatory':'#tunnel');
+  const spaces={tunnel:'tunnel',sky:'observatory',al:'analog',q:'quantum',gw:'waves',wh:'wormholes',bh:'black-holes'};
+  function mode(key){
+    for(const id of Object.keys(spaces)){
+      byId((id==='tunnel'?'wind':id)+'-lab').hidden=id!==key;
+      byId(id+'-mode').setAttribute('aria-pressed',id===key);
+    }
+    active=key==='sky';
+    if(active)schedule();
+    if(key==='tunnel')queue();
+    history.replaceState(null,'','#'+spaces[key]);
   }
-  byId('q-mode').onclick=()=>mode(false,false,false,false,true);
-  if(location.hash==='#quantum')mode(false,false,false,false,true);
-  byId('gw-mode').onclick=()=>mode(false,false,false,true);
-  if(location.hash==='#waves')mode(false,false,false,true);
-  byId('wh-mode').onclick=()=>mode(false,false,true);
-  if(location.hash==='#wormholes')mode(false,false,true);
-  byId('bh-mode').onclick=()=>mode(false,true);
-  if(location.hash==='#black-holes')mode(false,true);
-  $('mode').onclick=()=>mode(true);byId('tunnel-mode').onclick=()=>mode(false);
+  for(const key of Object.keys(spaces))byId(key+'-mode').onclick=()=>mode(key);
   $('2d').onclick=()=>{spatial=false;schedule();};$('3d').onclick=()=>{spatial=true;schedule();};
   $('angle').onclick=()=>{Object.assign(camera,{yaw:.58,pitch:.36});schedule();};
   for(const k of ['span','distance','offset','size','pair','grid','stars'])$(k).oninput=schedule;
@@ -307,5 +300,5 @@
   };
   new ResizeObserver(schedule).observe($('plots'));
   example('initial');
-  if(location.hash==='#observatory')mode(true);
+  for(const [key,hash] of Object.entries(spaces))if(location.hash==='#'+hash)mode(key);
 })();

@@ -85,6 +85,7 @@
     return value(rows[i],key)*(1-x+i)+value(rows[j],key)*(x-i);
   }
   function drawMap(rows,key,radius,amplitude,bounds){
+    if(!map.clientWidth||!map.clientHeight)return;
     const {ctx,w,h}=canvasContext(map);
     const img=raster.createImageData(image.width,image.height);
     for(let y=0;y<image.height;y++) for(let x=0;x<image.width;x++){
