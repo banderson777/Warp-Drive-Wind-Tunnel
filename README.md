@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,45 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
+
+## Quantum vacuum
+
+Open **Quantum vacuum** or load `dist/index.html#quantum`. Choose any of seven models independently in A and B. The five example buttons reset both panels. **3D view** links camera angles. Drag either canvas or focus it and press the arrow keys. **Reset angle** preserves model parameters. **Export JSON** saves the inputs, orientation, SI results and any pulse grids. Each drawing has its own scale. Use the displayed numbers to compare magnitudes.
+
+### Casimir effects
+
+**Halve the gap** compares 100 nm with 50 nm. In the zero-temperature, infinite, perfectly conducting plate approximation, the electromagnetic energy density relative to empty Minkowski space is ρ = −π²ℏc/(720d⁴). The gap energy is ρAd for area A and gap d. The normal pressure is 3ρ, the tangential pressure is −ρ and the normal force is 3ρA. Halving d multiplies pressure magnitude by 16 and gap energy magnitude by 8. Changing A scales force and energy only. **Reverse the force** replaces one conductor with an ideal magnetic boundary in B, multiplying the density and stresses by −7/8. **Minkowski vacuum** sets the reference density to zero.
+
+Arrows show attraction or repulsion. The plates are schematic, with logarithmic gap spacing and fixed drawn area. The idealization omits finite conductivity, edges, temperature, supports and the mass of the apparatus. A negative gap contribution does not establish negative total mass. See [Brown and Maclay](https://journals.aps.org/pr/abstract/10.1103/PhysRev.184.1272) and [mixed electromagnetic boundaries](https://arxiv.org/abs/1808.02205).
+
+### Quantum energy inequalities
+
+**Pulse limits** compares a single negative pulse with a compensated history. For u = t/τ the proposed density is
+
+```text
+ρ(t) = D [−exp(−u²) + (r/2)(exp(−(u−δ)²) + exp(−(u+δ)²))]
+```
+
+D sets the depth scale in J/m³. τ is the width in femtoseconds, δ the delay in widths, and r the combined positive area divided by the magnitude of the negative area. A single pulse has r = 0. At the default D = 0.01, τ = 1 fs and r = 1.5, change B’s delay from 1 to 2. The total time integral Dτ√π(r−1) stays positive and unchanged. The largest scanned ratio rises from about 0.036 to 1.26, excluding the second history under the assumptions below.
+
+For an inertial observer of a free, minimally coupled massless scalar field in four-dimensional Minkowski spacetime without boundaries, [Fewster and Eveson, Eq. 5.5](https://arxiv.org/abs/gr-qc/9805024) give the bound used here. With seconds as the time unit,
+
+```text
+g²(t) = exp(−((t−t₀)/s)²)/(√π s)
+∫ g²ρ dt ≥ −ℏ/(16π²c³) ∫ (g″)² dt = −3ℏ/(64π²c³s⁴)
+```
+
+The simulator convolves the Gaussians analytically. The ratio divides the negative part of the weighted mean by the magnitude of the bound. The 2D chart shows ρ/D in purple and the sampling weight rescaled to unit peak in teal. Click the map or move the center and window sliders. Orange indicates a ratio above 1, teal a negative mean within the bound, and navy a nonnegative mean. The 3D surface plots clipped log₁₀ ratio against center and log width, with the gold frame at ratio 1. The white marker shows the selected window. The scan samples 81 centers from −4τ through 4τ and 61 logarithmic widths from 0.1τ through 100τ. The exported grid retains the unclipped ratios.
+
+One violation rules out the proposed history under this test. Passing a finite scan cannot prove a quantum state exists. The test does not apply directly to the electromagnetic boundary problem or the curved warp geometries. See [Fewster’s overview](https://arxiv.org/abs/math-ph/0501073).
+
+### Negative-energy requirements
+
+**Plates vs bubble** compares the 100 nm gap (−4.334 J/m³) with a 100 m Alcubierre radius, w/R = 0.2 and speed 0.1c (sampled minimum about −7.52 × 10³⁶ J/m³). **Warp walls** compares Alcubierre and Natário shifts. The 2D meridional slice marks R with a circle. The 3D shell samples the radius of the most negative density found. Brightness uses a square-root scale normalized independently in each panel.
+
+The tunnel evaluates Eulerian density at unit radius and converts to J/m³ by multiplying by c⁴/(GR²) with R in metres. The signed integral uses flat spatial volume out to R + 8w, 320 radial midpoints and four Gauss–Legendre nodes on the reflected half interval of cos θ. The minimum search uses 13 angular samples on that interval. The slice integral is observer and slicing dependent. The formal equal-density gap extrapolates the ideal plate equation far beyond material validity. Even an exact match would leave momentum flow, all other stresses, stability and the dynamics of the source unresolved. See [Pfenning and Ford](https://arxiv.org/abs/gr-qc/9702026) for a different analysis using short sampling times in a warp geometry.
+
+Run `node quantum-test.cjs` for scaling, quadrature, pulse timing and normalization checks. With Playwright installed, run `node quantum-browser-test.cjs` for the comparison controls, orbit, export, mobile layout and workspace navigation. Set `EDGE` to an installed Chromium-based browser executable if needed.
 
 ## Gravitational waves
 

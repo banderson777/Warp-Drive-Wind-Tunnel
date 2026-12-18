@@ -28,6 +28,8 @@
 <script defer src="wormhole-view.js"></script>
 <script defer src="waves.js"></script>
 <script defer src="wave-view.js"></script>
+<script defer src="quantum.js"></script>
+<script defer src="quantum-view.js"></script>
 <script defer src="research-data.js"></script>
 <script defer src="research-rotation.js"></script>
 <script defer src="research-second-order.js"></script>
@@ -49,6 +51,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>Quantum vacuum</dt><dd>Compare ideal Casimir plates, test hypothetical pulses against a quantum energy inequality, or inspect negative density in two warp metrics. Drag the 3D plots to rotate both. Only pulse models receive an inequality test.</dd>
     <dt>Gravitational waves</dt><dd>Compare polarizations or synthetic bubble signals. Play the shared timeline, scrub the strain chart, and rotate the 3D wave train. The wall calculation and the illustrative radiation templates are independent.</dd>
     <dt>Wormholes</dt><dd>Select two geometries and follow a ray from the near end. Change its signed impact parameter or reverse the spin. Drag the 3D embedding to inspect the throat.</dd>
     <dt>Black holes</dt><dd>Compare strong-field shadows and follow the same ray in two geometries. Click a shadow to select a ray and drag either 3D camera to rotate both.</dd>
@@ -68,9 +71,42 @@
 <div class="view-controls lab-switch" id="observatory" aria-label="Simulator workspace">
   <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
+  <button id="q-mode" aria-pressed="false">Quantum vacuum</button>
   <button id="gw-mode" aria-pressed="false">Gravitational waves</button>
   <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="q-lab" hidden>
+  <aside class="controls" aria-label="Quantum vacuum controls">
+    <h2>Vacuum comparison</h2>
+    <div id="q-controls"></div>
+    <button id="q-reset" class="reset">Reset comparison</button>
+  </aside>
+  <section class="instrument" aria-label="Quantum vacuum laboratory">
+    <div class="instrument-head"><div><span class="eyebrow">SEMICLASSICAL PHYSICS · SI UNITS</span><h2>Negative energy</h2></div><button id="q-save">Export JSON</button></div>
+    <div class="view-controls"><button id="q-flat" aria-pressed="true">2D view</button><button id="q-space" aria-pressed="false">3D view</button><button id="q-angle" hidden>Reset angle</button></div>
+    <div class="layers"><button id="q-gap">Halve the gap</button><button id="q-mixed">Reverse the force</button><button id="q-test">Pulse limits</button><button id="q-wall">Plates vs bubble</button><button id="q-metrics">Warp walls</button></div>
+    <p id="q-guide" class="launch-note"></p>
+    <div class="plots comparing" id="q-plots"></div>
+    <div class="sky-method">
+      <h3>Feasibility check</h3>
+      <p id="q-compare" role="status"></p>
+      <p id="q-explain"></p>
+      <details><summary>Vacuum reference and ideal plates</summary>
+        <p>Empty Minkowski space defines zero renormalized energy here. At zero temperature, perfectly conducting plates have ρ = −π²ℏc/(720d⁴). Normal pressure is 3ρ, tangential pressure is −ρ. One ideal electric and one ideal magnetic boundary reverse the sign with factor 7/8. A real apparatus also includes materials, supports, edge effects and thermal contributions. Plate drawings are schematic.</p>
+        <p><a href="https://journals.aps.org/pr/abstract/10.1103/PhysRev.184.1272">Brown &amp; Maclay · conducting plates</a> · <a href="https://arxiv.org/abs/1808.02205">Mixed boundaries</a></p>
+      </details>
+      <details><summary>Quantum energy inequality (QEI)</summary>
+        <p>For an inertial observer of a free, minimally coupled massless scalar field in 4D Minkowski spacetime without boundaries, the Gaussian-weighted density must be at least −3ℏ/(64π²c³s⁴). The weight is exp(−(t−t₀)²/s²)/(√π s). Times are converted from femtoseconds to seconds.</p>
+        <p>Test history: a negative Gaussian of depth D and width τ, optionally flanked by equal positive pulses at ±δτ. Their combined area is the repayment factor times the magnitude of the original negative area. The diagnostic scans 81 centers and 61 widths. A ratio above one rules out this history under those assumptions. A finite scan cannot establish an allowed quantum state.</p>
+        <p><a href="https://arxiv.org/abs/gr-qc/9805024">Fewster &amp; Eveson · Eq. 5.5</a> · <a href="https://arxiv.org/abs/math-ph/0501073">Energy inequalities in quantum field theory</a></p>
+      </details>
+      <details><summary>Warp-wall assumptions and units</summary>
+        <p>These panels use the main tunnel’s axial and divergence-free shifts with the same smooth radial profile. Eulerian density is converted from geometric units by c⁴/G. The signed volume integral uses flat spatial slices through R + 8w. It excludes material, operational and stability costs. The equal-density gap extrapolates a perfect-boundary formula far beyond material validity.</p>
+        <p><a href="https://arxiv.org/abs/gr-qc/0009013">Alcubierre</a> · <a href="https://arxiv.org/abs/gr-qc/0110086">Natário</a> · <a href="https://arxiv.org/abs/gr-qc/9702026">Pfenning &amp; Ford · warp-drive restrictions</a></p>
+      </details>
+    </div>
+  </section>
 </div>
 <div class="lab" id="gw-lab" hidden>
   <aside class="controls" aria-label="Wave controls">

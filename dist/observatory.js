@@ -252,15 +252,18 @@
     $('save').disabled=!last;
   }
   function schedule(){if(active&&!frame)frame=requestAnimationFrame(render);}
-  function mode(on,strong=false,worm=false,waves=false){
+  function mode(on,strong=false,worm=false,waves=false,quantum=false){
+    byId('q-lab').hidden=!quantum;byId('q-mode').setAttribute('aria-pressed',quantum);
     byId('gw-lab').hidden=!waves;byId('gw-mode').setAttribute('aria-pressed',waves);
     byId('wh-lab').hidden=!worm;byId('wh-mode').setAttribute('aria-pressed',worm);
     byId("bh-lab").hidden=!strong;byId("bh-mode").setAttribute("aria-pressed",strong);
-    active=on;$('lab').hidden=!on;byId('wind-lab').hidden=on||strong||worm||waves;
-    $('mode').setAttribute('aria-pressed',on);byId('tunnel-mode').setAttribute('aria-pressed',!on&&!strong&&!worm&&!waves);
-    if(on)schedule();else if(!strong&&!worm&&!waves)queue();
-    history.replaceState(null,'',waves?'#waves':worm?'#wormholes':strong?'#black-holes':on?'#observatory':'#tunnel');
+    active=on;$('lab').hidden=!on;byId('wind-lab').hidden=on||strong||worm||waves||quantum;
+    $('mode').setAttribute('aria-pressed',on);byId('tunnel-mode').setAttribute('aria-pressed',!on&&!strong&&!worm&&!waves&&!quantum);
+    if(on)schedule();else if(!strong&&!worm&&!waves&&!quantum)queue();
+    history.replaceState(null,'',quantum?'#quantum':waves?'#waves':worm?'#wormholes':strong?'#black-holes':on?'#observatory':'#tunnel');
   }
+  byId('q-mode').onclick=()=>mode(false,false,false,false,true);
+  if(location.hash==='#quantum')mode(false,false,false,false,true);
   byId('gw-mode').onclick=()=>mode(false,false,false,true);
   if(location.hash==='#waves')mode(false,false,false,true);
   byId('wh-mode').onclick=()=>mode(false,false,true);
