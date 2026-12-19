@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,60 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
+
+## Spacetime media
+
+Choose **Spacetime media** in the main simulator or open `dist/index.html#spacetime`. Select any two media independently or load one of six paired presets. The lab follows a one-dimensional electromagnetic wave through a prescribed material program. It uses a fixed laboratory frame. The modulation speed is the speed of a pattern. No bulk motion of matter is required by these equations.
+
+### Read the displays
+
+- **2D view** maps horizontal position x and upward time t. Click either map to select the same point on both sides. **3D view** turns the same data into two height surfaces. Drag either surface or focus it and use the arrow keys. **Reset angle** preserves the experiment. The third axis represents a field value, not a third spatial dimension.
+- **Play** scans six time units in nine seconds. Scrub the slider to pause. The white line and lower trace show the current time slice. Click the lower trace or move **Probe position** to inspect another x. Gold dots mark the probe.
+- **Displacement D** shows real electric displacement along a fixed polarization. Teal is positive and pink negative on the maps. To keep a common scale as the field grows, 3D height and the lower trace use D/(1 + |D|). Map brightness saturates at large magnitude. Readouts and exported samples retain unscaled values. **Index n** shows the imposed refractive index. Height is (n − 1.5)/0.6. Dashed horizontal lines mark switch times in 2D. Disable **Show boundaries** to hide overlays.
+- Both sides start with a right-going unit-amplitude cosine of wavelength λ₀. Position is in λ₀, time in λ₀/c, speed in c and k = 2π. The initial index n₀ = 1.5 and relative impedance Z₀ = 1/n₀. The display spans −4 ≤ x ≤ 4 and 0 ≤ t ≤ 6. The incident wave continues beyond the displayed window. There are no reflecting end walls.
+- **Export JSON** saves both parameter sets, camera, layer, selected time and position, 321 positions and 121 time rows per panel. Rows include D and index. Spatially uniform cases include complex amplitudes (dr, di, br, bi), forward and backward magnitudes, frequency and spatially averaged energy ratios. The file also includes exact switch schedules, Floquet results where applicable, and moving crossing offsets q and types. Recover each crossing position from x = q + u(t − 3).
+
+### Time-varying electromagnetic media
+
+**Time reflection** compares a dielectric index step with an impedance-matched step. **Uniform medium** is a reference without modulation. For relative permittivity ε and permeability μ, n = √(εμ) and Z = √(μ/ε). Ordinary switches hold μ = 1. The matched switch sets ε = n/Z₀ and μ = nZ₀. In the absence of impulsive sources, D and B are continuous at the time interface. Spatial homogeneity conserves k. The frequency magnitude changes by n₀/n. B is normalized to the incident D amplitude times the vacuum impedance.
+
+For the complex coefficients of exp(ikx), each interval of duration Δt uses θ = kΔt/n and the following exact update. Both right-hand sides use the state at the interval start.
+
+```text
+D′ = D cos θ − i (B/Z) sin θ
+B′ = B cos θ − i Z D sin θ
+D± = (D ± B/Z)/2
+```
+
+With n changing from 1.5 to 2, both media give a frequency ratio of 0.75. The dielectric gives |D−| = 1/6 and the matched switch gives zero. The spatially averaged energy relative to launch is (n₀ Z)/(n Z₀) times (|D+|² + |D−|²). The external modulation can add or remove energy. The model omits the pump and switching hardware. See [Moussa et al. on temporal reflection and frequency translation](https://www.nature.com/articles/s41567-023-01975-y) and [the transfer matrix treatment](https://arxiv.org/abs/2503.15063).
+
+**Slab interference** restores n₀ after a chosen duration. With high index 2, durations of 0.5 and 1 produce final backward magnitudes 7/24 and zero. Change the delay to test interference. At an exact switch the readout uses the new material state.
+
+**Time crystal** repeats high and low intervals starting with a switch at t = 0. For period P, high fraction d and high index n₁, set α = kdP/n₁ and β = k(1−d)P/n₀. The half-trace of the one-period matrix is
+
+```text
+F = cos α cos β − (n₁/n₀ + n₀/n₁) sin α sin β / 2
+```
+
+At this incident k, |F| > 1 indicates a momentum gap with a growing eigenmode. The displayed amplitude growth rate is acosh(|F|)/P inside the gap and zero elsewhere. This infinite-periodic diagnostic differs from the finite-time field of the selected initial condition. Try the default periods of 1.25 and 0.875 with high fraction 0.57. See [Asgari et al., Photonic time crystals](https://arxiv.org/abs/2404.04899).
+
+### Traveling spacetime metamaterials and optical horizons
+
+**Moving grating**, **Front vs pulse** and **Optical horizons** prescribe n = n₀ + (n₁ − n₀) f(ξ) with ξ = x − u(t − 3). The grating uses f = (1 + cos(2πξ/spacing))/2, the front uses (1 + tanh(ξ/width))/2 and the pulse uses sech²(ξ/width). To isolate right-going propagation, all three keep Z = Z₀ and modulate both ε and μ. The one-dimensional Maxwell equations then reduce to
+
+```text
+∂t D + ∂x(D/n) = 0
+dx/dt = 1/n
+D(x,t) = J cos(2π x₀),    J = ∂x₀/∂x
+```
+
+Here x₀ is the start of the characteristic arriving at the probe. J gives the local wavenumber ratio. The frequency ratio is J n(x₀,0)/n(x,t). It compares phase derivatives along that characteristic, not spectral peaks measured by a detector. Backward tracing in elapsed time s integrates dξ/ds = u − 1/n and d log J/ds = (dn/dξ)/n². The solver uses fourth-order Runge–Kutta, a step of 0.05, a comoving mesh spaced by 1/80 and cubic interpolation. The probe separately traces its characteristic. The plots use a sampled mesh and can underresolve compressed fringes. The reported peak is the largest sampled |D|, with no claim of a continuous maximum.
+
+A crossing occurs where 1/n − u changes sign. Solid gold tracks identify converging characteristics and dashed blue tracks identify diverging ones. Tangencies and uniform equality do not count. For n₀ = 1.5 and n₁ = 2 the pulse has two crossings for 0.5 < u < 2/3. Compare u = 0.42 with u = 0.58, then select **Index n** to locate the two edges. A crossing outside the visible slice is excluded from its count.
+
+The traveling profiles are idealizations inspired by [luminal metamaterials](https://arxiv.org/abs/1907.08421) and [fiber-optical horizons](https://arxiv.org/abs/0711.4796). They neglect dispersion, absorption, nonlinear evolution of the pump and quantum fluctuations. An actual fiber can have distinct phase and group velocities. The simulator predicts classical wave behavior in a driven medium. It cannot establish a gravitational horizon, Hawking emission, a warp drive or faster-than-light communication.
+
+Run `node spacetime-test.cjs` for switch continuity, matched response, time-slab cancellation, Floquet growth, crossing locations, comoving-frequency conservation and step refinement. With Playwright installed, run `node spacetime-browser-test.cjs` for presets, independent panels, linked rotation, time and position probes, mobile layout, export and workspace switching. Set `EDGE` to an installed Chromium executable if needed.
 
 ## Transformation optics
 

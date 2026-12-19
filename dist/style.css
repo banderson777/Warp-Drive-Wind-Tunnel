@@ -275,3 +275,26 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 #to-lab .to-caption{font:14px var(--mono);min-height:3.8em;line-height:1.5}
 .to-first{color:var(--mint)}.to-second{color:#c6a4ff}
 @media(max-width:780px){#to-lab{grid-template-columns:minmax(0,1fr)}#to-lab .controls{grid-row:1}#to-lab .instrument{grid-row:2}}
+#st-controls fieldset{border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0;margin:12px 0}
+#st-controls legend,#st-lab summary{color:var(--mint);cursor:pointer;font-size:.9rem}
+#st-controls select{appearance:none;padding-right:22px;background:linear-gradient(45deg,transparent 50%,var(--mint) 50%) right 14px top 50%/6px 6px no-repeat,linear-gradient(135deg,var(--mint) 50%,transparent 50%) right 8px top 50%/6px 6px no-repeat,#090f1a}
+#st-lab .plot,#st-lab .controls{min-width:0}
+#st-lab .orbit canvas{cursor:grab;touch-action:none}
+#st-lab canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+#st-lab .sky-data,#st-lab .sky-data strong,#st-lab button,#st-lab label{font-size:.875rem}
+#st-lab .sky-data div:last-child{border-top:1px solid var(--line);padding-top:8px;color:var(--white)}
+#st-lab details,.st-caption{padding:10px 14px;color:var(--muted);font-size:.9rem}
+#st-lab details p{margin:10px 0;font-size:1rem}
+#st-lab canvas{display:block}
+#st-lab canvas.st-chart{aspect-ratio:5.2;cursor:crosshair;touch-action:auto;border-top:1px solid var(--line)}
+#st-summary{color:var(--mint)}
+#st-lab .st-caption{font:14px var(--mono);min-height:3.8em;line-height:1.5}
+.st-first{color:var(--mint)}.st-second{color:#c6a4ff}
+@media(max-width:780px){#st-lab{grid-template-columns:minmax(0,1fr)}#st-lab .controls{grid-row:1}#st-lab .instrument{grid-row:2}}
+#st-lab .plot canvas:first-of-type{aspect-ratio:1.55;cursor:crosshair}
+#st-lab .orbit canvas:first-of-type{cursor:grab}
+#st-lab .st-caption{min-height:0;color:var(--mint);font-size:.875rem}
+#st-lab .sky-data{border-top:1px solid var(--line)}
+#st-lab .view-controls{flex-wrap:wrap}
+#st-lab .gw-transport output{min-width:7ch}
+#st-lab .plot canvas:first-of-type:focus-visible{outline:2px solid var(--mint)}

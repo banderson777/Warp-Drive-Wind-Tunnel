@@ -28,6 +28,8 @@
 <script defer src="wormhole-view.js"></script>
 <script defer src="waves.js"></script>
 <script defer src="wave-view.js"></script>
+<script defer src="spacetime.js"></script>
+<script defer src="spacetime-view.js"></script>
 <script defer src="transformation.js"></script>
 <script defer src="transformation-view.js"></script>
 <script defer src="analog.js"></script>
@@ -55,6 +57,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>Spacetime media</dt><dd>Compare abrupt switches, photonic time crystals and moving optical horizons. Select a space-time point in 2D or drag either 3D surface to rotate both. Use Play to scan time and Index n to see the modulation.</dd>
     <dt>Transformation optics</dt><dd>Compare cloaking, concentration, focusing, signed refraction and an optical warp analog. Switch beam shape, inspect the material profile, or drag either 3D view to rotate both. The markers trace paths and do not measure time.</dd>
     <dt>Analog lab</dt><dd>Compare water waves, bottle resonances and metamaterial circuits. Choose a preset, play the slowed demonstration and open the bench instructions below each panel to test the prediction.</dd>
     <dt>Quantum vacuum</dt><dd>Compare ideal Casimir plates, test hypothetical pulses against a quantum energy inequality, or inspect negative density in two warp metrics. Drag the 3D plots to rotate both. Only pulse models receive an inequality test.</dd>
@@ -77,12 +80,38 @@
 <div class="view-controls lab-switch" id="observatory" aria-label="Simulator workspace">
   <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
+  <button id="st-mode" aria-pressed="false">Spacetime media</button>
   <button id="to-mode" aria-pressed="false">Transformation optics</button>
   <button id="al-mode" aria-pressed="false">Analog lab</button>
   <button id="q-mode" aria-pressed="false">Quantum vacuum</button>
   <button id="gw-mode" aria-pressed="false">Gravitational waves</button>
   <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="st-lab" hidden>
+  <aside class="controls" aria-label="Spacetime media controls">
+    <h2>Material program</h2>
+    <div id="st-controls"></div>
+    <label for="st-x">Probe position x <output id="st-position"></output></label>
+    <input id="st-x" type="range" min="0" max="320" value="160">
+    <label class="check"><input type="checkbox" id="st-marks" checked> Show boundaries</label>
+    <button id="st-reset" class="reset">Reset comparison</button>
+  </aside>
+  <section class="instrument" aria-label="Time-varying electromagnetic media">
+    <div class="instrument-head"><div><span class="eyebrow">ELECTROMAGNETISM · SPACE AND TIME</span><h2>Spacetime media</h2></div><button id="st-save">Export JSON</button></div>
+    <div class="view-controls"><button id="st-flat" aria-pressed="true">2D view</button><button id="st-space" aria-pressed="false">3D view</button><button id="st-angle" hidden>Reset angle</button><button id="st-field" aria-pressed="true">Displacement D</button><button id="st-index" aria-pressed="false">Index n</button></div>
+    <div class="layers"><button id="st-pair">Optical horizons</button><button id="st-jump">Time reflection</button><button id="st-slab">Slab interference</button><button id="st-band">Time crystal</button><button id="st-grating">Moving grating</button><button id="st-front">Front vs pulse</button></div>
+    <div class="gw-transport"><button id="st-play">Play</button><input id="st-time" type="range" aria-label="Normalized time" min="0" max="120" value="80"><output id="st-t" for="st-time"></output></div>
+    <p id="st-guide" class="launch-note"></p>
+    <div class="plots comparing" id="st-plots"></div>
+    <div class="sky-method">
+      <h3>Reading the comparison</h3>
+      <p id="st-summary" role="status"></p>
+      <p>The horizontal axis is position in initial wavelengths. Time runs from 0 to 6 in units of one initial wavelength divided by c. The lower chart shows the selected time slice. Gold marks the shared probe.</p>
+      <p>Dashed horizontal lines mark switching times. For moving patterns, solid gold lines mark converging rays and dashed blue lines mark diverging rays at a local speed match. These are classical optical analogs. They do not predict gravitational horizons or quantum emission.</p>
+      <p>Both panels start with a right-going cosine in electric displacement D. The initial wave extends beyond the display. The prescribed modulation can exchange energy with the wave. Loss, dispersion and pump depletion are omitted.</p>
+    </div>
+  </section>
 </div>
 <div class="lab" id="to-lab" hidden>
   <aside class="controls" aria-label="Optics controls">

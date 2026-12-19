@@ -1,0 +1,60 @@
+'use strict';
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.EDGE});
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+    const errors=[];page.on('pageerror',e=>{errors.push(e);console.error(e);});
+    await page.goto(pathToFileURL(__dirname+'/dist/index.html').href+'#spacetime');
+    await page.waitForSelector('#st-plots strong');
+    const ready=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    const panes=page.locator('#st-plots canvas:not(.st-chart)');
+    const images=async()=>{await ready();return panes.evaluateAll(cs=>cs.map(c=>c.toDataURL()));};
+    const click=async id=>{await page.click('#st-'+id);await ready();};
+    const preview=async name=>{if(process.env.PREVIEW)await page.locator(name==='flat'?'#st-lab':'#st-plots').screenshot({path:'../st-'+name+'.png'});};
+    const data=page.locator('#st-plots .sky-data');
+    await preview('flat');
+    assert.match(await data.first().textContent(),/Crossings in slice0/);
+    assert.match(await data.last().textContent(),/Crossings in slice2/);
+    const initial=await images();
+    await page.fill('#st-B-speed','0.42');
+    assert.equal((await images())[0],initial[0]);assert.equal((await images())[1],initial[0]);
+    await click('pair');await click('space');await preview('space');
+    const before=await images();
+    await panes.first().press('ArrowRight');
+    assert.ok((await images()).every((v,i)=>v!==before[i]));
+    await click('angle');assert.deepEqual(await images(),before);
+    await page.selectOption('#st-controls select >> nth=1','uniform');
+    assert.equal((await images())[0],before[0]);
+    await click('front');await preview('front');
+    assert.equal(await page.getAttribute('#st-index','aria-pressed'),'true');
+    await click('flat');await click('jump');
+    assert.match(await data.first().textContent(),/Backward .*0.16667/);
+    assert.match(await data.last().textContent(),/Backward .*0Frequency/);
+    await click('slab');await click('band');await preview('band');
+    assert.match(await data.first().textContent(),/No exponential growth/);
+    assert.match(await data.last().textContent(),/Inside gap/);
+    await click('index');await click('space');
+    await page.fill('#st-B-duty','0.1');await page.fill('#st-B-period','0.6');await ready();
+    assert.doesNotMatch(await page.textContent('#st-plots'),/NaN|Infinity/);
+    await click('flat');await click('grating');await click('play');await page.waitForFunction(()=>document.querySelector('#st-time').value!=='80');
+    await panes.last().click();await ready();
+    assert.equal(await page.textContent('#st-play'),'Play');
+    assert.ok(Math.abs(Number(await page.inputValue('#st-time'))-59)<=1);
+    await page.fill('#st-x','180');await click('marks');
+    const [download]=await Promise.all([page.waitForEvent('download'),page.click('#st-save')]);
+    const record=JSON.parse(require('node:fs').readFileSync(await download.path()));
+    assert.equal(record.panels[0].rows.length,121);assert.equal(record.panels[1].p.speed,.58);
+    assert.equal(record.probeX,.5);assert.equal(record.marks,false);
+    await page.setViewportSize({width:390,height:844});await ready();
+    assert.ok(await page.locator('#st-lab').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+    for(const id of ['to','al','gw','q','wh','bh','sky','tunnel','st']){
+      await page.click('#'+id+'-mode');await ready();
+      assert.equal(await page.locator('.lab:visible').count(),1);
+      assert.ok(await page.isVisible('#'+(id==='tunnel'?'wind':id)+'-lab'));
+    }
+    assert.equal(errors.length,0);
+    console.log('Spacetime presets, independent plots, linked orbit, time scrub, probe, export, mobile and switching passed.');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
