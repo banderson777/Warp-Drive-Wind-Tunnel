@@ -28,6 +28,8 @@
 <script defer src="wormhole-view.js"></script>
 <script defer src="waves.js"></script>
 <script defer src="wave-view.js"></script>
+<script defer src="transformation.js"></script>
+<script defer src="transformation-view.js"></script>
 <script defer src="analog.js"></script>
 <script defer src="analog-view.js"></script>
 <script defer src="quantum.js"></script>
@@ -53,6 +55,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>Transformation optics</dt><dd>Compare cloaking, concentration, focusing, signed refraction and an optical warp analog. Switch beam shape, inspect the material profile, or drag either 3D view to rotate both. The markers trace paths and do not measure time.</dd>
     <dt>Analog lab</dt><dd>Compare water waves, bottle resonances and metamaterial circuits. Choose a preset, play the slowed demonstration and open the bench instructions below each panel to test the prediction.</dd>
     <dt>Quantum vacuum</dt><dd>Compare ideal Casimir plates, test hypothetical pulses against a quantum energy inequality, or inspect negative density in two warp metrics. Drag the 3D plots to rotate both. Only pulse models receive an inequality test.</dd>
     <dt>Gravitational waves</dt><dd>Compare polarizations or synthetic bubble signals. Play the shared timeline, scrub the strain chart, and rotate the 3D wave train. The wall calculation and the illustrative radiation templates are independent.</dd>
@@ -74,11 +77,40 @@
 <div class="view-controls lab-switch" id="observatory" aria-label="Simulator workspace">
   <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
+  <button id="to-mode" aria-pressed="false">Transformation optics</button>
   <button id="al-mode" aria-pressed="false">Analog lab</button>
   <button id="q-mode" aria-pressed="false">Quantum vacuum</button>
   <button id="gw-mode" aria-pressed="false">Gravitational waves</button>
   <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="to-lab" hidden>
+  <aside class="controls" aria-label="Optics controls">
+    <h2>Optical media</h2>
+    <div id="to-controls"></div>
+    <label for="to-source">Incident beam</label>
+    <select id="to-source"><option value="parallel">Parallel rays</option><option value="fan">Point source</option></select>
+    <label for="to-ray">Selected ray · b <output id="to-impact"></output></label>
+    <input type="range" id="to-ray" min="-8" max="8" step="1" value="4">
+    <label for="to-probe">Material probe · x <output id="to-x"></output></label>
+    <input type="range" id="to-probe" min="0" max="320" value="75">
+    <label class="check"><input id="to-ref" type="checkbox"> Vacuum reference</label>
+    <button class="reset" id="to-reset">Reset comparison</button>
+  </aside>
+  <section class="instrument" aria-label="Transformation optics and optical warp analogs">
+    <div class="instrument-head"><div><span class="eyebrow">GEOMETRIC OPTICS · 17 INCIDENT RAYS</span><h2>Transformation optics</h2></div><button id="to-save">Export JSON</button></div>
+    <div class="view-controls"><button id="to-flat" aria-pressed="true">2D view</button><button id="to-space" aria-pressed="false">3D view</button><button id="to-angle" hidden>Reset angle</button></div>
+    <div class="layers"><button id="to-warp">Cloak vs warp</button><button id="to-core">Bend vs concentrate</button><button id="to-refract">Negative refraction</button><button id="to-lens">Luneburg focus</button><button id="to-reverse">Reverse warp</button><button id="to-coupling">Switch coupling</button></div>
+    <div class="gw-transport"><button id="to-play">Play</button><input type="range" id="to-time" aria-label="Fraction along geometric path" min="0" max="200" value="100"><output for="to-time" id="to-progress"></output></div>
+    <p class="launch-note" id="to-guide"></p>
+    <div class="plots comparing" id="to-plots"></div>
+    <div class="sky-method">
+      <h3>Reading the paths</h3>
+      <p id="to-summary" role="status"></p>
+      <p>Gold highlights the selected ray. Its label b is the height it would reach at x = 0 in vacuum. Both panels use the same dimensionless lengths. White markers follow a fraction of geometric path length, independent of signal speed. Rays stop at the window boundary. Side exits do not imply absorption.</p>
+      <p>The profile below each diagram samples the positive x-axis from 0 to 3.2. Click a profile to move both probes. These ideal ray models omit scattering, diffraction, loss and frequency dispersion. Steering light in a medium does not create a gravitational field or demonstrate faster-than-light transport.</p>
+    </div>
+  </section>
 </div>
 <div class="lab" id="al-lab" hidden>
   <aside class="controls" aria-label="Analog lab controls">

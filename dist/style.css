@@ -259,3 +259,19 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 .al-trial label,.al-trial div{grid-column:1/-1}
 #al-summary{color:var(--mint)}
 @media(max-width:780px){#al-lab{grid-template-columns:minmax(0,1fr)}#al-lab .controls{grid-row:1}#al-lab .instrument{grid-row:2}}
+#to-controls fieldset{border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0;margin:12px 0}
+#to-controls legend,#to-lab summary{color:var(--mint);cursor:pointer;font-size:.9rem}
+#to-controls select{appearance:none;padding-right:22px;background:linear-gradient(45deg,transparent 50%,var(--mint) 50%) right 14px top 50%/6px 6px no-repeat,linear-gradient(135deg,var(--mint) 50%,transparent 50%) right 8px top 50%/6px 6px no-repeat,#090f1a}
+#to-lab .plot,#to-lab .controls{min-width:0}
+#to-lab .orbit canvas{cursor:grab;touch-action:none}
+#to-lab canvas:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+#to-lab .sky-data,#to-lab .sky-data strong,#to-lab button,#to-lab label{font-size:.875rem}
+#to-lab .sky-data div:last-child{border-top:1px solid var(--line);padding-top:8px;color:var(--white)}
+#to-lab details,.to-caption{padding:10px 14px;color:var(--muted);font-size:.9rem}
+#to-lab details p{margin:10px 0;font-size:1rem}
+#to-lab canvas{display:block}
+#to-lab canvas.to-chart{aspect-ratio:4.8;cursor:crosshair;touch-action:auto;border-top:1px solid var(--line)}
+#to-summary{color:var(--mint)}
+#to-lab .to-caption{font:14px var(--mono);min-height:3.8em;line-height:1.5}
+.to-first{color:var(--mint)}.to-second{color:#c6a4ff}
+@media(max-width:780px){#to-lab{grid-template-columns:minmax(0,1fr)}#to-lab .controls{grid-row:1}#to-lab .instrument{grid-row:2}}

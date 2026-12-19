@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,54 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
+
+## Transformation optics
+
+Select **Transformation optics** in the simulator or open `dist/index.html#optics`. Choose a medium in each panel. Presets set both media and the incident beam. The 17 launch labels b run from −1.28 to +1.28 in steps of 0.16. A parallel ray starts at (−3.2,b) with zero slope. A point-source ray starts at (−3.2,0) with slope b/3.2. In both cases b is the height at x = 0 without a device. Turn on **Vacuum reference** for dashed straight paths. Changing one medium preserves the other panel’s launch conditions, camera, and diagram scale.
+
+- Use **Selected ray** to highlight a path in gold. The white markers follow the same fraction of each displayed geometric length. Play repeats every six seconds. Scrub to pause. Neither elapsed playback nor path length measures optical phase, travel time or a signal velocity.
+- **3D view** sweeps the meridional paths into six planes about x using axial symmetry. Drag either plot or focus it and use the arrow keys to rotate both. **Reset angle** keeps the chosen media. The window is |x| ≤ 3.2 and transverse distance ≤ 2 in dimensionless units. All lengths stop at the first window exit. Angles are signed in the launch plane relative to +x. A side exit means the ray left the window, so the right-edge count is a geometric count, not transmitted power.
+- Click a material profile or use **Material probe**. The gold dot on the axis and the vertical line on each chart sample the same x from 0 to 3.2 in steps of 0.01. The charts label their own vertical scales. Each readout gives either the signed isotropic index or the specified relative tensor components.
+- **Export JSON** records the two parameter sets, launch geometry, probe and camera, all meridional coordinates, geometric lengths, exit data, material samples and numerical dispersion residuals where applicable. The file is generated locally.
+
+### Optical warp analog
+
+**Cloak vs warp** compares a spherical transformation medium with the stationary, boosted Tamm equivalent of an Alcubierre bubble. **Reverse warp** changes the sign of β relative to the incoming rays. **Switch coupling** holds the transverse tensor fixed while removing the magnetoelectric term in B. Only a coupling scale of 1 uses the full published model. Intermediate values are synthetic controls. The optical frame and x coordinate differ from the translating coordinates used in the main wind tunnel.
+
+The implementation follows [Anderson, Mackay and Lakhtakia, equations 2, 7, 10, 11 and 18](https://arxiv.org/abs/1101.0044). It reuses the tunnel’s normalized tanh profile f with radius 1 and σ = 1/w. In the meridional plane, with the coupling slider η,
+
+```text
+r² = (1 − β²)x² + y²
+D = 1 − β²(1 − f)²
+a = (1 − β²)/D
+G = η β f [1 + (1 − f)β²]/D
+γ = diag(1,a,a)       Γ = (G,0,0)
+2H = (kₓ − G)² + a kᵧ² − a² = 0
+```
+
+The normalized wavevector is initialized so that ∂H/∂k points along the requested launch direction. Hamilton’s equations use analytic derivatives and fourth-order Runge–Kutta with parameter step 0.012 to a maximum parameter of approximately 32. The exit is linearly interpolated. The maximum dispersion residual is the largest |2H| sampled across all 17 trajectories. It tests numerical consistency, not material realizability. At β = ±0.5, w = 0.2, η = 1 with parallel incidence, the b = 0.64 ray leaves at approximately −17.46° and +80.38° respectively. At β = 0 the medium becomes vacuum. The speed control stays in the subluminal range |β| ≤ 0.75. See also [Smolyaninov’s discussion of material limitations](https://arxiv.org/abs/1009.5663).
+
+### Transformation media and graded-index optics
+
+**Bend vs concentrate** uses a finite radial map in three spatial dimensions, following the [transformation-optics method of Schurig, Pendry and Smith](https://arxiv.org/abs/physics/0607205). A virtual sphere of radius d maps to a physical core of radius a inside outer radius R = 1.35. The large radius is a fraction of R and the small radius is a fraction of the large one. The cloak expands the core (a > d) and the concentrator compresses it (a < d). A ratio of 1 restores vacuum. For virtual radius ρ the physical radius is
+
+```text
+r = aρ/d                          for ρ ≤ d
+r = a + (R − a)(ρ − d)/(R − d)    for d < ρ < R
+r = ρ                             outside
+```
+
+The principal stretches are λᵣ = dr/dρ and λₜ = r/ρ. Relative ε and μ share radial component λᵣ/λₜ² and tangential components 1/λᵣ. The profile uses the outer-side limit at an interface. Transforming straight virtual paths gives the rays for the entire transformed medium, including the core. This regularized cloak avoids singular parameters. Rays can pass through the core, and inserting an arbitrary object there invalidates the prediction.
+
+**Luneburg focus** compares vacuum with an isotropic sphere having n² = 2 − (r/R)² inside and n = 1 outside. The exact interior solution is x(t) = x(entry) cos t + R u sin t for the position vector and incident unit direction u. At t = π/2 parallel rays entering the aperture meet on the far surface. Here t is an auxiliary parameter. See [fabricated gradient-index lenses](https://www.nature.com/articles/s41377-020-00431-3).
+
+### Electromagnetic metamaterials
+
+**Negative refraction** uses a point source and two infinite plane-parallel slabs centered on x = 0. The internal energy-ray direction obeys sin θ₂ = sin θ₁/n for signed index n, taking the forward-going branch. The second interface restores the incident direction. For n = −1 and thickness 2.5, the external image is at x = 1.8. Try the parallel beam for a normal-incidence control. [Shelby, Smith and Schultz](https://pubmed.ncbi.nlm.nih.gov/11292865/) demonstrated negative refraction in a microwave metamaterial. The ideal slab represents a single-frequency geometric limit. It predicts neither subwavelength resolution nor the losses, bandwidth or impedance of a fabricated sample.
+
+All comparisons assume geometric optics and omit diffraction, polarization-dependent reflection, absorption and material dispersion. The optical equivalence describes light trajectories and gives no gravitational source, propulsion or faster-than-light communication. For a tabletop electrical comparison see [Analog lab](#analog-lab).
+
+Run `node optics-test.cjs` for map continuity, tensor limits, focus, signed refraction, warp gradients, residuals and step refinement. With Playwright installed, run `node optics-browser-test.cjs` for independent panels, synchronized rotation, playback, probing, export, workspace switching and mobile layout. Set `EDGE` to a Chromium executable if needed.
 
 ## Analog lab
 
