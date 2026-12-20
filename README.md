@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Research notebook](#research-notebook) · [EHT observations](#eht-observations) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Research notebook](#research-notebook) · [GW observations](#gw-observations) · [EHT observations](#eht-observations) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -13,6 +13,7 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 3. Enable **Compare two models** and choose **Natário bubble**. Compare **Expansion** and then **Energy density**.
 4. Choose **3D view** to rotate the bubble and photon bundle. Choose **Clock rate** to compare the center and wall.
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
+6. Open **GW observations** to inspect measured LIGO, Virgo and KAGRA strain, then **Record in notebook** to save a comparison.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
 
@@ -21,12 +22,47 @@ The calculation and packaged research data work offline. The simulator uses syst
 Open **Research notebook** from the simulator workspace bar. Enter a title, question or hypothesis, results and limitations, and references. **Save new entry** records a timestamp and the active workspace. The notebook preserves prior entries when you revise a hypothesis. Expand a saved title to review its contents or remove it. You can undo the most recent removal in the current tab.
 
 - **EHT observations** records both datasets, source revision, model parameters, probe position, view and camera. **Replay & open** recalculates the comparison from the bundled release and copies the text into the draft. The notebook displays an RMS summary computed from the recorded settings. Keep the separate comparison JSON when you need the numerical results as originally exported.
+- **GW observations** records both detector IDs, data revision, conditioning choice, span, spectral window, probe sample, view and camera. Entries show probe amplitudes, strongest local frequency bins and eligible lag comparisons. Replay recomputes the plots and statistics from the bundled data. Export the analysis JSON for a separate numerical record.
 - **Wind tunnel** records the existing version 1 experiment snapshot including the two models, numerical settings, custom profiles, field and view. Replay uses the same validation and computation as **Open experiment**. Replaying a custom equation is session-local.
 - **Other simulator workspaces** support notes and a shortcut to the named workspace. Their individual data exports remain separate. Use the references field to identify those files. The notebook records the active workspace, so identify any separate Metric Lab or Shell experiment explicitly in the notes.
 
 Entries use browser local storage for the current origin. There is no account synchronization or server upload. Opening a local file and opening the hosted simulator can use different storage. Private browsing, blocked storage, site-data clearing or switching devices can remove access. If storage fails, a warning indicates session-only operation. Export before leaving. Unsaved drafts are lost on reload.
 
-**Export notebook** saves a versioned JSON backup. **Import JSON** merges compatible entries and skips exact duplicates. Limits are 200 entries and 1,000,000 serialized characters per notebook, with an input file limit of 4 MB. Replay requires the matching EHT release or a compatible tunnel experiment. Review notes and any custom equations before sharing the backup.
+**Export notebook** saves a versioned JSON backup. **Import JSON** merges compatible entries and skips exact duplicates. Limits are 200 entries and 1,000,000 serialized characters per notebook, with an input file limit of 4 MB. Replay requires the matching GW or EHT release or a compatible tunnel experiment. Review notes and any custom equations before sharing the backup.
+
+## GW observations
+
+Open **GW observations** or `dist/index.html#gw-observations`. This workspace uses offline excerpts of calibrated detector strain, including noise. The separate **Gravitational waves** workspace produces illustrative synthetic signals. Neither workbench can establish the existence of a warp drive.
+
+| Public recording | Instruments | Reference GPS time (s) | Use |
+| --- | --- | --- | --- |
+| [GW150914](https://gwosc.org/events/GW150914/) · [paper](https://doi.org/10.1103/PhysRevLett.116.061102) | LIGO Hanford H1 and Livingston L1 | 1126259462.40 | Compare the chirp and the sign of the detector responses |
+| [GW170814](https://gwosc.org/events/GW170814/) · [paper](https://doi.org/10.1103/PhysRevLett.119.141101) | H1, L1 and Virgo V1 | 1186741861.53 | Select any two of the three noise-subtracted recordings |
+| [O3GK](https://gwosc.org/O3/O3GK/) · [release DOI](https://doi.org/10.7935/38s2-7g84) | KAGRA K1 | 1270288912 | Explore background structure in a separate April 2020 interval. No merger is attributed to this segment. |
+
+### Try a comparison
+
+1. Start with GW150914 and **Whitened**. In the 2D spectrogram look for a bright ridge climbing in frequency near zero. Click either trace or map, or move **Time probe** to see both sample values and the strongest bin in each local spectrum. Try the 250 ms span, then 1 second. The reference is rounded to the nearest original sample. Each span places zero three quarters of the way across the chart.
+2. Select **3D spectrum**. Drag either map or focus it and use the arrow keys. Both cameras rotate together. Teal and violet edges give time and frequency, with dots toward the increasing ends. The gold curve follows the closest displayed frame. The probe readout computes a separate window exactly at the selected sample. **Reset angle** restores the camera.
+3. Try **GW170814** and switch just one detector. Each trace keeps its own vertical scale. Each spectrum uses its own maximum as 0 dB, with a floor of −36 dB. Compare numerical peak, RMS and bin amplitudes for magnitude. Equal color across panels indicates equal relative level only. **Filtered strain** retains dimensionless h. Whitening changes the relative amplitudes of frequencies and instruments.
+4. Select KAGRA to study a different noise environment. Equal offsets represent different absolute GPS times across events. The lag scan runs only for distinct detectors recording the same event. **Swap A and B** reverses the comparison. **Reset comparison** restores defaults.
+5. Use **Record in notebook** to capture the analysis with your notes. **Waveforms CSV** includes offset samples, relative milliseconds, GPS seconds, values, units and source URLs. **Export JSON** includes conditioned samples, spectra, summary statistics, correlation if available, source metadata, checksums and replay settings. Import notebook backups through the notebook dialog. Standalone analysis exports are for external processing.
+
+### Processing and interpretation
+
+The builder checks the original HDF5 files against published [GW150914](https://gwosc.org/GW150914data/md5.txt), [GW170814](https://dcc.ligo.org/public/0146/P1700341/001/md5.txt) and [O3GK](https://gwosc.org/archive/md5/O3GK_4KHZ_R1/strain-hdf.txt) MD5 lists, detector identity, sample interval, start time, finite samples and the DATA bit throughout each 32 s segment. For K1 the segment starts 512 s into the 4096 s file. These checks establish availability and file consistency. Instrumental lines and transients can remain.
+
+At 4096 Hz the pipeline subtracts the mean, tapers the first and last second, then multiplies the Fourier coefficients by a real bandpass with half-cosine transitions at 35–45 and 370–400 Hz. Whitening divides the coefficients by the interpolated square root of median off-source periodogram power (26 Hann windows of 2 s, 50% overlap, excluding seconds 14–18). After inverse transformation, whitened data are divided by their standard deviation over seconds 2–14 and 18–30. The off-source normalization cancels constant periodogram factors. Both channels retain every fourth sample, aligned to the reference, and store 1.25 s as little-endian float32, including guards for full windows and shifts. Effective rate is 1024 Hz. GPS seconds equal `meta.start + meta.center/4096 + sample/1024`. The filters are noncausal. Do not infer precise onset times from these traces.
+
+The browser computes a one-sided short-time Fourier transform with periodic Hann weights, 64 or 128 samples and an 8-sample hop. For each bin in 35–400 Hz, amplitude is twice the DFT magnitude divided by the sum of the weights. The display uses 20 log10 of the amplitude ratio. Bin spacing is 16 or 8 Hz. Longer windows trade timing detail for frequency resolution. RMS uses the displayed time samples. The peak is the largest absolute value, which can be noise.
+
+The timing scan maximizes absolute Pearson correlation of A(t) and B(t + lag) over −30 through +30 samples, holding A’s displayed interval fixed and drawing B from its guards. Positive lag means B trails A. Default GW150914 gives −7 samples (−6.84 ms) and r ≈ −0.368. This descriptive statistic depends on the selected span and filtering. The search is unconstrained by detector separation, with no templates, antenna corrections, trials correction or significance estimate. It cannot establish a physical arrival time, source location or detection. See the [GWOSC analysis tutorial](https://gwosc.org/s/events/GW150914/GW150914_tutorial.html).
+
+### Reproduce the detector data
+
+The original data are provided by the Gravitational Wave Open Science Center (LIGO Scientific Collaboration, Virgo Collaboration and KAGRA Collaboration) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This project excerpts, filters, whitens and resamples the recordings. See [GWOSC acknowledgment and funding guidance](https://gwosc.org/acknowledgement/), the [O1/O2 data paper](https://doi.org/10.1016/j.softx.2021.100658) and the [O3 data paper](https://doi.org/10.3847/1538-4365/acdc9f). Cite the applicable releases when using the data.
+
+With Python 3.11+ and NumPy and h5py installed (tested with Python 3.14, NumPy 2.5.5 and h5py 3.16.0), run `python research/build-strain.py --check`. It downloads the six files and compares the rebuilt payload with `dist/strain-data.js`. Use `--cache PATH` for an existing directory outside the repository to retain and reuse downloads. Omit `--check` to regenerate. Numerical libraries may differ in last-bit rounding. For offline checks run `node strain-test.cjs` on Node 18+ and `node strain-browser-test.cjs` with Playwright and Chromium installed. Set `EDGE` to a browser executable if needed. The simulator itself requires none of these tools.
 
 ## EHT observations
 

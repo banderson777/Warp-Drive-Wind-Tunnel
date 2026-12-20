@@ -31,6 +31,9 @@
 <script defer src="eht-data.js"></script>
 <script defer src="eht.js"></script>
 <script defer src="eht-view.js"></script>
+<script defer src="strain-data.js"></script>
+<script defer src="strain.js"></script>
+<script defer src="strain-view.js"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="spacetime.js"></script>
 <script defer src="spacetime-view.js"></script>
@@ -66,6 +69,7 @@
     <dt>Transformation optics</dt><dd>Compare cloaking, concentration, focusing, signed refraction and an optical warp analog. Switch beam shape, inspect the material profile, or drag either 3D view to rotate both. The markers trace paths and do not measure time.</dd>
     <dt>Analog lab</dt><dd>Compare water waves, bottle resonances and metamaterial circuits. Choose a preset, play the slowed demonstration and open the bench instructions below each panel to test the prediction.</dd>
     <dt>Quantum vacuum</dt><dd>Compare ideal Casimir plates, test hypothetical pulses against a quantum energy inequality, or inspect negative density in two warp metrics. Drag the 3D plots to rotate both. Only pulse models receive an inequality test.</dd>
+    <dt>GW observations</dt><dd>Compare real LIGO and Virgo event recordings or a separate KAGRA background segment. Click a waveform to inspect both traces at the same relative time. Rotate either spectrum in 3D. Save settings and analysis in the research notebook.</dd>
     <dt>Gravitational waves</dt><dd>Compare polarizations or synthetic bubble signals. Play the shared timeline, scrub the strain chart, and rotate the 3D wave train. The wall calculation and the illustrative radiation templates are independent.</dd>
     <dt>Wormholes</dt><dd>Select two geometries and follow a ray from the near end. Change its signed impact parameter or reverse the spin. Drag the 3D embedding to inspect the throat.</dd>
     <dt>Black holes</dt><dd>Compare strong-field shadows and follow the same ray in two geometries. Click a shadow to select a ray and drag either 3D camera to rotate both.</dd>
@@ -109,6 +113,7 @@
   <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
   <button id="rn-open" aria-haspopup="dialog">Research notebook</button>
   <button id="eht-mode" aria-pressed="false">EHT observations</button>
+  <button id="strain-mode" aria-pressed="false">GW observations</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
   <button id="st-mode" aria-pressed="false">Spacetime media</button>
   <button id="to-mode" aria-pressed="false">Transformation optics</button>
@@ -117,6 +122,41 @@
   <button id="gw-mode" aria-pressed="false">Gravitational waves</button>
   <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="strain-lab" hidden>
+  <aside class="controls" aria-label="Detector settings">
+    <h2>Detector recordings</h2>
+    <label for="strain-A">Panel A</label><select id="strain-A"></select>
+    <label for="strain-B">Panel B</label><select id="strain-B"></select>
+    <div class="parameters">
+      <div><label for="strain-channel">Signal · 35–400 Hz</label>
+        <select id="strain-channel"><option value="white">Whitened · noise σ</option><option value="strain">Filtered strain · h</option></select></div>
+      <div><label for="strain-length">Time span</label>
+        <select id="strain-length"><option value="256">250 ms</option><option value="512">500 ms</option><option value="1024">1 second</option></select></div>
+      <div><label for="strain-window">Spectral window</label>
+        <select id="strain-window"><option value="64">62.5 ms · 16 Hz bins</option><option value="128">125 ms · 8 Hz bins</option></select></div>
+      <div><label for="strain-probe">Time probe <output id="strain-time"></output></label>
+        <input type="range" id="strain-probe" step="1"></div>
+    </div>
+    <button id="strain-reset" class="reset">Reset comparison</button>
+  </aside>
+  <section class="instrument" aria-label="Gravitational-wave observations">
+    <div class="instrument-head"><div><span class="eyebrow">GWOSC · LIGO / VIRGO / KAGRA</span><h2>Gravitational-wave observations</h2></div><button id="strain-log">Record in notebook</button></div>
+    <div class="view-controls"><button id="strain-flat" aria-pressed="true">2D spectrogram</button><button id="strain-space" aria-pressed="false">3D spectrum</button><button id="strain-angle" hidden>Reset angle</button><button id="strain-json">Export JSON</button><button id="strain-csv">Waveforms CSV</button></div>
+    <div class="layers"><button id="strain-ligo">GW150914 · H1 / L1</button><button id="strain-virgo">GW170814 · L1 / V1</button><button id="strain-kagra">Virgo / KAGRA background</button><button id="strain-swap">Swap A and B</button></div>
+    <p class="launch-note" id="strain-guide"></p>
+    <div class="plots comparing" id="strain-plots"></div>
+    <div class="sky-method">
+      <h3>Timing comparison</h3>
+      <p id="strain-summary" role="status"></p>
+      <p>Each panel scales independently. Color and 3D height show spectral amplitude relative to that panel’s maximum. The gold line marks the shared probe. Zero marks a reference sample near merger or the center of a KAGRA background excerpt.</p>
+      <details><summary>Signal processing, sources and limits</summary>
+        <p>GWOSC strain includes detector noise. A cosine taper passes 45–370 Hz with shoulders to 35 and 400 Hz. Whitening weights frequencies by inverse off-source noise amplitude and scales by the resulting background standard deviation. Filtered h retains dimensionless strain units.</p>
+        <p>We resample to 1,024 Hz. Each Hann window advances by 7.8125 ms. The probe reports the strongest frequency bin in a window centered on that sample. Peaks may be noise. Correlation scans 61 lags for the largest absolute Pearson coefficient. Detector response, noise and filtering affect the result. It cannot establish detection, sky location or a physical delay.</p>
+        <p>Filtered excerpts from the Gravitational Wave Open Science Center, LIGO, Virgo and KAGRA, under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. <a href="https://gwosc.org/events/GW150914/" target="_blank" rel="noopener">GW150914</a> · <a href="https://gwosc.org/events/GW170814/" target="_blank" rel="noopener">GW170814</a> · <a href="https://gwosc.org/O3/O3GK/" target="_blank" rel="noopener">O3GK</a> · <a href="https://gwosc.org/acknowledgement/" target="_blank" rel="noopener">Acknowledgments</a></p>
+      </details>
+    </div>
+  </section>
 </div>
 <div class="lab" id="eht-lab" hidden>
   <aside class="controls" aria-label="EHT comparison settings">

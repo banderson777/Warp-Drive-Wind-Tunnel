@@ -252,7 +252,7 @@
     $('save').disabled=!last;
   }
   function schedule(){if(active&&!frame)frame=requestAnimationFrame(render);}
-  const spaces={tunnel:'tunnel',sky:'observatory',eht:'eht',al:'analog',to:'optics',st:'spacetime',q:'quantum',gw:'waves',wh:'wormholes',bh:'black-holes'};
+  const spaces={tunnel:'tunnel',sky:'observatory',eht:'eht',strain:'gw-observations',al:'analog',to:'optics',st:'spacetime',q:'quantum',gw:'waves',wh:'wormholes',bh:'black-holes'};
   function mode(key){
     for(const id of Object.keys(spaces)){
       byId((id==='tunnel'?'wind':id)+'-lab').hidden=id!==key;
