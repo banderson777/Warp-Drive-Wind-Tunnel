@@ -19,6 +19,7 @@ const ResearchNotebook=(()=>{
       else if(e.mode==='mf-mode')Matched.validate(e.run);
       else if(e.mode==='net-mode'){
         GWNetwork.validate(e.run);
+        if(e.run.bayes!==undefined)Bayes.validate(e.run.bayes);
         if(typeof e.result!=='string'||e.result.length>1500)throw Error('Invalid network summary.');
       }
       else if(e.mode==='tunnel-mode'){

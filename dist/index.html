@@ -38,6 +38,12 @@
 <script defer src="matched.js"></script>
 <script defer src="matched-view.js"></script>
 <script defer src="network.js"></script>
+<script defer src="bayes.js"></script>
+<script defer src="noise/GW150914-H1.js"></script>
+<script defer src="noise/GW150914-L1.js"></script>
+<script defer src="noise/GW170814-H1.js"></script>
+<script defer src="noise/GW170814-L1.js"></script>
+<script defer src="noise/GW170814-V1.js"></script>
 <script defer src="network-view.js"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="spacetime.js"></script>
@@ -75,7 +81,7 @@
     <dt>Analog lab</dt><dd>Compare water waves, bottle resonances and metamaterial circuits. Choose a preset, play the slowed demonstration and open the bench instructions below each panel to test the prediction.</dd>
     <dt>Quantum vacuum</dt><dd>Compare ideal Casimir plates, test hypothetical pulses against a quantum energy inequality, or inspect negative density in two warp metrics. Drag the 3D plots to rotate both. Only pulse models receive an inequality test.</dd>
     <dt>GW observations</dt><dd>Compare real LIGO and Virgo event recordings or a separate KAGRA background segment. Click a waveform to inspect both traces at the same relative time. Rotate either spectrum in 3D. Save settings and analysis in the research notebook.</dd>
-    <dt>Detector network</dt><dd>Compare coherent searches on simultaneous recordings. Inspect the 2D sky or rotate the 3D sphere. The strongest direction depends on the waveform and polarization. Check the time-slide background, run injection recovery and save the setup in the notebook.</dd>
+    <dt>Detector network</dt><dd>Compare Bayesian sky maps or coherent SNR in 2D and rotatable 3D. Inspect 50% and 90% credible regions, change the amplitude prior, and test the coherent peak against longer stretches of recorded noise. Save the comparison and recovery tests in the notebook.</dd>
     <dt>Matched filtering</dt><dd>Search the GWOSC recordings with numerical-relativity templates or hypothetical bubble signals. Compare an injection with the same noise alone. Click the 2D bank to choose a template or drag either 3D bank to rotate both. Record in notebook saves the entire setup.</dd>
     <dt>Gravitational waves</dt><dd>Compare polarizations or synthetic bubble signals. Play the shared timeline, scrub the strain chart, and rotate the 3D wave train. The wall calculation and the illustrative radiation templates are independent.</dd>
     <dt>Wormholes</dt><dd>Select two geometries and follow a ray from the near end. Change its signed impact parameter or reverse the spin. Drag the 3D embedding to inspect the throat.</dd>
@@ -145,27 +151,49 @@
     <button id="net-reset" class="reset">Reset comparison</button>
   </aside>
   <section class="instrument" aria-label="Coherent detector analysis">
-    <div class="instrument-head"><div><span class="eyebrow">GWOSC · NETWORK ANALYSIS</span><h2>Coherent sky search</h2></div><button id="net-log">Record in notebook</button></div>
+    <div class="instrument-head"><div><span class="eyebrow">GWOSC · DETECTOR NETWORK</span><h2>Sky localization</h2></div><button id="net-log">Record in notebook</button></div>
     <div class="view-controls">
       <button id="net-flat" aria-pressed="true">2D sky map</button><button id="net-space" aria-pressed="false">3D sky sphere</button>
       <button id="net-centerA" hidden>Center A</button><button id="net-centerB" hidden>Center B</button>
-      <button id="net-json">Export JSON</button><button id="net-csv">Sky scores CSV</button>
+      <button id="net-zoom" hidden>Zoom · 1×</button>
+      <button id="net-json">Export JSON</button><button id="net-csv">Sky scores CSV</button><button id="net-pdf">Posterior CSV</button>
     </div>
     <div class="layers">
       <button id="net-virgo">Add Virgo</button><button id="net-events">GW150914 vs GW170814</button>
       <button id="net-collapse">Inject collapse</button><button id="net-noise">Noise vs injection</button>
       <button id="net-copy">Copy A to B</button>
+      <button id="net-side">SNR vs posterior</button><button id="net-priors">Compare priors</button>
     </div>
     <p class="launch-note" id="net-guide"></p>
+    <div id="net-key"><span>Bayesian regions</span><span>50% credible</span><span>90% credible</span><span>Color shows relative log density</span></div>
     <div id="net-plots" class="plots comparing"></div>
     <div class="sky-method">
-      <h3>False-alarm estimate</h3>
+      <details><summary>Bayesian assumptions and map resolution</summary>
+        <p>Given a signal in the selected template family at the chosen scale, the posterior combines an isotropic sky prior with a Gaussian-noise likelihood. The calculation averages over arrival time and the selected polarization options. The prior width is the standard deviation of each of two independent signal quadratures in network SNR units.</p>
+        <p>The gold marker indicates the highest posterior density on a 1.25° grid in Bayesian mode or the largest coherent SNR on a 5° grid in score mode. The credible regions include whole cells. Small regions can be resolution limited. These conditional estimates depend on the template, noise assumptions and prior. They do not establish whether a signal is present. The detector table and background tests always refer to the coherent SNR maximum.</p>
+        <p><a href="https://arxiv.org/abs/1508.03634" target="_blank" rel="noopener">Bayesian localization research</a> · The simulator implements a simplified model with a fixed template.</p>
+      </details>
+    </div>
+    <section class="net-tests" aria-label="Long background calibration">
+      <h3>Longer noise background</h3>
+      <p>Search 128 simultaneous, nonoverlapping two-second windows per event from the long GWOSC releases. Each window contributes one maximum over 81 time samples and the sky. A selected foreground window is held out.</p>
+      <div class="net-run"><button id="net-cal">Run background search</button><button id="net-bgcsv" disabled>Background CSV</button></div>
+      <p id="net-calmsg" role="status"></p>
+      <div class="plots comparing" id="net-calplots" hidden></div>
+      <details><summary>How to read the false-alarm estimate</summary>
+        <p>Compare the coherent peak with maxima in coincident noise at other GPS times. The adjusted tail rank is (exceedances + 1) / (windows + 1). The 95% Wilson interval describes the raw exceedance fraction under an independent-trials approximation. Nonstationarity and correlations can invalidate that approximation. These are per-search estimates for one template. They cannot establish an annual rate or astrophysical significance.</p>
+        <p>Eight 32-second blocks supply 256 seconds of data per site. The 128 searches cover 10.125 seconds of candidate times. Their fixed noise weights come from the event file. The older 32 time slides remain above for comparison. See the README for quality flags, window selection and reproduction.</p>
+      </details>
+    </section>
+    <div class="sky-method">
+      <h3>Short time-slide comparison</h3>
       <p>Each background bar is the loudest coherent score from a time-shifted noise search. The gold line marks this panel’s peak. The adjusted tail estimate is (exceedances + 1) / 33. These 32 slides reuse two seconds of noise. The minimum displayed estimate is 3.03%. It cannot establish astrophysical significance or an annual false-alarm rate.</p>
     </div>
     <section class="net-tests" aria-label="Automated injection recovery">
       <h3>Injection recovery</h3>
       <p>Test each panel’s template in off-source noise over seven strengths and the same set of sky directions. A recovery must reach the SNR threshold within five samples (4.88 ms) of the injected time. Localization also requires a direction within 20°.</p>
       <div class="net-run">
+        <label><input type="checkbox" id="net-long"> Use distinct long-file windows</label>
         <label>Trials per strength <select id="net-trials"><option>8</option><option>16</option><option>32</option></select></label>
         <label>Minimum SNR <input id="net-threshold" type="range" min="3" max="15"><output id="net-cut"></output></label>
         <button id="net-run">Run recovery tests</button><button id="net-export" disabled>Trials CSV</button>

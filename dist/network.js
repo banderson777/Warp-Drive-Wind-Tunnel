@@ -56,7 +56,7 @@ const GWNetwork=(()=>{
     const h=M.whiten(M.template(p.family,p.index),asd);
     const norm=Math.sqrt(2*h.reduce((s,x)=>s+x*x,0)),unit=h.map(x=>x/norm);
     const series=name=>M.complexSeries(M.whiten(M.decode(record[name]),asd),unit,4);
-    return {id,norm,reference:series('reference'),noise:series('noise'),auto:M.complexSeries(unit,unit,4)};
+    return {id,norm,unit,reference:series('reference'),noise:series('noise'),auto:M.complexSeries(unit,unit,4)};
   }
   function response(ctx,sky,theta,full=false){
     const rows=(full?ctx.all:ctx.dets).map(det=>{
@@ -150,7 +150,7 @@ const GWNetwork=(()=>{
     const add=inject?signal(ctx,state):null;
     const z=streams(ctx,reference,null,add,p.strength);
     const result=scan(ctx,z,reference?ctx.sky:ctx.off,true);
-    return {...result,origin:ctx.gps-(reference?0:8),expected:inject?p.strength*add.scale:null,
+    return {...result,origin:reference?ctx.gps:(ctx.noiseGPS??ctx.gps-8),expected:inject?p.strength*add.scale:null,
       error:inject&&p.strength>0?angle(result.peak,state):null};
   }
   // Re-pair eight off-source centers by at least twice the longest light travel time.
@@ -172,17 +172,18 @@ const GWNetwork=(()=>{
     return {slides,exceed,rank:(1+exceed)/(1+slides.length)};
   }
   const levels=[0,4,6,8,10,14,20];
-  function* campaign(ctx,state){
+  function* campaign(ctx,state,windowAt){
     const rows=[];
     for(let i=0;i<state.trials;i++){
       const sky={ra:(17+137.507764*i)%360,dec:Math.asin(1-2*(i+.5)/state.trials)/rad};
       const phase=2*Math.PI*(i*7%17)/17,hand=ctx.p.model==='circular'&&i%2?-1:1;
-      const add=signal(ctx,sky,phase,hand),offset=offsets(i)[0];
+      const active=windowAt?windowAt(ctx,i,state.trials):ctx;
+      const add=signal(active,sky,phase,hand),offset=windowAt?0:offsets(i)[0];
       for(const target of levels){
-        const peak=scan(ctx,streams(ctx,false,ctx.ids.map(()=>offset),add,target),ctx.off);
+        const peak=scan(active,streams(active,false,ctx.ids.map(()=>offset),add,target),active.off);
         const error=target?angle(peak,sky):null;
         const above=peak.rho>=state.threshold;
-        rows.push({trial:i+1,offset,target,expected:target*add.scale,...sky,phase,hand,peak,error,above,
+        rows.push({trial:i+1,offset,noiseGPS:active.noiseGPS??ctx.gps-8+offset/1024,target,expected:target*add.scale,...sky,phase,hand,peak,error,above,
           recovered:target>0&&above&&Math.abs(peak.sample)<=5,localized:target>0&&above&&Math.abs(peak.sample)<=5&&error<=20});
       }
       yield i+1;

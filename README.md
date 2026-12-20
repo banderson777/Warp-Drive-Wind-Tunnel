@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Research notebook](#research-notebook) · [Detector network](#detector-network) · [Matched filtering](#matched-filtering) · [GW observations](#gw-observations) · [EHT observations](#eht-observations) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Research notebook](#research-notebook) · [Bayesian localization](#bayesian-localization) · [Detector network](#detector-network) · [Matched filtering](#matched-filtering) · [GW observations](#gw-observations) · [EHT observations](#eht-observations) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -34,6 +34,43 @@ Entries use browser local storage for the current origin. There is no account sy
 
 **Export notebook** saves a versioned JSON backup. **Import JSON** merges compatible entries and skips exact duplicates. Limits are 200 entries and 1,000,000 serialized characters per notebook, with an input file limit of 4 MB. Replay requires the matching GW or EHT release or a compatible tunnel experiment. Review notes and any custom equations before sharing the backup.
 
+## Bayesian localization
+
+Open **Detector network** at `dist/index.html#network` and choose **Add Virgo**. The two panels use the same [GW170814](https://gwosc.org/events/GW170814/) recording and a fixed SXS:BBH:0305 template scaled to 60 solar masses. With circular polarization and the default amplitude prior, adding Virgo narrows the 90% credible region from about **401 to 45 square degrees**. These are reproducible estimates from this exercise. Use the [published analysis](https://doi.org/10.1103/PhysRevLett.119.141101) for the collaboration's results.
+
+- **SNR vs posterior** copies A's experiment to B and compares the maximized coherent signal-to-noise ratio (SNR) with the marginalized sky density. **Compare priors** uses the same data in both panels with amplitude prior widths of 3 and 20. Each panel also has independent statistic and prior controls.
+- Click a direction in **2D sky map** or **3D sky sphere** to probe both maps. Drag or use the arrow keys to rotate the linked spheres. Center on either peak and zoom up to 4× to inspect a small region. Zoom leaves the numerical grid unchanged.
+- White and teal outline the 50% and 90% highest-density regions. Gold marks the maximum a posteriori (MAP) direction on a posterior map. Pink marks an injection. Color shows natural log density relative to each panel's peak, clipped at −14. Compare areas and probe values across panels. The site table and peak SNR refer to the separate coherent search.
+- **Posterior CSV** exports posterior cells for the selected Bayesian panels. **Export JSON** includes probability masses, densities, region thresholds, enclosed probabilities and injection checks when applicable. **Record in notebook** saves the settings including selected windows, prior widths, layers, probe, zoom and requested searches. Replay recomputes the results. Older network entries reopen on the coherent score layer.
+
+### What the posterior assumes
+
+The model assumes a signal of the chosen shape, independent stationary Gaussian detector noise with the bundled spectra, and a uniform prior per solid angle. Given the unit network response w and delayed complex filters z [defined below](#coherent-statistic-and-localization), assign independent zero-mean Gaussian priors of width σ in apparent network SNR to the two common signal quadratures. Integrating them gives the relative likelihood at each time and polarization
+
+```text
+L = exp(σ² |Σ conj(wᵢ) zᵢ|² / (2 (1 + σ²))) / (1 + σ²)
+```
+
+Average L with equal weights over 321 geocenter samples at 4096 Hz within ±39.0625 ms and both circular signs or the chosen linear mode. The implementation sums in log space and uses six-point Lagrange interpolation at eight subdivisions per detector delay tick. Simulated injections retain the underlying 4096 Hz timing grid. The amplitude prior is the same in every direction after response normalization. There is no distance, population, calibration or waveform-parameter marginalization. For a fuller treatment see [Singer and Price on BAYESTAR](https://arxiv.org/abs/1508.03634).
+
+Evaluate 288 × 144 midpoint cells at 1.25° spacing. Multiply by each cell's solid angle ΔRA × (sin Decₕᵢ − sin Decₗₒ) in radians and normalize to unit total probability. Density is reported per square degree. Accumulate whole cells in descending density order, including ties at the cutoff. Enclosed mass can exceed the target. Check the cell count before interpreting narrow regions. Even pure noise has a normalized map under this signal hypothesis. The regions have no guaranteed frequentist coverage.
+
+### Longer detector noise and false alarms
+
+Choose off-source noise or injection data and select a **Noise window** to change the recording and sidereal angle. **Run background search** compares each panel's peak coherent SNR to maxima from 128 simultaneous, nonoverlapping two-second windows, holding out the selected numbered foreground window when applicable. Each control repeats the same one-template, 2,522-direction, 81-time and polarization search at its own GPS epoch. This tests the coherent peak even when displaying a posterior. **Background CSV** saves the individual controls.
+
+For k maxima at least as loud as the foreground among n controls, the adjusted tail rank is (k+1)/(n+1). With zero exceedances among 128 controls the resolution floor is **0.775%**. The 95% Wilson interval for the raw fraction k/n then extends to about 2.91% under independent, identically distributed trials. The 256 seconds of input cover just 128 × 81/1024 = 10.125 seconds of candidate time by sample count. Nearby windows, shared noise estimates and changing detector conditions limit the interpretation. Selecting a template or threshold after checking multiple results adds trials. Neither this estimate nor the short slides establish an annual false-alarm rate or a detection probability.
+
+For recovery tests, **Use distinct long-file windows** selects the middle window index of each equal subdivision of the archive, one per direction. Each strength reuses those same windows to allow paired comparisons. The trials export includes GPS times. Recovery continues to use the coherent search criteria below.
+
+### Reproduce the noise archive
+
+The bundled spectra derive from [GW150914](https://gwosc.org/events/GW150914/) H1/L1 V2 and [GW170814](https://gwosc.org/events/GW170814/) H1/L1 cleaned and V1 Virgo releases from GWOSC (LIGO/Virgo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The builder verifies the five HDF5 checksums and selects eight aligned 32-second blocks per detector at ±128, ±512, ±960 and ±1440 seconds relative to GPS 1126259462 or 1186741861. Each second must pass DATA, CBC_CAT1 and CBC_CAT2 and have no flagged compact-binary or burst hardware injection. Other injections, lines and noise transients may remain.
+
+Each two-second 4096 Hz clip is demeaned, tapered, Fourier transformed and divided by the fixed event-specific amplitude spectral density over 35–400 Hz. The archive stores interleaved signed 16-bit complex components with one float scale per window. The maximum relative spectral L2 error across 640 clips was below 0.00012. The simulator works offline with these derived data.
+
+Run `python research/build-background.py --check` with Python 3.11+, NumPy and h5py to download and compare against the archive. Add `--cache PATH` for an existing directory of source files. Omit `--check` to regenerate. Run `node bayes-test.cjs` for likelihood, sky measure, region, data and background checks and `node bayes-browser-test.cjs` with Playwright and Chromium for controls, comparisons, exports and replay.
+
 ## Detector network
 
 Open **Detector network** or `dist/index.html#network`. The default compares [GW170814](https://gwosc.org/events/GW170814/) in LIGO Hanford and Livingston (H1/L1) with the same event including Virgo (V1). Choose any pair of these three instruments or all three. [GW150914](https://gwosc.org/events/GW150914/) has H1 and L1 only. KAGRA's O3GK sample belongs to a different epoch and remains available for single-detector analysis.
@@ -63,7 +100,7 @@ residual SNR = sqrt(max(0, Σ |zᵢ|² − coherent SNR²))
 
 Zero-padding the frequency series gives a delay grid of 1/4096 s. Round only the projected delays to this grid. The common geocenter time search has 81 samples at 1/1024 s spacing, from −39.0625 to +39.0625 ms. The directional search samples every 5° in RA and Dec with one cell per pole, 2,522 directions in total. Each direction retains its maximum over time and any tested signs. Two detectors often leave extended arcs. At the poles the fixed linear basis adopts RA zero. Bright regions are scores, not posterior probability, credible area or calibrated sky localization. The default peak should not be used as a catalog position. See [Bose et al. on coherent searches](https://arxiv.org/abs/1104.2650), [localization beyond triangulation](https://arxiv.org/abs/1712.04724) and the [published GW170814 analysis](https://doi.org/10.1103/PhysRevLett.119.141101).
 
-### False-alarm estimate
+### Short time-slide comparison
 
 Each panel automatically repeats the same sky, time and polarization search on 32 time slides of its off-source noise. For slide i from 0 through 31, let j = i mod 8 and k = floor(i/8). In network order choose centers indexed by j, (j+k+2) mod 8 and, for three sites, (j+[4,5,6,2][k]) mod 8. Center m is at (40m−140)/1024 seconds. Site centers differ by at least 78.125 ms, exceeding twice the longest network light travel time. Every slide uses the loudest score in the same search window. Pink bars indicate scores at or above the foreground peak.
 

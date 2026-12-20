@@ -300,6 +300,14 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 #st-lab .plot canvas:first-of-type:focus-visible{outline:2px solid var(--mint)}
 #rn-open,#eht-log,#strain-log,#mf-log,#net-log,#net-run,#rn-save{color:var(--mint);background:#112e35;border-color:#32716e}
 #net-lab .controls,#net-lab .plot{min-width:0}
+#net-key{display:flex;flex-wrap:wrap;gap:6px 17px;padding:0 16px 12px;font-size:.875rem;color:var(--muted)}
+#net-key span:nth-child(2){color:white;border-bottom:2px solid white}
+#net-key span:nth-child(3){color:var(--mint);border-bottom:2px solid var(--mint)}
+#net-lab #net-long{width:16px}
+#net-calmsg{color:var(--mint)}
+#net-calplots .plot p{padding:6px 12px}
+#net-lab .net-resolution{font-size:.82rem;color:#ffcf85}
+#net-lab #net-cal{color:var(--mint);background:#112e35;border-color:#32716e}
 #net-lab button,#net-lab label,#net-lab .sky-data,#net-lab strong,#net-lab select{font-size:.875rem}
 #net-lab select{appearance:none;padding:6px 23px 6px 6px;border:1px solid #394764;border-radius:7px;background:linear-gradient(45deg,transparent 50%,var(--mint) 50%) right 14px top 50%/6px 6px no-repeat,linear-gradient(135deg,var(--mint) 50%,transparent 50%) right 8px top 50%/6px 6px no-repeat,#090f1a}
 #net-lab fieldset{min-width:0;margin:13px -7px 0;border-radius:10px;border:1px solid var(--line);padding:8px 10px}
