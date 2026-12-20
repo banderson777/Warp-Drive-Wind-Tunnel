@@ -90,6 +90,11 @@
     node.classList.toggle('error',error);
     node.textContent=message;
   }
+  ResearchNotebook.registerTunnel(snapshot,async run=>{
+    const controller=beginTransaction();
+    try{await restore(run,controller.signal);}
+    finally{if(transaction===controller)transaction=null;}
+  });
   byId('export-run').addEventListener('click',()=>{
     download('warp-experiment.json',JSON.stringify(snapshot(),null,2)+'\n','application/json');
     status('Saved the current experiment settings.');

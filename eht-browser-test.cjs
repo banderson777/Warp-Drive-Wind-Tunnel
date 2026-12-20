@@ -1,0 +1,77 @@
+'use strict';
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.EDGE});
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+    page.setDefaultTimeout(16000);
+    const errors=[];page.on('pageerror',e=>{errors.push(e);console.error(e);});
+    await page.goto(pathToFileURL(__dirname+'/dist/index.html').href+'#eht');
+    await page.waitForSelector('#eht-plots strong');
+    const ready=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    const panes=page.locator('#eht-plots .eht-main');
+    const images=async()=>{await ready();return panes.evaluateAll(cs=>cs.map(c=>c.toDataURL()));};
+    const click=async id=>{await page.click('#'+id);await ready();};
+    const preview=async (name,sel='#eht-plots')=>{if(process.env.PREVIEW)await page.locator(sel).screenshot({path:'../eht-'+name+'.png'});};
+    const download=async id=>{
+      const [d]=await Promise.all([page.waitForEvent('download'),click(id)]);
+      return fs.readFileSync(await d.path(),'utf8');
+    };
+    await preview('flat','#eht-lab');
+    const initial=await images();
+    await page.fill('#eht-B-diameter','54');
+    assert.equal((await images())[0],initial[0]);
+    await click('eht-copy');assert.equal((await images())[1],initial[0]);
+    await click('eht-days');assert.match(await page.textContent('#eht-summary'),/Different/);
+    await page.locator('#eht-check summary').click();
+    assert.equal(await page.locator('#eht-scores tr').count(),8);
+    await page.locator('#eht-scores button').last().click();await ready();
+    for(const id of ['A','B'])assert.equal(await page.inputValue('#eht-'+id+'-dataset'),'11lo');
+    await click('eht-bands');await click('eht-space');await preview('space');
+    const before=await images();
+    await panes.first().press('ArrowRight');
+    assert.ok((await images()).every((v,i)=>v!==before[i]));
+    await click('eht-angle');assert.deepEqual(await images(),before);
+    await page.selectOption('#eht-B-dataset','11lo');await ready();
+    assert.equal((await images())[0],before[0]);
+    await page.locator('.eht-residual').first().click();await ready();
+    const record=JSON.parse(await download('eht-json'));
+    assert.equal(record.results[1].kept,6568);assert.notEqual(record.snapshot.probe,3.8);
+    assert.equal((await download('eht-csv')).trim().split('\n').length,56);
+    await click('eht-log');await page.fill('#rn-title','M87 comparison');
+    await page.fill('#rn-notes','<img src=x>');await click('rn-save');
+    await page.locator('#rn-list summary').first().click();await preview('book','#rn-dialog');
+    assert.equal(await page.locator('#rn-list img').count(),0);
+    const book=JSON.parse(await download('rn-export'));
+    assert.deepEqual(book.entries[0].run,record.snapshot);
+    await page.reload();await page.waitForSelector('#eht-plots strong');
+    await click('rn-open');await page.locator('#rn-list summary').first().click();
+    await page.getByText('Replay & open',{exact:true}).click();await ready();
+    assert.deepEqual(JSON.parse(await download('eht-json')).snapshot,record.snapshot);
+    await click('rn-open');
+    const loadBook=async book=>page.setInputFiles('#rn-file',{name:'records.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(book))});
+    await loadBook(book);await page.getByText('0 entries imported.',{exact:true}).waitFor();
+    book.entries[0].run.panels[0].diameter=1e20;
+    await loadBook(book);await page.getByText(/Import failed/).waitFor();
+    assert.equal(await page.locator('#rn-list summary').count(),1);
+    await page.locator('#rn-list summary').first().click();
+    await page.getByText('Remove',{exact:true}).first().click();
+    await page.getByText('Undo last removal').click();
+    assert.equal(await page.locator('#rn-list summary').count(),1);
+    await click('rn-clear');await click('rn-close');await click('tunnel-mode');await click('rn-open');
+    await page.fill('#rn-title','Tunnel');await click('rn-save');
+    await page.locator('#rn-list summary').first().click();
+    await page.getByText('Replay & open',{exact:true}).first().click();
+    await page.waitForSelector('#rn-dialog',{state:'hidden'});
+    await page.setViewportSize({width:390,height:844});await ready();
+    for(const id of ['st','to','al','q','gw','wh','bh','sky','tunnel','eht']){
+      await click(id+'-mode');assert.equal(await page.locator('.lab:visible').count(),1);
+    }
+    assert.ok(await page.locator('#eht-lab').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+    await click('rn-open');
+    assert.ok(await page.locator('#rn-dialog').evaluate(e=>e.scrollWidth<=e.clientWidth+2));
+    assert.equal(errors.length,0);
+    console.log('EHT independence, orbit, probes, data export, notebook persistence, import, replay, mobile and switching passed.');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

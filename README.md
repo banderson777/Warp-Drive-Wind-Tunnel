@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Research notebook](#research-notebook) · [EHT observations](#eht-observations) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,45 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
+
+## Research notebook
+
+Open **Research notebook** from the simulator workspace bar. Enter a title, question or hypothesis, results and limitations, and references. **Save new entry** records a timestamp and the active workspace. The notebook preserves prior entries when you revise a hypothesis. Expand a saved title to review its contents or remove it. You can undo the most recent removal in the current tab.
+
+- **EHT observations** records both datasets, source revision, model parameters, probe position, view and camera. **Replay & open** recalculates the comparison from the bundled release and copies the text into the draft. The notebook displays an RMS summary computed from the recorded settings. Keep the separate comparison JSON when you need the numerical results as originally exported.
+- **Wind tunnel** records the existing version 1 experiment snapshot including the two models, numerical settings, custom profiles, field and view. Replay uses the same validation and computation as **Open experiment**. Replaying a custom equation is session-local.
+- **Other simulator workspaces** support notes and a shortcut to the named workspace. Their individual data exports remain separate. Use the references field to identify those files. The notebook records the active workspace, so identify any separate Metric Lab or Shell experiment explicitly in the notes.
+
+Entries use browser local storage for the current origin. There is no account synchronization or server upload. Opening a local file and opening the hosted simulator can use different storage. Private browsing, blocked storage, site-data clearing or switching devices can remove access. If storage fails, a warning indicates session-only operation. Export before leaving. Unsaved drafts are lost on reload.
+
+**Export notebook** saves a versioned JSON backup. **Import JSON** merges compatible entries and skips exact duplicates. Limits are 200 entries and 1,000,000 serialized characters per notebook, with an input file limit of 4 MB. Replay requires the matching EHT release or a compatible tunnel experiment. Review notes and any custom equations before sharing the backup.
+
+## EHT observations
+
+Open **EHT observations** in the main simulator or load `dist/index.html#eht`. This workspace compares simple sky brightness models with calibrated interferometric measurements of M87*. The separate **Black holes** workspace calculates geometric capture boundaries. Those boundaries alone cannot predict telescope measurements.
+
+### First study
+
+1. Select **Ring vs Gaussian**. Both panels use April 5, 2017, high band. The compact flux is 0.34 Jy, the ring diameter is 42 microarcseconds (µas) and the Gaussian blur has full width at half maximum (FWHM) of 11 µas. These are adjustable starting values. No optimizer has fitted the measurements.
+2. Click a point in the main 2D chart or either residual chart. The violet line marks the shared projected baseline. Each panel reports its nearest occupied radial bin. Check the drop and subsequent rise in correlated flux. The gold bars show the middle 50% of measured amplitudes within each bin. They measure scatter and are not uncertainty intervals on the median.
+3. With these settings the radial RMS residuals are approximately 0.02691 Jy for the ring and 0.06566 Jy for the Gaussian. Change only one panel's parameters. The other panel keeps its data and settings. **Copy A to B** duplicates both the observation and model.
+4. Open **Check both models across all eight datasets** to evaluate both parameter sets on each night and frequency without refitting. Select a row to load those observations on both sides. **April 5 vs 11** and **High vs low band** use the same default ring for two different observations. Compare sampling coverage before interpreting differences.
+5. Select **3D visibility** and drag either panel or focus it and press the arrow keys. Both cameras rotate together. The horizontal axes u and v are projected baseline coordinates in billions of wavelengths (Gλ). Height is visibility amplitude in janskys (Jy). Gold markers are measured cell medians, the teal wire surface is the model and the violet circle traces the selected model baseline. The mesh is restricted to 1–8.5 Gλ. The two small sky previews are synthetic model brightness, 120 µas across with square-root contrast scaled to each peak. Neither view is a recovered image or a physical 3D reconstruction of the source.
+6. Select **Record in notebook**. Save your hypothesis and the limits of the comparison. **Residuals CSV** exports both radial tables with parameters, counts, quartiles, predictions and signed residuals. **Export JSON** adds the source revision and file identifiers, u-v cell statistics, eight-dataset check, RMS, null positions and replay settings.
+
+### Data provenance and reproduction
+
+The offline bundle uses all eight M87 network-calibrated HOPS Stokes I CSV files from the [EHT Collaboration's 2019-D01-01 release](https://github.com/eventhorizontelescope/2019-D01-01/tree/27ae76aacb9067a83388395c3826012b97aac371). The observations cover April 5, 6, 10 and 11, 2017 at 227.0707 and 229.0707 GHz. Data are released under [ODC-PDDL 1.0](https://github.com/eventhorizontelescope/2019-D01-01/blob/27ae76aacb9067a83388395c3826012b97aac371/LICENSE.txt). Credit the [EHT Collaboration calibration paper](https://arxiv.org/abs/1906.11240) and the release when using these measurements. Each panel links to its original file.
+
+The build script reads 51,119 rows and retains 45,623 at q = √(u² + v²) ≥ 1 Gλ, matching the compact-source demonstration. This deliberate cut excludes short spacings sensitive to more extended emission. The simulator ships aggregated summaries, not the original complex data. It bins retained samples by floor(5q) for the radial charts and by (floor(4u), floor(4v)) for the 3D plot, with baselines expressed in Gλ. Each occupied bin uses componentwise medians. Quartiles use linear interpolation at rank p(N−1) with zero-based ranks. Values are rounded to seven decimal places. No mirrored samples, interpolation across empty bins, phase information, debiasing, error weighting or polarization are added to the observations.
+
+Run `node research/build-eht.cjs --check` with network access and Node 18+ to download the pinned tables, check each Git blob ID and compare the regenerated summaries with the shipped file. Omit `--check` to regenerate `dist/eht-data.js`. The simulator itself requires no network access. Run `node eht-test.cjs` for offline data counts, binning, sky integrals, Fourier projections, nulls, residuals and snapshot checks. With Playwright installed, `node eht-browser-test.cjs` exercises side-by-side independence, rotation, probe, exports, notebook replay, import, mobile layout and navigation. Set `EDGE` to an installed Chromium executable if needed.
+
+### Visibility equations and interpretation
+
+Let F be compact flux, d the ring diameter, σ = FWHM / √(8 ln 2), Q the projected baseline in wavelengths and k = 2πQ. Convert angles to radians. An infinitesimally thin circular ring convolved with a circular Gaussian has amplitude F |J₀(kd/2)| exp(−k²σ²/2). The Gaussian comparison has variance σ² + d²/8 per sky coordinate, giving amplitude F exp[−k²(σ² + d²/8)/2]. With equal input settings this matches the ring's flux and second angular moment. The Gaussian's equivalent diameter controls its width. It has no central hole. The ring's first visibility zero is at Q = 2.404825557696/(πd). The [interferometric ring analysis](https://arxiv.org/abs/1907.04329) motivates the Bessel transform. These toy models do not identify a photon ring.
+
+The radial residual in each bin is median observed amplitude minus predicted amplitude at the median baseline. RMS is the square root of the mean squared residual across occupied bins, with equal weight per bin. The residual chart labels its vertical range independently. RMS is descriptive. It omits calibration correlations, thermal noise likelihoods, directional structure, source variability and selection effects. A smaller RMS cannot establish a particular black hole metric, wormhole or warp phenomenon. Quantitative inference would require instrument-aware predictions, uncertainties and additional observables such as closure phases.
 
 ## Spacetime media
 

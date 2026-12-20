@@ -28,6 +28,10 @@
 <script defer src="wormhole-view.js"></script>
 <script defer src="waves.js"></script>
 <script defer src="wave-view.js"></script>
+<script defer src="eht-data.js"></script>
+<script defer src="eht.js"></script>
+<script defer src="eht-view.js"></script>
+<script defer src="research-notebook.js"></script>
 <script defer src="spacetime.js"></script>
 <script defer src="spacetime-view.js"></script>
 <script defer src="transformation.js"></script>
@@ -57,6 +61,7 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
+    <dt>EHT observations</dt><dd>Compare real M87* visibility measurements with two adjustable emission models. Drag either 3D plot to rotate both. Use Research notebook to save questions and results from any workspace and reopen EHT and wind tunnel experiments.</dd>
     <dt>Spacetime media</dt><dd>Compare abrupt switches, photonic time crystals and moving optical horizons. Select a space-time point in 2D or drag either 3D surface to rotate both. Use Play to scan time and Index n to see the modulation.</dd>
     <dt>Transformation optics</dt><dd>Compare cloaking, concentration, focusing, signed refraction and an optical warp analog. Switch beam shape, inspect the material profile, or drag either 3D view to rotate both. The markers trace paths and do not measure time.</dd>
     <dt>Analog lab</dt><dd>Compare water waves, bottle resonances and metamaterial circuits. Choose a preset, play the slowed demonstration and open the bench instructions below each panel to test the prediction.</dd>
@@ -71,6 +76,29 @@
   </dl>
   <p>The models are general-relativity experiments. Photon paths and stress–energy maps describe what a prescribed geometry does and what it would require.</p>
 </dialog>
+<dialog id="rn-dialog" aria-labelledby="rn-heading">
+  <div class="help-head"><h2 id="rn-heading">Research notebook</h2><button id="rn-close">Close</button></div>
+  <p id="rn-context"></p>
+  <div class="rn-layout">
+    <section>
+      <form id="rn-form">
+        <label>Entry title<input id="rn-title" maxlength="120" required></label>
+        <label>Question or hypothesis<textarea id="rn-question" maxlength="3000" rows="2"></textarea></label>
+        <label>Results and limitations<textarea id="rn-notes" maxlength="6000" rows="4"></textarea></label>
+        <label>References<input id="rn-source" maxlength="1000"></label>
+        <div class="rn-actions"><button id="rn-save" type="submit">Save new entry</button><button id="rn-clear" type="button">New draft</button></div>
+      </form>
+      <p id="rn-status" role="status"></p>
+    </section>
+    <section>
+      <h3>Saved entries</h3>
+      <div id="rn-list"></div>
+      <div class="rn-actions"><button id="rn-export">Export notebook</button><button id="rn-import">Import JSON</button></div>
+      <input type="file" id="rn-file" accept=".json,application/json" hidden>
+      <p>Entries stay in this browser. Export a backup before changing devices or clearing site data. Imports add entries and preserve existing records.</p>
+    </section>
+  </div>
+</dialog>
 <main>
 <section class="intro" id="tunnel">
   <div class="eyebrow"><span></span> GENERAL RELATIVITY LAB</div>
@@ -79,6 +107,8 @@
 </section>
 <div class="view-controls lab-switch" id="observatory" aria-label="Simulator workspace">
   <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
+  <button id="rn-open" aria-haspopup="dialog">Research notebook</button>
+  <button id="eht-mode" aria-pressed="false">EHT observations</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
   <button id="st-mode" aria-pressed="false">Spacetime media</button>
   <button id="to-mode" aria-pressed="false">Transformation optics</button>
@@ -87,6 +117,37 @@
   <button id="gw-mode" aria-pressed="false">Gravitational waves</button>
   <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="eht-lab" hidden>
+  <aside class="controls" aria-label="EHT comparison settings">
+    <h2>Source models</h2>
+    <div id="eht-controls"></div>
+    <label for="eht-probe">Baseline · Gλ <output id="eht-q"></output></label>
+    <input type="range" id="eht-probe" min="1" max="8.5" step=".01" value="3.8">
+    <button id="eht-reset" class="reset">Reset comparison</button>
+  </aside>
+  <section class="instrument" aria-label="EHT research workbench">
+    <div class="instrument-head"><div><span class="eyebrow">EVENT HORIZON TELESCOPE · APRIL 2017</span><h2>M87* observations</h2></div><button id="eht-log">Record in notebook</button></div>
+    <div class="view-controls"><button id="eht-flat" aria-pressed="true">2D visibility</button><button id="eht-space" aria-pressed="false">3D visibility</button><button id="eht-angle" hidden>Reset angle</button><button id="eht-json">Export JSON</button><button id="eht-csv">Residuals CSV</button></div>
+    <div class="layers"><button id="eht-shapes">Ring vs Gaussian</button><button id="eht-days">April 5 vs 11</button><button id="eht-bands">High vs low band</button><button id="eht-copy">Copy A to B</button></div>
+    <p id="eht-guide" class="launch-note"></p>
+    <div class="plots comparing" id="eht-plots"></div>
+    <div class="sky-method">
+      <h3>Comparing the evidence</h3>
+      <p id="eht-summary" role="status"></p>
+      <details id="eht-check"><summary>Check both models across all eight datasets</summary>
+        <p>Each row applies both current models to the same observing night and band. The model parameters stay fixed. Select an observation to load it in both panels. All scores are descriptive RMS residuals in Jy.</p>
+        <table><thead><tr><th>Observation</th><th>Samples</th><th>A · Jy</th><th>B · Jy</th></tr></thead><tbody id="eht-scores"></tbody></table>
+      </details>
+      <p>Each gold point in 2D is a median visibility amplitude. Bars span the middle 50% of the measurements in that bin. They show scatter, not confidence limits. Residuals are observed minus model. The RMS gives each occupied radial bin equal weight.</p>
+      <details><summary>Measurements, model assumptions and references</summary>
+        <p>These are total-intensity measurements from the EHT-HOPS network-calibrated release. Gλ means a billion wavelengths of projected telescope separation. Jy measures flux density. The small source previews are synthetic, normalized to their own peak and 120 µas across. They are not telescope images.</p>
+        <p>The ring has a Gaussian blur. The circular Gaussian uses the same second moment as a blurred ring with the specified diameter and blur. Both models assume circular symmetry. Real measurements also depend on direction, time, calibration and noise. A lower residual does not identify a spacetime geometry.</p>
+        <p>We retain baselines ≥ 1 Gλ. The two views summarize these samples differently. The 2D chart uses 0.2 Gλ radial bins. The 3D points are medians in 0.25 Gλ square cells of projected baseline coordinates (u, v). Their height is visibility amplitude. The wire mesh is the model. The lower residual plot always uses radial bins.</p>
+        <p><a href="https://github.com/eventhorizontelescope/2019-D01-01">EHT release and data license</a> · <a href="https://arxiv.org/abs/1906.11240">Calibration</a> · <a href="https://arxiv.org/abs/1907.04329">Ring visibilities</a></p>
+      </details>
+    </div>
+  </section>
 </div>
 <div class="lab" id="st-lab" hidden>
   <aside class="controls" aria-label="Spacetime media controls">
