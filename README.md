@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Research notebook](#research-notebook) · [Matched filtering](#matched-filtering) · [GW observations](#gw-observations) · [EHT observations](#eht-observations) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Research notebook](#research-notebook) · [Detector network](#detector-network) · [Matched filtering](#matched-filtering) · [GW observations](#gw-observations) · [EHT observations](#eht-observations) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -15,6 +15,7 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 6. Open **GW observations** to inspect measured LIGO, Virgo and KAGRA strain, then **Record in notebook** to save a comparison.
 7. Select **Filter this pair** or open **Matched filtering**. Try **Noise vs collapse** and **Same injection, two filters**.
+8. Open **Detector network** to compare sky searches with and without Virgo. Choose **Inject collapse**, rotate the sky in 3D and run the recovery sweep.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
 
@@ -26,11 +27,68 @@ Open **Research notebook** from the simulator workspace bar. Enter a title, ques
 - **GW observations** records both detector IDs, data revision, conditioning choice, span, spectral window, probe sample, view and camera. Entries show probe amplitudes, strongest local frequency bins and eligible lag comparisons. Replay recomputes the plots and statistics from the bundled data. Export the analysis JSON for a separate numerical record.
 - **Matched filtering** saves both recordings, reference or noise mode, injected waveform, timing and strength, search families and template choices, probe, view, camera and analysis revision. A saved entry shows the selected peaks and, for injections, the noise-only peaks and overlap. Replay recomputes from the matching bundled revision. Save the analysis JSON separately to preserve numerical outputs.
 - **Wind tunnel** records the existing version 1 experiment snapshot including the two models, numerical settings, custom profiles, field and view. Replay uses the same validation and computation as **Open experiment**. Replaying a custom equation is session-local.
+- **Detector network** captures the two search configurations, injected direction, camera, probe, threshold and trial count. Entries include recorded peaks, directions, slide counts and any completed recovery counts. Replay recomputes the maps and reruns a requested sweep, including one in progress when saved. A saved summary is a historical record. Use the JSON analysis export for complete numerical results.
 - **Other simulator workspaces** support notes and a shortcut to the named workspace. Their individual data exports remain separate. Use the references field to identify those files. The notebook records the active workspace, so identify any separate Metric Lab or Shell experiment explicitly in the notes.
 
 Entries use browser local storage for the current origin. There is no account synchronization or server upload. Opening a local file and opening the hosted simulator can use different storage. Private browsing, blocked storage, site-data clearing or switching devices can remove access. If storage fails, a warning indicates session-only operation. Export before leaving. Unsaved drafts are lost on reload.
 
 **Export notebook** saves a versioned JSON backup. **Import JSON** merges compatible entries and skips exact duplicates. Limits are 200 entries and 1,000,000 serialized characters per notebook, with an input file limit of 4 MB. Replay requires the matching GW or EHT release or a compatible tunnel experiment. Review notes and any custom equations before sharing the backup.
+
+## Detector network
+
+Open **Detector network** or `dist/index.html#network`. The default compares [GW170814](https://gwosc.org/events/GW170814/) in LIGO Hanford and Livingston (H1/L1) with the same event including Virgo (V1). Choose any pair of these three instruments or all three. [GW150914](https://gwosc.org/events/GW150914/) has H1 and L1 only. KAGRA's O3GK sample belongs to a different epoch and remains available for single-detector analysis.
+
+### Explore a network
+
+1. **Add Virgo** restores the two-site versus three-site example with a 60 solar-mass time scaling of SXS:BBH:0305. **GW150914 vs GW170814** compares events. Each panel searches **one** selected template over the sky, time and the selected polarization model. The individual **Matched filtering** bank provides a separate comparison across template scales.
+2. **Network search** in Matched filtering opens the full simultaneous network for each panel's event. It transfers the search family, scale, input type, nominal target and 2D/3D choice. Network injections use the selected search template and a common geocenter time, even if the single-detector injection was mismatched or shifted. The new target is for the full network. Circular polarization is the initial binary choice and linear plus is the initial bubble choice.
+3. **2D sky map** uses right ascension (RA) increasing leftward and declination (Dec) increasing upward. In **3D sky sphere**, drag or use arrow keys to rotate both panels. **Center A** and **Center B** bring the indicated peak into view. Click either map for a shared probe. Gold marks the best direction and pink the injected direction when visible. Angles are degrees. Interpolated color uses each panel's own maximum. Numeric readouts use the sampled grid. Compare SNR values directly across panels.
+4. The site table reports theoretical geocenter-to-site delay in milliseconds, single-site filter magnitude at the winning sample and signed antenna factors. A positive delay means a later arrival. **Residual SNR** measures the component outside the assumed response at that time. Detector noise, a poorly fitting template or a wrong polarization can increase the residual.
+5. **Inject collapse** compares a hypothetical pulse in the same off-source data with and without Virgo. Change the shared direction, target strength, polarization and waveform. **Noise vs injection** compares the full three-site background with an added pulse. The interactive injection is centered at geocenter time zero. **Sky error** is the angular separation of injected and peak directions. At zero strength there is no true direction to recover.
+6. **Run recovery tests** runs a separate matched-template experiment on the off-source observations for each configured network, waveform and polarization. Choose 8, 16 or 32 trials per strength and a minimum SNR from 3 to 15. A completed sweep stays available while you change the interactive injection direction, strength or data mode. Changing the network, template, polarization, cut or trial count clears the prior sweep. Cancel to discard a partial sweep.
+7. **Sky scores CSV** contains coordinates and both coherent scores. **Trials CSV** contains trial settings, truth, recovered peaks and pass flags. **Export JSON** includes the setup, source URLs and checksums, grid, peak and per-detector components, time-slide peaks, and completed trials. Use **Record in notebook** to save the comparison for replay. The notebook import reads exported notebooks, not the standalone analysis files.
+
+### Coherent statistic and localization
+
+The workbench reuses the [two-second spectra, templates and noise estimates](#matched-filtering). Detector vertices and arm unit vectors come from the [LALSuite detector header](https://github.com/lscsoft/lalsuite-archive/blob/master/lal/src/tools/LALDetectors.h). The search treats Earth as stationary within each short clip. GPS time is converted to approximate Greenwich mean sidereal angle using the [GMST polynomial](https://www2.mps.mpg.de/homes/fraenz/systems/systems3art/node10.html), taking UTC as UT1 and GPS minus UTC as 17 s for GW150914 and 18 s for GW170814. Coordinates are approximate equatorial angles of date. There is no precession, nutation or polar-motion correction to a catalog frame.
+
+For right ascension α, declination δ and sidereal angle θ, the Earth-fixed source direction is n = (cos δ cos(α−θ), cos δ sin(α−θ), sin δ). The delay is −r·n/c. The response tensor D = (x⊗x − y⊗y)/2 uses the two arms. For tangent vectors e pointing east and b north, F+ = D:(e⊗e − b⊗b) and F× = D:(e⊗b + b⊗e). The two linear modes fix this basis. The circular model evaluates F+ ± iF× and keeps the stronger sign. It assumes one waveform with a shared complex amplitude, a restricted polarization model. It does not fit arbitrary independent plus and cross waveforms.
+
+For each site i, multiply its chosen antenna response by its unnormalized noise-weighted template norm. Normalize this complex vector to unit length over the selected detectors, giving w. Evaluate the complex two-phase matched filters z at the appropriate delayed times. The algorithm computes
+
+```text
+coherent SNR = |Σ conj(wᵢ) zᵢ(t + delayᵢ)|
+residual SNR = sqrt(max(0, Σ |zᵢ|² − coherent SNR²))
+```
+
+Zero-padding the frequency series gives a delay grid of 1/4096 s. Round only the projected delays to this grid. The common geocenter time search has 81 samples at 1/1024 s spacing, from −39.0625 to +39.0625 ms. The directional search samples every 5° in RA and Dec with one cell per pole, 2,522 directions in total. Each direction retains its maximum over time and any tested signs. Two detectors often leave extended arcs. At the poles the fixed linear basis adopts RA zero. Bright regions are scores, not posterior probability, credible area or calibrated sky localization. The default peak should not be used as a catalog position. See [Bose et al. on coherent searches](https://arxiv.org/abs/1104.2650), [localization beyond triangulation](https://arxiv.org/abs/1712.04724) and the [published GW170814 analysis](https://doi.org/10.1103/PhysRevLett.119.141101).
+
+### False-alarm estimate
+
+Each panel automatically repeats the same sky, time and polarization search on 32 time slides of its off-source noise. For slide i from 0 through 31, let j = i mod 8 and k = floor(i/8). In network order choose centers indexed by j, (j+k+2) mod 8 and, for three sites, (j+[4,5,6,2][k]) mod 8. Center m is at (40m−140)/1024 seconds. Site centers differ by at least 78.125 ms, exceeding twice the longest network light travel time. Every slide uses the loudest score in the same search window. Pink bars indicate scores at or above the foreground peak.
+
+If B slides meet or exceed the foreground peak, the displayed empirical tail rank is (B+1)/33. Zero exceedances gives **3.03%**, the resolution floor, not a measured chance of astrophysical origin. There are only two seconds of off-source data per detector. Overlapping windows, repeated samples and shared PSD estimates make slides dependent. Changing templates after seeing results adds further trials. This exploratory false-alarm estimate cannot support a discovery claim or a rate per year. See [Wąs et al. on background estimation by time slides](https://arxiv.org/abs/0906.2120).
+
+### Automated injections and checks
+
+The injection uses the full event network response before any detector is dropped. Each detector receives the same source with its own projected delay, phase, antenna factor and sensitivity. The workbench adds a scaled and delayed unit-template autocorrelation to each complex off-source filter series. By linearity this is equivalent to injecting the selected waveform before filtering with the fixed PSD. For a subset, expected SNR is the full target times the norm of the retained response components. A subset comparison therefore leaves common detector signals unchanged. The bubble templates are the simulator's prescribed pulses, not observed warp signals.
+
+At target SNR 0, 4, 6, 8, 10, 14 and 20 the sweep uses the same deterministic approximately equal-area Fibonacci directions, varying phase and alternating circular handedness. Each trial shifts the common noise center among the eight positions above with no intersite slide. The geocenter injection is at zero relative to that center. The sweep uses the off-source central sidereal angle throughout. **Above cut** counts scores at least as high as the selected threshold. **Recovered** additionally requires a nonzero injection and a peak within five samples of zero (4.883 ms). **Within 20°** additionally requires angular error at most 20°. Zero-strength trials are background controls. These are illustrative criteria. Directional degeneracies can move the best geocenter time and cause recovery fractions to fluctuate. The same noise is reused and the injected templates are exactly known. The fractions are conditional on these settings, not independent population efficiencies.
+
+Run `node network-test.cjs` for baseline timing, direct frequency-domain projection, noiseless recovery, detector subset, slide separation, reproducibility and validation checks. With Playwright and Chromium installed, run `node network-browser-test.cjs` for comparison independence, rotation, cancellation, exports, notebook replay and mobile layout. Set `EDGE` if needed. No extra data downloads are required.
+
+### Example recovery run
+
+Select **Add Virgo**, set trials per strength to 32 and leave minimum SNR at 6. The following counts are from the 448-search run with the default 60 solar-mass SXS template and circular model. The last two columns count recoveries also localized within 20°. The zero-strength controls had no threshold crossings in either panel. Counts include correlated noise reuse and should not be generalized to observatory performance.
+
+| Full target SNR | H1/L1 recovered | H1/L1/V1 recovered | H1/L1 within 20° | H1/L1/V1 within 20° |
+| --- | ---: | ---: | ---: | ---: |
+| 4 | 1 | 1 | 0 | 0 |
+| 6 | 4 | 13 | 0 | 8 |
+| 8 | 12 | 23 | 4 | 15 |
+| 10 | 16 | 26 | 8 | 21 |
+| 14 | 19 | 28 | 13 | 25 |
+| 20 | 22 | 31 | 16 | 31 |
 
 ## Matched filtering
 

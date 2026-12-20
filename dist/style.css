@@ -298,7 +298,32 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 #st-lab .view-controls{flex-wrap:wrap}
 #st-lab .gw-transport output{min-width:7ch}
 #st-lab .plot canvas:first-of-type:focus-visible{outline:2px solid var(--mint)}
-#rn-open,#eht-log,#strain-log,#mf-log,#rn-save{color:var(--mint);background:#112e35;border-color:#32716e}
+#rn-open,#eht-log,#strain-log,#mf-log,#net-log,#net-run,#rn-save{color:var(--mint);background:#112e35;border-color:#32716e}
+#net-lab .controls,#net-lab .plot{min-width:0}
+#net-lab button,#net-lab label,#net-lab .sky-data,#net-lab strong,#net-lab select{font-size:.875rem}
+#net-lab select{appearance:none;padding:6px 23px 6px 6px;border:1px solid #394764;border-radius:7px;background:linear-gradient(45deg,transparent 50%,var(--mint) 50%) right 14px top 50%/6px 6px no-repeat,linear-gradient(135deg,var(--mint) 50%,transparent 50%) right 8px top 50%/6px 6px no-repeat,#090f1a}
+#net-lab fieldset{min-width:0;margin:13px -7px 0;border-radius:10px;border:1px solid var(--line);padding:8px 10px}
+#net-lab legend,#net-lab summary,#net-progress{color:var(--mint)}
+#net-lab input{margin:4px 0 9px}
+#net-lab .plot p{color:var(--muted);background:#141e30;padding:0 12px 8px;font-size:.875rem}
+#net-lab .net-map{aspect-ratio:64/39;cursor:crosshair}
+#net-lab .net-hist{aspect-ratio:64/13}
+#net-lab .net-chart{aspect-ratio:64/24.5}
+#net-lab .orbit .net-map{cursor:grab;touch-action:none}
+.net-map:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+#net-lab details{margin:12px 0 16px}
+#net-lab .plot .net-tail{color:var(--mint);padding:8px 12px}
+#net-lab table{border-collapse:collapse;width:100%;font-size:.86rem;text-align:right;font-variant-numeric:tabular-nums}
+#net-lab th,#net-lab td{padding:4px 6px;border-top:1px solid var(--line)}
+#net-lab th{color:var(--muted);font-weight:500}
+#net-lab th:first-child,#net-lab td:first-child{text-align:left;padding-left:12px}
+#net-lab th:last-child,#net-lab td:last-child{padding-right:12px}
+.net-tests{border-top:1px solid var(--line);padding:14px 18px}
+.net-tests h3{margin:0;font-size:1rem}
+.net-tests>p{color:var(--muted);font-size:.9rem;margin:8px 0}
+.net-run,.net-run label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#net-lab .net-run input{width:115px;margin:0}
+@media(max-width:780px){#net-lab{grid-template-columns:minmax(0,1fr)}#net-lab .controls{grid-row:1}#net-lab .instrument{grid-row:2}#net-lab .instrument-head{flex-wrap:wrap}#net-results{margin:0 -18px}}
 #mf-lab .controls,#mf-lab .plot{min-width:0}
 #mf-lab button,#mf-lab label,#mf-lab .sky-data,#mf-lab strong{font-size:.875rem}
 #mf-lab .controls select{appearance:none;padding:6px 23px 6px 6px;font-size:.875rem;background:linear-gradient(45deg,transparent 50%,var(--mint) 50%) right 14px top 50%/6px 6px no-repeat,linear-gradient(135deg,var(--mint) 50%,transparent 50%) right 8px top 50%/6px 6px no-repeat,#090f1a}

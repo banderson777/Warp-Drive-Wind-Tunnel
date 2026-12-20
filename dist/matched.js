@@ -107,14 +107,18 @@ const Matched=(()=>{
     }
     return Math.min(1,4*df*Math.hypot(re,im));
   }
-  function filter(d,h){
-    const z=new Float64Array(2*N);
+  // Zero padding retains the physical frequency bins and refines the lag grid.
+  function complexSeries(d,h,oversample=1){
+    const z=new Float64Array(2*N*oversample);
     for(let i=0;i<d.length;i+=2){
       const j=i+2*lo;
       z[j]=4*df*(d[i]*h[i]+d[i+1]*h[i+1]);
       z[j+1]=4*df*(d[i+1]*h[i]-d[i]*h[i+1]);
     }
-    fft(z,1);
+    return fft(z,1);
+  }
+  function filter(d,h){
+    const z=complexSeries(d,h);
     let peak={rho:-1};
     const scores=[];
     for(let sample=-half;sample<=half;sample++){
@@ -160,6 +164,6 @@ const Matched=(()=>{
       method:'Whitened traces in nominal noise sigma. Two-phase |rho| on selected PSD. Bubble signals are synthetic. No significance estimates.',
       results:s.panels.map(solve)};
   }
-  return {names,fs,half,label,value,unit,defaults,validate,solve,report,template,filter,normalized,decode,shift};
+  return {names,fs,half,label,value,unit,defaults,validate,solve,report,template,filter,normalized,decode,shift,complexSeries,whiten};
 })();
 if(typeof module==='object')module.exports=Matched;

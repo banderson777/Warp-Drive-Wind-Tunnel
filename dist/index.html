@@ -37,6 +37,8 @@
 <script defer src="filter-data.js"></script>
 <script defer src="matched.js"></script>
 <script defer src="matched-view.js"></script>
+<script defer src="network.js"></script>
+<script defer src="network-view.js"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="spacetime.js"></script>
 <script defer src="spacetime-view.js"></script>
@@ -73,6 +75,7 @@
     <dt>Analog lab</dt><dd>Compare water waves, bottle resonances and metamaterial circuits. Choose a preset, play the slowed demonstration and open the bench instructions below each panel to test the prediction.</dd>
     <dt>Quantum vacuum</dt><dd>Compare ideal Casimir plates, test hypothetical pulses against a quantum energy inequality, or inspect negative density in two warp metrics. Drag the 3D plots to rotate both. Only pulse models receive an inequality test.</dd>
     <dt>GW observations</dt><dd>Compare real LIGO and Virgo event recordings or a separate KAGRA background segment. Click a waveform to inspect both traces at the same relative time. Rotate either spectrum in 3D. Save settings and analysis in the research notebook.</dd>
+    <dt>Detector network</dt><dd>Compare coherent searches on simultaneous recordings. Inspect the 2D sky or rotate the 3D sphere. The strongest direction depends on the waveform and polarization. Check the time-slide background, run injection recovery and save the setup in the notebook.</dd>
     <dt>Matched filtering</dt><dd>Search the GWOSC recordings with numerical-relativity templates or hypothetical bubble signals. Compare an injection with the same noise alone. Click the 2D bank to choose a template or drag either 3D bank to rotate both. Record in notebook saves the entire setup.</dd>
     <dt>Gravitational waves</dt><dd>Compare polarizations or synthetic bubble signals. Play the shared timeline, scrub the strain chart, and rotate the 3D wave train. The wall calculation and the illustrative radiation templates are independent.</dd>
     <dt>Wormholes</dt><dd>Select two geometries and follow a ray from the near end. Change its signed impact parameter or reverse the spin. Drag the 3D embedding to inspect the throat.</dd>
@@ -119,6 +122,7 @@
   <button id="eht-mode" aria-pressed="false">EHT observations</button>
   <button id="strain-mode" aria-pressed="false">GW observations</button>
   <button id="mf-mode" aria-pressed="false">Matched filtering</button>
+  <button id="net-mode" aria-pressed="false">Detector network</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
   <button id="st-mode" aria-pressed="false">Spacetime media</button>
   <button id="to-mode" aria-pressed="false">Transformation optics</button>
@@ -127,6 +131,57 @@
   <button id="gw-mode" aria-pressed="false">Gravitational waves</button>
   <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="net-lab" hidden>
+  <aside class="controls" aria-label="Detector network controls">
+    <h2>Network settings</h2>
+    <div id="net-controls"></div>
+    <fieldset id="net-source" hidden><legend>Injected direction</legend>
+      <label for="net-ra">Right ascension <output id="net-ra-val"></output></label>
+      <input id="net-ra" type="range" min="0" max="359">
+      <label for="net-dec">Declination <output id="net-dec-val"></output></label>
+      <input id="net-dec" type="range" min="-89" max="89">
+    </fieldset>
+    <button id="net-reset" class="reset">Reset comparison</button>
+  </aside>
+  <section class="instrument" aria-label="Coherent detector analysis">
+    <div class="instrument-head"><div><span class="eyebrow">GWOSC · NETWORK ANALYSIS</span><h2>Coherent sky search</h2></div><button id="net-log">Record in notebook</button></div>
+    <div class="view-controls">
+      <button id="net-flat" aria-pressed="true">2D sky map</button><button id="net-space" aria-pressed="false">3D sky sphere</button>
+      <button id="net-centerA" hidden>Center A</button><button id="net-centerB" hidden>Center B</button>
+      <button id="net-json">Export JSON</button><button id="net-csv">Sky scores CSV</button>
+    </div>
+    <div class="layers">
+      <button id="net-virgo">Add Virgo</button><button id="net-events">GW150914 vs GW170814</button>
+      <button id="net-collapse">Inject collapse</button><button id="net-noise">Noise vs injection</button>
+      <button id="net-copy">Copy A to B</button>
+    </div>
+    <p class="launch-note" id="net-guide"></p>
+    <div id="net-plots" class="plots comparing"></div>
+    <div class="sky-method">
+      <h3>False-alarm estimate</h3>
+      <p>Each background bar is the loudest coherent score from a time-shifted noise search. The gold line marks this panel’s peak. The adjusted tail estimate is (exceedances + 1) / 33. These 32 slides reuse two seconds of noise. The minimum displayed estimate is 3.03%. It cannot establish astrophysical significance or an annual false-alarm rate.</p>
+    </div>
+    <section class="net-tests" aria-label="Automated injection recovery">
+      <h3>Injection recovery</h3>
+      <p>Test each panel’s template in off-source noise over seven strengths and the same set of sky directions. A recovery must reach the SNR threshold within five samples (4.88 ms) of the injected time. Localization also requires a direction within 20°.</p>
+      <div class="net-run">
+        <label>Trials per strength <select id="net-trials"><option>8</option><option>16</option><option>32</option></select></label>
+        <label>Minimum SNR <input id="net-threshold" type="range" min="3" max="15"><output id="net-cut"></output></label>
+        <button id="net-run">Run recovery tests</button><button id="net-export" disabled>Trials CSV</button>
+      </div>
+      <p id="net-progress" role="status"></p>
+      <div id="net-results" hidden><div class="plots comparing" id="net-curves"></div></div>
+    </section>
+    <div class="sky-method">
+      <details><summary>How to interpret the sky and the recovery tests</summary>
+        <p>Right ascension (RA) and declination (Dec) are approximate angles in degrees at the observation epoch. The color marks maximum coherent signal-to-noise ratio (SNR) over time at each direction. Each map scales to its own peak. Color is interpolated between 5° grid points. The probe reports the nearest grid sample. The grid, assumed waveform and polarization limit accuracy. Bright regions can be degenerate. These scores are not a probability map.</p>
+        <p>The search combines complex filter outputs with light-travel delays, arm responses and per-site sensitivity. It uses a fixed linear basis or tests both circular signs. Residual SNR is the part orthogonal to the selected response. A large residual can reflect noise, polarization or waveform mismatch.</p>
+        <p>Targets refer to all detectors available for that event. A subset sees the same injected signals with lower or equal total SNR. The sweep uses matched templates and repeated excerpts. Zero strength tests background only. Bubble waveforms are hypothetical. KAGRA’s O3GK recording comes from a separate epoch and remains available under Matched filtering.</p>
+        <p><a href="https://gwosc.org/events/GW150914/" target="_blank" rel="noopener">GW150914</a> · <a href="https://gwosc.org/events/GW170814/" target="_blank" rel="noopener">GW170814</a> · <a href="https://arxiv.org/abs/1104.2650" target="_blank" rel="noopener">Coherent search</a> · <a href="https://arxiv.org/abs/0906.2120" target="_blank" rel="noopener">Limits of time slides</a> · <a href="https://gwosc.org/acknowledgement/" target="_blank" rel="noopener">GWOSC acknowledgments</a></p>
+      </details>
+    </div>
+  </section>
 </div>
 <div class="lab" id="mf-lab" hidden>
   <aside class="controls" aria-label="Matched filter settings">
@@ -144,9 +199,11 @@
     </div>
     <div class="layers">
       <button id="mf-event">GW150914 · H1 / L1</button><button id="mf-control">Noise vs collapse</button>
+      <button id="mf-network">Network search</button>
       <button id="mf-mismatch">Same injection, two filters</button><button id="mf-copy">Copy A to B</button>
     </div>
     <p id="mf-guide" class="launch-note"></p>
+    <p id="mf-network-note" class="launch-note" role="status" hidden></p>
     <div id="mf-plots" class="plots comparing"></div>
     <div class="sky-method">
       <h3>Reading the comparison</h3>
