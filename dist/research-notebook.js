@@ -16,6 +16,7 @@ const ResearchNotebook=(()=>{
          Object.entries(fields).some(([name,n])=>typeof e[name]!=='string'||e[name].length>n)||!e.title.trim())throw Error('Invalid notebook entry.');
       if(e.mode==='eht-mode')EHT.validate(e.run);
       else if(e.mode==='strain-mode')Strain.validate(e.run);
+      else if(e.mode==='mf-mode')Matched.validate(e.run);
       else if(e.mode==='tunnel-mode'){
         if(e.run?.format!=='warp-drive-wind-tunnel'||e.run.version!==1||JSON.stringify(e.run).length>32000)
           throw Error('Incompatible tunnel experiment.');
@@ -45,7 +46,7 @@ const ResearchNotebook=(()=>{
   }
   function context(){
     const mode=active();
-    const isRun=['tunnel-mode','eht-mode','strain-mode'].includes(mode.id);
+    const isRun=['tunnel-mode','eht-mode','strain-mode','mf-mode'].includes(mode.id);
     $('context').textContent=mode.textContent+' · '+(isRun?'Saving captures current settings for replay.':'Text entry with workspace link. Export this lab’s data separately.');
   }
   async function reopen(e){
@@ -55,6 +56,7 @@ const ResearchNotebook=(()=>{
     try{
       if(e.mode==='eht-mode')EHTView.restore(e.run);
       if(e.mode==='strain-mode')StrainView.restore(e.run);
+      if(e.mode==='mf-mode')MatchedView.restore(e.run);
       if(e.mode==='tunnel-mode')await tunnel.restore(e.run);
       modes.get(e.mode).click();draft(e);context();
       $('dialog').close();document.getElementById('observatory').scrollIntoView();
@@ -79,6 +81,7 @@ const ResearchNotebook=(()=>{
       const line=s=>{const el=document.createElement('p');el.textContent=s;row.append(el);};
       line(modes.get(e.mode).textContent+' · '+new Date(e.date).toLocaleString());
       if(e.mode==='strain-mode')line(StrainView.summary(e.run));
+      if(e.mode==='mf-mode')line(MatchedView.summary(e.run));
       if(e.mode==='eht-mode')line(e.run.panels.map((p,i)=>{
         const {rms,set}=EHT.solve(p);
         return (i?'B':'A')+' · '+EHT.names[p.model]+' · MJD '+set.mjd+' · '+set.ghz+' GHz · RMS '+rms.toPrecision(4)+' Jy';
@@ -104,7 +107,7 @@ const ResearchNotebook=(()=>{
     if(busy)return;
     const mode=active().id;
     try{
-      const run=mode==='strain-mode'?StrainView.snapshot():mode==='eht-mode'?EHTView.snapshot():mode==='tunnel-mode'?structuredClone(tunnel.snapshot()):null;
+      const run=mode==='mf-mode'?MatchedView.snapshot():mode==='strain-mode'?StrainView.snapshot():mode==='eht-mode'?EHTView.snapshot():mode==='tunnel-mode'?structuredClone(tunnel.snapshot()):null;
       const e={mode,date:new Date().toISOString(),run};
       for(const k of Object.keys(fields))e[k]=$(k).value.trim();
       if(!e.title)throw Error('Give the entry a title.');
@@ -115,6 +118,7 @@ const ResearchNotebook=(()=>{
   $('close').onclick=()=>$('dialog').close();
   $('open').onclick=open;document.getElementById('eht-log').onclick=open;
   document.getElementById('strain-log').onclick=open;
+  document.getElementById('mf-log').onclick=open;
   $('export').onclick=()=>EHTView.download('research-notebook.json',pack(entries),'application/json');
   $('import').onclick=()=>$('file').click();
   $('file').onchange=async event=>{

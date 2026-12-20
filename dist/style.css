@@ -298,7 +298,20 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:20px 0 30px;disp
 #st-lab .view-controls{flex-wrap:wrap}
 #st-lab .gw-transport output{min-width:7ch}
 #st-lab .plot canvas:first-of-type:focus-visible{outline:2px solid var(--mint)}
-#rn-open,#eht-log,#strain-log,#rn-save{color:var(--mint);background:#112e35;border-color:#32716e}
+#rn-open,#eht-log,#strain-log,#mf-log,#rn-save{color:var(--mint);background:#112e35;border-color:#32716e}
+#mf-lab .controls,#mf-lab .plot{min-width:0}
+#mf-lab button,#mf-lab label,#mf-lab .sky-data,#mf-lab strong{font-size:.875rem}
+#mf-lab .controls select{appearance:none;padding:6px 23px 6px 6px;font-size:.875rem;background:linear-gradient(45deg,transparent 50%,var(--mint) 50%) right 14px top 50%/6px 6px no-repeat,linear-gradient(135deg,var(--mint) 50%,transparent 50%) right 8px top 50%/6px 6px no-repeat,#090f1a}
+#mf-controls fieldset{min-width:0;margin:16px -7px 0;border-radius:10px;border:1px solid var(--line);padding:8px 10px}
+#mf-controls legend,#mf-lab summary,#mf-summary{color:var(--mint)}
+#mf-controls input{margin:4px 0 9px}
+#mf-lab .plot p{color:var(--muted);background:#141e30;padding:0 12px 8px;font-size:.875rem}
+#mf-lab canvas{aspect-ratio:2;cursor:crosshair}
+#mf-lab .orbit .mf-map{cursor:grab;touch-action:none}
+.mf-map:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+#mf-lab details{margin:12px 0 16px}
+#mf-lab .sky-data div:first-child{border-bottom:1px solid var(--line);padding-bottom:6px;color:var(--white)}
+@media(max-width:780px){#mf-lab{grid-template-columns:minmax(0,1fr)}#mf-lab .controls{grid-row:1}#mf-lab .instrument{grid-row:2}#mf-lab .instrument-head{flex-wrap:wrap}}
 #strain-lab .controls,#strain-lab .plot{min-width:0}
 #strain-lab button,#strain-lab label,#strain-lab .sky-data,#strain-lab strong{font-size:.875rem}
 #strain-lab .controls select{appearance:none;padding-right:24px;font-size:.875rem;background:linear-gradient(45deg,transparent 50%,var(--mint) 50%) right 14px top 50%/6px 6px no-repeat,linear-gradient(135deg,var(--mint) 50%,transparent 50%) right 8px top 50%/6px 6px no-repeat,#090f1a}

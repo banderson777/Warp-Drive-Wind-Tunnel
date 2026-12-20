@@ -34,6 +34,9 @@
 <script defer src="strain-data.js"></script>
 <script defer src="strain.js"></script>
 <script defer src="strain-view.js"></script>
+<script defer src="filter-data.js"></script>
+<script defer src="matched.js"></script>
+<script defer src="matched-view.js"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="spacetime.js"></script>
 <script defer src="spacetime-view.js"></script>
@@ -70,6 +73,7 @@
     <dt>Analog lab</dt><dd>Compare water waves, bottle resonances and metamaterial circuits. Choose a preset, play the slowed demonstration and open the bench instructions below each panel to test the prediction.</dd>
     <dt>Quantum vacuum</dt><dd>Compare ideal Casimir plates, test hypothetical pulses against a quantum energy inequality, or inspect negative density in two warp metrics. Drag the 3D plots to rotate both. Only pulse models receive an inequality test.</dd>
     <dt>GW observations</dt><dd>Compare real LIGO and Virgo event recordings or a separate KAGRA background segment. Click a waveform to inspect both traces at the same relative time. Rotate either spectrum in 3D. Save settings and analysis in the research notebook.</dd>
+    <dt>Matched filtering</dt><dd>Search the GWOSC recordings with numerical-relativity templates or hypothetical bubble signals. Compare an injection with the same noise alone. Click the 2D bank to choose a template or drag either 3D bank to rotate both. Record in notebook saves the entire setup.</dd>
     <dt>Gravitational waves</dt><dd>Compare polarizations or synthetic bubble signals. Play the shared timeline, scrub the strain chart, and rotate the 3D wave train. The wall calculation and the illustrative radiation templates are independent.</dd>
     <dt>Wormholes</dt><dd>Select two geometries and follow a ray from the near end. Change its signed impact parameter or reverse the spin. Drag the 3D embedding to inspect the throat.</dd>
     <dt>Black holes</dt><dd>Compare strong-field shadows and follow the same ray in two geometries. Click a shadow to select a ray and drag either 3D camera to rotate both.</dd>
@@ -114,6 +118,7 @@
   <button id="rn-open" aria-haspopup="dialog">Research notebook</button>
   <button id="eht-mode" aria-pressed="false">EHT observations</button>
   <button id="strain-mode" aria-pressed="false">GW observations</button>
+  <button id="mf-mode" aria-pressed="false">Matched filtering</button>
   <button id="sky-mode" aria-pressed="false">Virtual observatory</button>
   <button id="st-mode" aria-pressed="false">Spacetime media</button>
   <button id="to-mode" aria-pressed="false">Transformation optics</button>
@@ -122,6 +127,39 @@
   <button id="gw-mode" aria-pressed="false">Gravitational waves</button>
   <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<div class="lab" id="mf-lab" hidden>
+  <aside class="controls" aria-label="Matched filter settings">
+    <h2>Filter settings</h2>
+    <label for="mf-probe">Time probe <output id="mf-time"></output></label>
+    <input id="mf-probe" type="range" min="-192" max="192" value="0" step="1">
+    <div id="mf-controls"></div>
+    <button id="mf-reset" class="reset">Reset comparison</button>
+  </aside>
+  <section class="instrument" aria-label="Matched filter workbench">
+    <div class="instrument-head"><div><span class="eyebrow">GWOSC · 35–400 Hz</span><h2>Matched filtering</h2></div><button id="mf-log">Record in notebook</button></div>
+    <div class="view-controls">
+      <button id="mf-flat" aria-pressed="true">2D template bank</button><button id="mf-space" aria-pressed="false">3D response</button><button id="mf-angle" hidden>Reset angle</button>
+      <button id="mf-json">Export JSON</button><button id="mf-csv">Traces CSV</button>
+    </div>
+    <div class="layers">
+      <button id="mf-event">GW150914 · H1 / L1</button><button id="mf-control">Noise vs collapse</button>
+      <button id="mf-mismatch">Same injection, two filters</button><button id="mf-copy">Copy A to B</button>
+    </div>
+    <p id="mf-guide" class="launch-note"></p>
+    <div id="mf-plots" class="plots comparing"></div>
+    <div class="sky-method">
+      <h3>Reading the comparison</h3>
+      <p id="mf-summary" role="status"></p>
+      <p>The colored trace shows whitened data. Gold shows the best fit for the selected template. A dashed line marks the injection time and the vertical white line marks your probe. Each panel has its own scale. A high score alone cannot establish detection.</p>
+      <details><summary>How filtering and injection work</summary>
+        <p>Each panel tests nine templates against the selected two-second recording. The map shows the magnitude of a two-phase matched filter, weighted by a noise spectrum estimated separately for that recording. The search covers ±187.5 ms around the GPS reference. The score is a nominal signal-to-noise ratio (SNR). Noise, mismatches and the search over many times and templates affect its maximum.</p>
+        <p>Noise and injection modes use the same excerpt centered eight seconds before the reference. Target SNR sets the noiseless response of the matching template for that detector. Changing detectors rescales the injected strain. A target of zero adds nothing. Noiseless overlap measures how much of the ideal SNR the chosen template retains at the injection time after phase adjustment. One indicates a perfect match. The peak offset measures the time of the strongest response relative to the injection.</p>
+        <p>The black-hole bank rescales a single <a href="https://gwosc.org/events/GW150914/" target="_blank" rel="noopener">GWOSC numerical-relativity waveform</a> from <a href="https://data.black-holes.org/waveforms/" target="_blank" rel="noopener">SXS:BBH:0305</a> by detector-frame total mass. Bubble models reuse the simulator’s hypothetical pulses. Their frequency setting scales time. They do not reproduce the <a href="https://arxiv.org/abs/2406.02466" target="_blank" rel="noopener">published collapse simulation</a> or predict a physical strain.</p>
+        <p>Processed GWOSC data from LIGO, Virgo and KAGRA and the SXS reference via GWOSC · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://gwosc.org/acknowledgement/" target="_blank" rel="noopener">Acknowledgments</a>. See the README for normalization and limitations.</p>
+      </details>
+    </div>
+  </section>
 </div>
 <div class="lab" id="strain-lab" hidden>
   <aside class="controls" aria-label="Detector settings">
@@ -143,7 +181,7 @@
   <section class="instrument" aria-label="Gravitational-wave observations">
     <div class="instrument-head"><div><span class="eyebrow">GWOSC · LIGO / VIRGO / KAGRA</span><h2>Gravitational-wave observations</h2></div><button id="strain-log">Record in notebook</button></div>
     <div class="view-controls"><button id="strain-flat" aria-pressed="true">2D spectrogram</button><button id="strain-space" aria-pressed="false">3D spectrum</button><button id="strain-angle" hidden>Reset angle</button><button id="strain-json">Export JSON</button><button id="strain-csv">Waveforms CSV</button></div>
-    <div class="layers"><button id="strain-ligo">GW150914 · H1 / L1</button><button id="strain-virgo">GW170814 · L1 / V1</button><button id="strain-kagra">Virgo / KAGRA background</button><button id="strain-swap">Swap A and B</button></div>
+    <div class="layers"><button id="strain-ligo">GW150914 · H1 / L1</button><button id="strain-virgo">GW170814 · L1 / V1</button><button id="strain-kagra">Virgo / KAGRA background</button><button id="strain-swap">Swap A and B</button><button id="strain-filter">Filter this pair</button></div>
     <p class="launch-note" id="strain-guide"></p>
     <div class="plots comparing" id="strain-plots"></div>
     <div class="sky-method">

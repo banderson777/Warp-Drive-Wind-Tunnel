@@ -2,7 +2,7 @@
 
 An interactive browser laboratory for prescribed general-relativistic metrics. Open `dist/index.html` in a modern browser. The simulator runs locally without a build or package installation.
 
-[Quick start](#quick-start) · [Research notebook](#research-notebook) · [GW observations](#gw-observations) · [EHT observations](#eht-observations) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
+[Quick start](#quick-start) · [Research notebook](#research-notebook) · [Matched filtering](#matched-filtering) · [GW observations](#gw-observations) · [EHT observations](#eht-observations) · [Spacetime media](#spacetime-media) · [Transformation optics](#transformation-optics) · [Analog lab](#analog-lab) · [Virtual observatory](#virtual-observatory) · [Black holes](#black-holes) · [Wormholes](#wormholes) · [Gravitational waves](#gravitational-waves) · [Quantum vacuum](#quantum-vacuum) · [Metric Lab](#metric-lab) · [Controls and readouts](#controls-and-readouts) · [Experiment tools](#experiment-tools) · [Independent benchmarks](#independent-solver-benchmarks) · [Clock rates](#clock-rates) · [Custom equations](#custom-equations) · [Shell experiments](#shell-experiments) · [Reproduction](#reproduce-the-research) · [Model references](#model-references)
 
 [Internal AI-assisted scientific review, numerical checks, and known limitations](research/scientific_review.md)
 
@@ -14,6 +14,7 @@ An interactive browser laboratory for prescribed general-relativistic metrics. O
 4. Choose **3D view** to rotate the bubble and photon bundle. Choose **Clock rate** to compare the center and wall.
 5. Open **Shell experiments** for the matter-sourced models and recorded time evolution.
 6. Open **GW observations** to inspect measured LIGO, Virgo and KAGRA strain, then **Record in notebook** to save a comparison.
+7. Select **Filter this pair** or open **Matched filtering**. Try **Noise vs collapse** and **Same injection, two filters**.
 
 The calculation and packaged research data work offline. The simulator uses system fonts. External papers require internet access.
 
@@ -23,12 +24,56 @@ Open **Research notebook** from the simulator workspace bar. Enter a title, ques
 
 - **EHT observations** records both datasets, source revision, model parameters, probe position, view and camera. **Replay & open** recalculates the comparison from the bundled release and copies the text into the draft. The notebook displays an RMS summary computed from the recorded settings. Keep the separate comparison JSON when you need the numerical results as originally exported.
 - **GW observations** records both detector IDs, data revision, conditioning choice, span, spectral window, probe sample, view and camera. Entries show probe amplitudes, strongest local frequency bins and eligible lag comparisons. Replay recomputes the plots and statistics from the bundled data. Export the analysis JSON for a separate numerical record.
+- **Matched filtering** saves both recordings, reference or noise mode, injected waveform, timing and strength, search families and template choices, probe, view, camera and analysis revision. A saved entry shows the selected peaks and, for injections, the noise-only peaks and overlap. Replay recomputes from the matching bundled revision. Save the analysis JSON separately to preserve numerical outputs.
 - **Wind tunnel** records the existing version 1 experiment snapshot including the two models, numerical settings, custom profiles, field and view. Replay uses the same validation and computation as **Open experiment**. Replaying a custom equation is session-local.
 - **Other simulator workspaces** support notes and a shortcut to the named workspace. Their individual data exports remain separate. Use the references field to identify those files. The notebook records the active workspace, so identify any separate Metric Lab or Shell experiment explicitly in the notes.
 
 Entries use browser local storage for the current origin. There is no account synchronization or server upload. Opening a local file and opening the hosted simulator can use different storage. Private browsing, blocked storage, site-data clearing or switching devices can remove access. If storage fails, a warning indicates session-only operation. Export before leaving. Unsaved drafts are lost on reload.
 
 **Export notebook** saves a versioned JSON backup. **Import JSON** merges compatible entries and skips exact duplicates. Limits are 200 entries and 1,000,000 serialized characters per notebook, with an input file limit of 4 MB. Replay requires the matching GW or EHT release or a compatible tunnel experiment. Review notes and any custom equations before sharing the backup.
+
+## Matched filtering
+
+Open **Matched filtering** in the main simulator or load `dist/index.html#matched-filter`. In **GW observations**, **Filter this pair** transfers both recording IDs and the 2D or 3D choice. Filtering uses dedicated two-second data and its own noise weighting, so that shortcut resets filter parameters and leaves the observation plots intact.
+
+### Run an experiment
+
+1. **GW150914 · H1 / L1** compares two measured event excerpts with the same black-hole template. Each panel can use any of the six [GWOSC recordings](#gw-observations). KAGRA is a background recording from a separate epoch. Choose **Reference** for the original interval, **Off-source noise** for data eight seconds earlier, or **Noise + injection** to add a prescribed signal to that earlier interval. The latter two choices use identical underlying noise for a given recording.
+2. **Noise vs collapse** adds an illustrative 170 Hz scale bubble collapse to panel B with target SNR 12 at +48.83 ms. At this time the selected filter gives approximately 1.50 in the original Hanford noise and 12.27 with the injection. Try reducing **Target SNR** to zero. Both filter curves should coincide numerically. Increasing strength does not guarantee a larger score at every sample because noise and signal add with phase.
+3. **Same injection, two filters** holds the signal and noise fixed. Compare a collapse template against the black-hole bank. Change **Search with** or the search slider without modifying **Inject**. Use **Match search to injection** to restore the matching template. **Copy A to B** makes a separate copy. Selecting injection mode initially matches the search to the injection. Subsequent edits to either waveform are independent.
+4. In **2D template bank**, click a row to choose a filter and a time. Each of the nine rows represents one tested value. The colored trace is whitened data, gold is the fitted waveform, and the lower trace shows the selected SNR time series. A gray curve shows noise alone for an injection. The dashed gold line indicates nonzero injection time and the white line follows the shared probe.
+5. In **3D response**, drag either plot or focus it and use arrow keys. Both rotate together. Teal is time and violet is the ordered template index, with dots at the increasing ends. Height and color represent SNR using each bank’s own maximum. Gold highlights the selected row. The surface connects discrete rows for display only. The sampled masses are slightly unevenly spaced. Compare the numerical scores across panels.
+6. **Selected peak** is the highest score for the chosen row. **Best in bank** searches all nine rows. The **peak offset** is signed peak time minus the injection reference time. A noise peak or mismatched template can displace the maximum. **Noiseless overlap** gives the fraction of ideal signal SNR retained at the true injection time after phase adjustment. It compares waveform shapes even at zero strength. **At injection** compares the actual mixed and background scores at that sample.
+7. **Record in notebook** stores settings alongside your hypothesis, results and limits. **Traces CSV** contains both whitened traces, fits, injection terms, GPS times, template settings, selected SNR and noise-only scores where applicable. **Export JSON** adds all nine filter curves per panel, complex peak components, recovery metrics, source identifiers, template checksum and replay settings. Use notebook JSON for import.
+
+### Waveform provenance
+
+The numerical-relativity bank uses the [SXS Collaboration](https://data.black-holes.org/waveforms/) simulation **SXS:BBH:0305**, as distributed in the [GWOSC GW150914 release](https://gwosc.org/events/GW150914/) and [tutorial](https://gwosc.org/s/events/GW150914/GW150914_tutorial.html). The [reference file](https://gwosc.org/s/events/GW150914/GW150914_4_NR_waveform.txt) has a 74.6 solar-mass detector-frame scale and an amplitude and phase adjusted for GW150914. The simulator evaluates this one projection at time t × 74.6/M using linear interpolation at 4096 Hz, with half-cosine tapers over the first 256 and last 32 original samples. The nine total masses are 50, 55, 60, 65, 70, 74.6, 80, 85 and 90 solar masses. Mass ratio and dimensionless spins stay fixed. These are nine time scalings of one simulation. The free amplitude and phase and the prior adjustment to this event limit independent inference. See the [SXS catalog paper](https://arxiv.org/abs/1904.04831).
+
+The three bubble families reuse the plus-polarization functions in `dist/waves.js`. Their dimensionless time is u = f t with scale frequencies 80 through 320 Hz in 30 Hz steps. Formation is the prescribed quadrupole ramp, collapse is the damped burst with tail coefficient 0.35, and the cycle combines them. A cosine taper ends the response between u = 30 and 36. The scale frequency sets pulse duration and need not be the strongest frequency bin. Time zero denotes the pulse onset, or the SXS file’s time origin for a binary. These band-limited laboratory examples use arbitrary strength. [Clough, Dietrich and Khan](https://arxiv.org/abs/2406.02466) studied a specific collapse with numerical relativity. Their simulated radiation is distinct from these illustrative pulses. No distance, bubble size, stress tensor or observed warp signature follows from an injection.
+
+### Filter definition and limits
+
+The builder reuses the verified 4096 Hz files and DATA checks below. In each 32 s segment, reference and noise centers are the listed GPS sample and eight seconds earlier. Each two-second clip is demeaned and tapered over its outer 0.25 s on each end with the smooth polynomial 35u⁴ − 84u⁵ + 70u⁶ − 20u⁷. Its center becomes time zero. Only positive Fourier bins from 35 through 400 Hz are retained with Δf = 0.5 Hz. Data and templates use the same transform convention with the sample interval included.
+
+Noise power S is the median of 21 one-sided Hann periodograms of two seconds each, starting at whole seconds 0–4, 10–12 and 18–30. These exclude both test intervals. The estimate divides by the independent exponential median expectation (sum of reciprocals 11 through 21). Overlapping windows, spectral lines and nonstationary noise limit this approximation. The browser stores √S and the complex data as float32 and computes in float64.
+
+For Fourier data D and template H, form d = D/√S, h = (H/√S)/√(4Δf Σ |H|²/S). The two-phase filter is
+
+```text
+z(τ) = 4 Δf Σ d(f) conj(h(f)) exp(2π i f τ)
+ρ(τ) = |z(τ)|
+```
+
+The inverse Fourier sum uses a 1024 Hz output grid over two seconds. Only the central 385 lags (±187.5 ms) are searched to reduce edge effects. The DFT remains periodic. Fits use the selected row’s peak complex z as a free scale and phase. Whitened traces use twice Δf times the real positive-frequency synthesis divided by √(731 Δf), in nominal stationary-noise standard deviations. The phase quadrature is a Fourier phase rotation of one projection. It does not reconstruct both physical polarizations.
+
+An injection adds A hᵢ exp(−2π i f τᵢ) to d for unit-normalized template hᵢ. A is the ideal matching SNR and τᵢ ranges over ±125 ms. Adding after whitening is equivalent to adding the corresponding in-band Fourier strain with a fixed PSD. The original data, estimated spectrum and controls stay unchanged. The overlap is |4Δf Σ hᵢ conj(h)|. Changing detectors rescales physical amplitude to meet A independently. This is a single-detector exercise without antenna response, coherent network timing, vetoes, background trials or a false-alarm calibration. Scores are exploratory. A large maximum does not establish detection or measure a source mass. Compare the [PyCBC filtering example](https://pycbc.org/pycbc/latest/html/gw150914.html).
+
+### Reproduce the matched filter
+
+With the same Python environment as [the detector builder](#reproduce-the-detector-data), run `python research/build-filter.py --check`. It verifies the six HDF5 files and the pinned SXS reference SHA-256, then compares all regenerated values against `dist/filter-data.js`. An optional `--cache PATH` reuses the downloads. Omit `--check` to regenerate. Inputs come from GWOSC, LIGO, Virgo, KAGRA and the SXS Collaboration via GWOSC under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The transformations are described above. Follow [GWOSC acknowledgments](https://gwosc.org/acknowledgement/) and credit SXS when reusing these data.
+
+Run `node matched-test.cjs` for NumPy reference peaks, direct Fourier sums, known complex amplitudes and time shifts, zero-strength controls, mismatch checks and snapshot validation. The default 74.6 solar-mass row gives nominal peaks of 20.06 (H1) and 14.69 (L1). With Playwright and Chromium installed, run `node matched-browser-test.cjs` to check rendering independence, orbit, exports, notebook validation, replay and mobile layout. Set `EDGE` to the browser executable if needed.
 
 ## GW observations
 
