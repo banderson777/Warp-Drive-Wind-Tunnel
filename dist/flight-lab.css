@@ -1,4 +1,12 @@
-#fl-panel #mit-open,#fl-panel #ot-run{background:#85e8d4;border-color:#85e8d4;color:#092732;font-weight:700}
+#fl-panel #optimize-open,#fl-panel #ot-run{background:#85e8d4;border-color:#85e8d4;color:#092732;font-weight:700}
+#ot-search,#ot-optimized{margin:14px 0}
+#ot-search details,#ot-optimized details{margin:12px 0}
+#ot-search a,#ot-day-read,#ot-choice{color:#93e8d7}
+#ot-optimized .fl-scroll{margin:12px 0}
+#ot-optimized #ot-grid tbody tr:first-child,#ot-optimized #ot-phases tbody tr:nth-child(3n){color:#9aefdb;font-weight:600}
+#ot-days>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(22px,1fr));gap:4px;margin:8px 0 14px}
+#fl-panel #ot-days button{border:1px solid #54748d;height:24px;min-height:0;padding:0;min-width:0;width:100%;border-radius:4px}
+#fl-panel #ot-days button:hover,#fl-panel #ot-days button:focus-visible,#fl-panel #ot-days button[aria-pressed=true]{outline:2px solid #ffca81}
 #ot-mit{padding:1px 14px 10px;background:#102c40;border-radius:10px;margin-top:12px}
 #ot-mit details{margin-top:10px}
 #ot-mit a,#ot-performance{color:#97e9dd}

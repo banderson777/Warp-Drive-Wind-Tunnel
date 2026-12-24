@@ -20,12 +20,13 @@ const Optical=(()=>{
  const powers={50:0,80:.841621234,90:1.281551566,95:1.644853627,99:2.326347874};
  const method='Optical-only unit gravity scale. No AFS, laser orbit updates or auxiliary Doppler. Fit velocity, offset, drift, quadratic drift, periodic nuisance terms and range-rate coupling. GRAIL geometry and clock sampling with synthetic optical observations. Per-stretch forecasting under assumed Gaussian errors.';
  function validate(o){
-  if(!o||Object.keys(o).some(k=>!Object.hasOwn(defaults,k)&&!['environment','mitigation'].includes(k))||!['both','primary','extended'].includes(o.phase)||
+  if(!o||Object.keys(o).some(k=>!Object.hasOwn(defaults,k)&&!['environment','mitigation','optimization'].includes(k))||!['both','primary','extended'].includes(o.phase)||
    typeof o.model!=='string'||!Object.hasOwn(models,o.model)||!Number.isInteger(o.power)||!Object.hasOwn(powers,o.power)||o.outage>o.period||
    Object.entries(fields).some(([k,[,lo,hi,integer]])=>!Number.isFinite(o[k])||o[k]<lo||o[k]>hi||integer&&!Number.isInteger(o[k])))
    throw Error('Check optical link settings. Blackout cannot exceed its repeat interval.');
   if(Object.hasOwn(o,'environment'))comb().validate(o.environment,o.model);
   if(Object.hasOwn(o,'mitigation'))(node?require('./stabilization'):Stabilization).validate(o);
+  if(Object.hasOwn(o,'optimization'))(node?require('./mission-optimizer'):MissionOptimizer).validate(o);
   return o;
  }
  async function unpack(index,meta,record){

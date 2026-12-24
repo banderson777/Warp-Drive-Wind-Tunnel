@@ -1,5 +1,5 @@
 'use strict';
-importScripts('gravity-data.js','gravity.js','astronomy.browser.min.js','lunar.js?v=70','raw-timing.js?v=61','precision.js?v=70','error-study.js?v=70','carrier.js','technology.js?v=70','comb.js?v=72','stabilization.js?v=72','optical.js?v=72','fusion.js?v=70','requirements.js?v=70','isolation.js?v=70','joint-filter.js?v=70','grail-survey.js?v=70');
+importScripts('gravity-data.js','gravity.js','astronomy.browser.min.js','lunar.js?v=70','raw-timing.js?v=61','precision.js?v=70','error-study.js?v=70','carrier.js','technology.js?v=70','comb.js?v=72','stabilization.js?v=73','optical.js?v=73','mission-optimizer.js?v=73','fusion.js?v=70','requirements.js?v=70','isolation.js?v=70','joint-filter.js?v=70','grail-survey.js?v=70');
 let index,settings,geometry,study,exposure;
 const status=status=>postMessage({status});
 onmessage=async({data})=>{
@@ -8,7 +8,8 @@ onmessage=async({data})=>{
    const arc=study.rows.find(x=>x.key===data.opticalKey);
    if(!arc)throw Error('This optical interval is unavailable.');
    const day=index.days.find(d=>d.day===arc.day);
-   const selection=settings.optical.mitigation?Stabilization.inspect(day,arc,geometry,settings.optical,exposure,status):Optical.inspect(day,arc,geometry,settings.optical,exposure);
+   const selection=settings.optical.optimization?MissionOptimizer.inspect(day,arc,geometry,settings.optical,exposure,study,status):
+    settings.optical.mitigation?Stabilization.inspect(day,arc,geometry,settings.optical,exposure,status):Optical.inspect(day,arc,geometry,settings.optical,exposure);
    postMessage({selection,seq:data.seq});return;
   }
   if(data.window){
@@ -32,7 +33,7 @@ onmessage=async({data})=>{
    geometry=await Optical.unpack(index,m,await (await fetch('optical-geometry.json?v=70')).json());
    if(p.optical.environment){
     exposure=await Comb.prepare(index,m,await (await fetch('comb-shadow.json?v=71')).json(),p.optical);
-    study=(p.optical.mitigation?Stabilization:Comb).scan(index,geometry,p.optical,exposure,status);
+    study=(p.optical.optimization?MissionOptimizer:p.optical.mitigation?Stabilization:Comb).scan(index,geometry,p.optical,exposure,status);
    }else study=Optical.scan(index,geometry,p.optical,status);
    postMessage({study:{...study,settings:{...settings,geometry:Optical.geometryId}}});return;
   }

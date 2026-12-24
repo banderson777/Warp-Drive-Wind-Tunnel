@@ -23,7 +23,13 @@ function OpticalView(){
   Object.assign(input,{type:'number',id:'ot-env-'+k,min,max,step:step||'any',required:true,disabled:true});
   input.oninvalid=()=>input.closest('details').open=true;
  }
- const M=Stabilization;
+ const M=Stabilization,Q=MissionOptimizer;
+ for(const [k,[name,min,max,step]] of Object.entries(Q.fields)){
+  const group=['levels','training','draws'].includes(k)?'sampling':['correction','authority','noise'].includes(k)?'alt-thermal':['dose','events'].includes(k)?'alt-radiation':'alt-mount';
+  const input=add(add($(group),'label',name),'input');
+  Object.assign(input,{type:'number',id:'ot-opt-'+k,min,max,step:step||'any',required:true,disabled:true});
+  input.oninvalid=()=>{if(input.closest('details'))input.closest('details').open=true;};
+ }
  const extraMetrics={before_thermal_fs:'Uncontrolled delay · fs',before_g:'Base acceleration · g',before_dose_Gy:'Unshielded dose · Gy',control_fs:'Control noise · fs'};
  for(const [k,[name,min,max,step]] of Object.entries(M.fields)){
   const group=['histories','reliability','spread'].includes(k)?'confidence':['correction','authority','noise'].includes(k)?'regulation':['dose','events'].includes(k)?'shield':'isolator';
@@ -47,6 +53,16 @@ function OpticalView(){
    txt('heading','Can stabilization make 5σ detection reliable?');
    txt('run','Compare mitigations');txt('models','Mission comparison CSV');
   }
+  const opt=!!o.optimization;
+  $('search').hidden=$('optimized').hidden=!opt;
+  $('phase').disabled=$('mit-note').hidden=$('confirm').hidden=$('ranking').hidden=opt;
+  if(opt){
+   txt('heading','Can one comb design reach 95% reliability across GRAIL?');
+   txt('run','Optimize mission');txt('models','Design grid CSV');
+  }
+  for(const k of Object.keys(Q.fields)){
+   const input=$('opt-'+k);input.disabled=!opt;input.value=o.optimization?.[k]??Q.defaults[k];
+  }
   for(const k of Object.keys(M.fields)){
    const input=$('mit-'+k);input.disabled=!mit;input.value=o.mitigation?.[k]??M.defaults[k];
   }
@@ -65,6 +81,7 @@ function OpticalView(){
   const o=Object.fromEntries(Object.keys(O.defaults).map(k=>[k,['model','phase'].includes(k)?$(k).value:+$(k).value]));
   if(!$('comb').hidden)o.environment=Object.fromEntries(Object.keys(Comb.fields).map(k=>[k,+$('env-'+k).value]));
   if(!$('mit').hidden)o.mitigation=Object.fromEntries(Object.keys(M.fields).map(k=>[k,+$('mit-'+k).value]));
+  if(!$('search').hidden)o.optimization=Object.fromEntries(Object.keys(Q.fields).map(k=>[k,+$('opt-'+k).value]));
   return o;
  }
  function table(id,labels,rows){
@@ -79,6 +96,13 @@ function OpticalView(){
  }
  function pick(arc){
   if(!arc)return;
+  if(study.settings.optical.optimization){
+   for(const b of $('days').querySelectorAll('button')){
+    const active=b.dataset.day===arc.day;
+    b.setAttribute('aria-pressed',String(active));b.disabled=true;
+    if(active)txt('day-read',b.title);
+   }
+  }
   detail=null;retained=key=arc.key;$('window').value=key;$('detail').hidden=true;
   if(study.settings.optical.mitigation){
    $('stop').hidden=false;
@@ -87,10 +111,49 @@ function OpticalView(){
   txt('status','Solving timing limits and replaying paired trials…');
   worker.postMessage({opticalKey:key,seq:++seq});
  }
+ function mission(o){
+  const v=study.validation[2],d=study.selectedDesign,pct=x=>(x*100).toFixed(2)+'%',sigma=x=>num(x,5)+'σ';
+  const goal=o.mitigation.reliability;
+  txt('heading','Can one comb design reach '+goal+'% reliability across GRAIL?');
+  txt('title',study.verdict+' · '+goal+'% required at '+sigma(study.target));
+  for(const [name,value] of [['Starting design',pct(study.validation[1].target_rate)],['Optimized',pct(v.target_rate)],['95% lower bound',pct(v.target_lower)],['Ideal-link ceiling',pct(v.target_ceiling)]])
+   add(add($('cards'),'div',name),'strong',value);
+  table('phases',['Coverage','Design','At 5σ','At 90% power','At target','Lower bound','Ideal at target'],
+   study.validation.map(r=>[r.population,r.name,pct(r.five_rate),pct(r.power90_rate),pct(r.target_rate),pct(r.target_lower),pct(r.target_ceiling)]));
+  txt('evidence',v.target_hits.toLocaleString()+' of '+v.trials.toLocaleString()+' validation cases met the target across '+v.intervals+' intervals on '+study.daily.length+' survey days. '+study.rows.filter(r=>r.screened).length+' intervals fall below even 5σ on an ideal link. Every interval counts equally.');
+  const settings=p=>[p.correction+'% / '+p.authority+' K / '+p.noise+' K',p.dose+'% / '+p.events+'%',p.mount+' Hz / '+p.damping];
+  table('hardware',['Design','Cooling cancelled / limit / noise','Dose / resets retained','Resonance / damping'],
+   [['Starting',...settings(o.mitigation)],['Selected · '+d.id,...settings(d)]]);
+  const tied=study.comparison.filter(x=>x.target===d.target).length;
+  txt('choice','Design '+d.id+' led '+study.comparison.length+' candidates with '+d.target+' of '+d.trials+' search cases at target. '+(tied>1?tied+' designs tied on that count. Secondary criteria determined the selection. ':'')+'The separate validation sample measures performance after selection.');
+  table('grid',['ID','Cooling / limit / noise','Dose / resets','Mount / damping','At target','At 5σ','Capped sum'],
+   study.comparison.map(c=>[c.id,...settings(c),c.target,c.five,num(c.margin,7)]));
+  table('duration',['Cap','Intervals','Ideal at 5σ','Ideal at target','Needed','Minimum gain'],
+   study.durations.map(r=>[r.minutes+' min',r.intervals,r.five,r.target+' · '+pct(r.target/r.intervals),r.required,r.minimum_gain?num(r.minimum_gain,4)+'×':'Unresolved']));
+  txt('gain','Minimum gain is the uniform increase in ideal signal-to-uncertainty ratio needed to reach '+goal+'% coverage. It is an optimistic requirement. Every cap restarts at day, clock and data boundaries.');
+  const box=$('days');box.replaceChildren();
+  for(const phase of ['Primary','Extended']){
+   const items=study.daily.filter(r=>r.phase===phase);
+   if(!items.length)continue;
+   add(box,'strong',phase+' · '+items[0].day+' to '+items.at(-1).day);
+   const group=add(box,'div','');
+   for(const day of items){
+    const b=add(group,'button','');
+    b.title=day.day+' · '+day.intervals+' intervals · '+pct(day.selected)+' optimized · '+pct(day.base)+' starting · '+pct(day.ideal)+' ideal';
+    b.setAttribute('aria-label',b.title);b.dataset.day=day.day;
+    b.style.backgroundColor='hsl('+(212-45*day.selected)+' 58% '+(18+51*day.selected)+'%)';
+    b.onfocus=b.onmouseenter=()=>txt('day-read',b.title);
+    b.onclick=()=>pick(study.rows.find(r=>r.day===day.day));
+   }
+  }
+  $('checks').disabled=!study.checks.length;
+  txt('mission','Below, inspect the selected design on a single reference history and run a separate reliability test for that interval. The interval chart shows nominal sensitivity. The mission table uses final scores after both systematic penalties.');
+ }
  function render(){
   const s=study.settings,o=s.optical,p=study.comparison.find(x=>x.model===(o.environment?'combined':o.model));
   $('result').hidden=false;$('cards').replaceChildren();
-  if(o.mitigation){
+  if(o.optimization)mission(o);
+  else if(o.mitigation){
    const [raw,all]=study.comparison;
    txt('title',O.models[o.model]+' · '+all.meets5+' of '+study.rows.length+' intervals retain 5σ with mitigation');
    for(const [name,value] of [['Without mitigation',raw.meets5+' at 5σ'],['Intervals gained',study.gained],['Intervals lost',study.lost],['Peak protected',num(all.peak,5)+'σ']])
@@ -136,6 +199,7 @@ function OpticalView(){
  function showDetail(){
   const a=detail.selected,o=study.settings.optical;
   $('detail').hidden=false;
+  if(o.optimization)for(const b of $('days').querySelectorAll('button'))b.disabled=false;
   $('stop').hidden=true;$('window').disabled=$('best').disabled=false;$('fast').disabled=!study.rows.some(a=>a.first5!=null);
   txt('status','Completed · '+study.rows.length+' intervals');
   txt('interval',span(a)+' · '+z(a.expected_z)+' · '+a.samples+' samples');
@@ -167,7 +231,7 @@ function OpticalView(){
   try{GrailSurvey.validate(settings);}catch(e){txt('status',e.message);return;}
   $('stop').hidden=false;$('run').disabled=true;
   txt('status','Preparing optical replay…');
-  const w=worker=new Worker('survey-worker.js?v=72');
+  const w=worker=new Worker('survey-worker.js?v=73');
   const fail=t=>{if(w===worker){clear();txt('status',t);}};
   w.onerror=e=>fail(e.message||'Optical worker stopped.');
   w.onmessage=({data})=>{
@@ -189,7 +253,7 @@ function OpticalView(){
   const o=read();
   open({version:1,focus:key,optical:{...o,seed:724816,mitigation:{...o.mitigation,histories:512}}});
  };
- $('reset').onclick=()=>open({version:1,optical:$('comb').hidden?O.defaults:{...O.defaults,environment:Comb.defaults,...($('mit').hidden?{}:{mitigation:M.defaults})}});
+ $('reset').onclick=()=>open({version:1,optical:$('comb').hidden?O.defaults:{...O.defaults,environment:Comb.defaults,...($('mit').hidden?{}:{mitigation:M.defaults}),...($('search').hidden?{}:{power:50,optimization:Q.defaults})}});
  $('stop').onclick=()=>{clear();txt('status','Study stopped.');};
  $('window').onchange=()=>pick(study.rows.find(a=>a.key===$('window').value));
  $('best').onclick=()=>pick(study.rows[0]);
@@ -231,6 +295,7 @@ function OpticalView(){
   EHTView.download((study.settings.optical.environment?'comb-':'optical-')+name+'.csv',[fields.join(','),...rows.map(r=>fields.map(k=>r[k]).join(','))].join('\r\n'),'text/csv');
  }
  $('arcs').onclick=()=>csv('intervals',study.rows);
+ for(const k of ['validation','durations','daily','checks'])$(k).onclick=()=>csv(k,study[k]);
  $('models').onclick=()=>csv('comparison',study.comparison);
  $('pairs-csv').onclick=()=>csv('trials',detail.trials);
  $('cases').onclick=()=>csv('controls',detail.controls);
@@ -242,5 +307,5 @@ function OpticalView(){
  $('share').onclick=()=>{if(!Accounts.data||!Accounts.share)return txt('status','Sign in to share or download the study JSON.');document.getElementById('tx-share').click();};
  return {open,shown,hide(){clear();$('panel').hidden=true;},
   snapshot:()=>study&&shown()?{survey:config()}:{},
-  summary:()=>shown()&&study?(study.settings.optical.mitigation?'Comb stabilization · '+study.comparison[1].meets5+' protected at 5σ · ':study.settings.optical.environment?'Comb environment · '+study.protected5+' protected at 5σ · ':'Optical transfer · ')+O.models[study.settings.optical.model]+' · '+study.rows.length+' intervals':''};
+  summary:()=>shown()&&study?(study.settings.optical.optimization?'GRAIL optimizer · '+num(100*study.validation[2].target_rate)+'% at target · ':study.settings.optical.mitigation?'Comb stabilization · '+study.comparison[1].meets5+' protected at 5σ · ':study.settings.optical.environment?'Comb environment · '+study.protected5+' protected at 5σ · ':'Optical transfer · ')+O.models[study.settings.optical.model]+' · '+study.rows.length+' intervals':''};
 }

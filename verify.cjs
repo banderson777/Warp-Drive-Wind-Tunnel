@@ -10,6 +10,7 @@ require('./fusion-test.cjs');
 require('./optical-test.cjs');
 require('./comb-test.cjs');
 require('./stabilization-test.cjs');
+require('./optimizer-test.cjs');
 const Warp = require('./dist/physics');
 const settings = { speed: .65, radius: 2.1, width: .37, compactness: .4 };
 const flat = { ...settings, model: 'flat', speed: 0 };

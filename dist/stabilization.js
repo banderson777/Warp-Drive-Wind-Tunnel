@@ -133,6 +133,6 @@ const Stabilization=(()=>{
   });
   return {...detail,histories,controls};
  }
- return {fields,defaults,example,validate,lower,transmission,forcing,configure,evaluate,scan,inspect,method};
+ return {fields,defaults,example,validate,lower,transmission,forcing,configure,evaluate,scan,inspect,method,random};
 })();
 if(typeof module==='object')module.exports=Stabilization;

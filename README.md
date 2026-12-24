@@ -2,6 +2,36 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Can one comb design reach 95% reliability over the GRAIL survey?
+
+Open the [mission optimizer](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=optimize&v=73#afs-tx). Both mission phases are included. Adjust the starting and alternate subsystem settings, choose two or three levels per subsystem, and run the search. Select a day to investigate its strongest reference interval, change the interval to examine a weaker one, and save or share the configuration. Downloads include fitted draws, interval results, design rankings, daily summaries and the full study.
+
+**The three mitigations alone fall short of 95% under the default clock, orbit and estimator assumptions.** The optimized design passes 1,424 of 3,352 validation cases. Even the relaxed ideal link can reach 5σ in only 382 of 838 intervals. Requiring reliability in every interval would be stricter still.
+
+| Validation case | Protected 5σ | 95% lower bound | At 90% detection power |
+|---|---:|---:|---:|
+| No mitigation | 39.14% | 36.08% | 18.08% |
+| Starting design | 41.80% | 38.73% | 19.06% |
+| Selected design | 42.48% | 39.42% | 19.21% |
+
+See [validation by phase](research/mission-optimizer-validation.csv), [all intervals](research/mission-optimizer-intervals.csv) and [197 survey days](research/mission-optimizer-days.csv). In the primary phase, no six-hour-capped interval reaches 5σ even with the ideal link. The extended phase alone gives 78.07% with the optimized design. The survey covers the available matched measurements and excludes unobserved periods. Days, gaps and clock arc changes restart the fit. Short eligible tails count equally. This metric describes a randomly chosen interval and exposure, independent of its duration. It does not describe continuous lock, mission availability by elapsed time or a joint discovery across all epochs.
+
+### Search and validation
+
+The default [eight designs](research/mission-optimizer-designs.csv) combine two choices each for thermal control, shielding and isolation. Three levels include midpoints for 27 combinations. Each subsystem changes as a group. The optimizer tests one fixed design for the whole survey, with two matched search draws per interval. It ranks by target crossings, then bare 5σ crossings, then the sum of protected scores capped at target plus one, then design ID. The sum uses only intervals whose ideal link could reach 5σ. The default target of 5σ has 50% nominal detection probability. Select 90% to optimize for 6.282σ.
+
+Designs 4 and 8 tied with 711 passes in 1,676 search cases. Design 8 won on the capped score. It cancels 99% of cooling up to 4 K with 0.001 K controller noise, transmits 10% of new dose and retains 10% of the reset rate. Its mount resonance is 6 Hz with 0.08 damping. These alternate settings are illustrative performance targets without a mass, power or cost constraint. This search cannot establish a unique physical optimum or validate hardware.
+
+The winning design, starting design and unmitigated link share four fresh validation draws per interval. Matched draws use common forcing and potential resets. Draws are independent across intervals, with the exposure model described below. All intervals remain in the denominator. For each validation proportion p over N cases the lower bound is max(0, p − √[ln(27/0.05)/(2N)]). The [Hoeffding inequality](https://doi.org/10.1080/01621459.1963.10500830) and a union bound cover three populations, three designs and three thresholds simultaneously. This covers Monte Carlo uncertainty for one fixed search. Repeated tuning, physical model uncertainty and correlated multi-day failures are outside that guarantee. The selected-interval binomial test remains separate.
+
+As a sensitivity check, set three levels per subsystem and seed 734953, keeping the default exposure counts. This 27-design search selected the same hardware with 1,423 of 3,352 independent validation cases at 5σ (42.45%). Three mount choices tied on search crossings. The purple threshold on the reference chart is for the two reference cases and their eligible prefixes. It is separate from both hardware selection and the validation bounds.
+
+### What would closing the gap require?
+
+The ideal fit restores every matched observation, removes reacquisition offsets, sets receiver noise to its floor and omits systematic penalties. Clock, orbit, correlated delay, sampling mismatch and nuisance parameters stay fixed. Removing observations or adding independent noise cannot increase information in this linear model. Intervals below 5σ on the ideal fit are counted as failures without redundant simulated fits. The [duration sweep](research/mission-optimizer-durations.csv) repartitions the survey for each cap. A 24-hour cap allows 141 of 264 ideal intervals to pass (53.41%). At the six-hour cap at least 797 of 838 must pass to reach 95%. The 797th strongest ideal score would need a 7.48-fold increase. This is a uniform signal-to-uncertainty requirement, not a specification for a particular clock.
+
+Run `node optimizer-test.cjs` for offline checks or append the folder with the verified survey.gz for the full replay. Set `OPTIMIZER_EXAMPLE` to an output prefix to regenerate the study. The browser test `optimizer-browser.cjs` uses EDGE and RFURL.
+
 ## Can active control, shielding and isolation make 5σ detection reliable?
 
 Open [Comb stabilization](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=stabilization&v=72#afs-tx). Compare the unmodified link with all three mitigations across the mission. Select an interval to run all eight combinations on paired exposure histories. Change the hardware, environment or target, then choose **Compare mitigations**. Save and share the configuration and interval or export the results and individual exposure histories.
