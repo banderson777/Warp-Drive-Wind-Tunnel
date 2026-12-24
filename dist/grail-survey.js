@@ -9,6 +9,14 @@ const GrailSurvey=(()=>{
  const precision=()=>node?require('./precision'):Precision;
  const R=node?require('./raw-timing'):RawTiming;
  function validate(p){
+  if(p?.optical!==undefined){
+   const lab=node?require('./optical'):Optical;
+   if(p.version!==1||Object.keys(p).some(k=>!['version','optical','focus','digest','geometry'].includes(k))||
+     p.digest!==undefined&&!/^[a-f0-9]{64}$/.test(p.digest)||p.geometry!==undefined&&p.geometry!==lab.geometryId||
+     p.focus!==undefined&&(typeof p.focus!=='string'||!/^2012-\d\d-\d\d\/\d{9}$/.test(p.focus)))
+    throw Error('Check the optical study and data versions.');
+   lab.validate(p.optical);return p;
+  }
   if(!p||p.version!==1||!Object.keys(p).every(k=>Object.hasOwn(defaults,k)||k==='digest'||k==='precision')||
     !['both','primary','extended'].includes(p.phase)||![0,1,3,6,12,24].includes(p.hours)||
     ![80,95,100].includes(p.coverage)||![0,1800,7200,21600].includes(p.age)||

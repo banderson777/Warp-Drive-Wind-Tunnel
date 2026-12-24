@@ -141,7 +141,7 @@ function FlightView(){
   return p;
  }
  function launch(p,refresh=false){
-  survey.hide();reset();fill(p);
+  optical.hide();survey.hide();reset();fill(p);
   try{
    FlightLab.validate(p);
    $('run').disabled=$('fresh').disabled=true;$('stop').hidden=false;
@@ -159,7 +159,14 @@ function FlightView(){
   }catch(e){stop();status(e.message,true);}
  }
  const survey=SurveyView(p=>{launch(p);show();});
- const openSurvey=settings=>{reset();survey.open(settings);show();};
+ const optical=OpticalView();
+ const openSurvey=settings=>{
+  reset();
+  if(settings?.optical){survey.clear();optical.open(settings);}
+  else{optical.hide();survey.open(settings);}
+  show();
+ };
+ document.getElementById('ot-open').onclick=()=>openSurvey({version:1,optical:Optical.defaults});
  for(const id of ['rq-open','tech-open','fu-open'])document.getElementById(id).onclick=()=>openSurvey({...GrailSurvey.defaults,precision:{...Precision.defaults,effects:ErrorStudy.defaults,filter:JointFilter.defaults,carrier:{...Carrier.defaults,bias:.05,channels:6},isolation:Isolation.defaults,requirements:id==='fu-open'?{...Requirements.defaults,technology:Technology.defaults,fusion:Fusion.defaults}:id==='tech-open'?{...Requirements.defaults,technology:Technology.defaults}:Requirements.defaults}});
  document.getElementById('iso-open').onclick=()=>openSurvey({...GrailSurvey.defaults,precision:{...Precision.defaults,effects:ErrorStudy.defaults,filter:JointFilter.defaults,carrier:{...Carrier.defaults,bias:.05,channels:6},isolation:Isolation.defaults}});
  document.getElementById('cp-open').onclick=()=>openSurvey({...GrailSurvey.defaults,precision:{...Precision.defaults,effects:ErrorStudy.defaults,filter:JointFilter.defaults,carrier:Carrier.defaults}});
@@ -177,7 +184,7 @@ function FlightView(){
  $('stop').onclick=()=>{stop();status('Stopped. No comparison was saved.');};
  $('primary').onclick=()=>launch(D);$('extended').onclick=()=>launch({...D,day:'2012-10-01'});$('orbiter').onclick=()=>launch(lro);
  const show=()=>{$('panel').hidden=false;requestAnimationFrame(()=>$('panel').scrollIntoView({block:'start'}));};
- $('open').onclick=()=>{show();if(!active&&!job&&!survey.shown())launch(read());};
+ $('open').onclick=()=>{show();if(!active&&!job&&!survey.shown()&&!optical.shown())launch(read());};
  $('close').onclick=()=>{stop();$('panel').hidden=true;$('open').focus();};
  const file=()=>active.config.mission+'-'+active.config.day;
  $('stream').onclick=()=>{
@@ -193,10 +200,10 @@ function FlightView(){
  $('save').onclick=()=>document.getElementById('tx-save').click();
  $('share').onclick=()=>{if(!Accounts.data||!Accounts.share)return status('Sign in to share a study or export its JSON.',true);document.getElementById('tx-share').click();};
  fill(new URLSearchParams(location.search).get('source')==='raw'?packetStudy:D);
- if(location.hash==='#afs-tx'&&new URLSearchParams(location.search).get('lab')==='flight')window.addEventListener('load',()=>setTimeout(()=>{const mode=new URLSearchParams(location.search).get('source');if(mode==='fusion')document.getElementById('fu-open').click();else if(mode==='technology')document.getElementById('tech-open').click();else if(mode==='requirements')document.getElementById('rq-open').click();else if(mode==='isolation')document.getElementById('iso-open').click();else if(mode==='carrier')document.getElementById('cp-open').click();else if(mode==='kalman')document.getElementById('kf-open').click();else if(mode==='errors')document.getElementById('es-open').click();else if(mode==='precision')document.getElementById('pc-open').click();else if(mode==='survey')openSurvey();else $('open').click();},200));
+ if(location.hash==='#afs-tx'&&new URLSearchParams(location.search).get('lab')==='flight')window.addEventListener('load',()=>setTimeout(()=>{const mode=new URLSearchParams(location.search).get('source');if(mode==='optical')document.getElementById('ot-open').click();else if(mode==='fusion')document.getElementById('fu-open').click();else if(mode==='technology')document.getElementById('tech-open').click();else if(mode==='requirements')document.getElementById('rq-open').click();else if(mode==='isolation')document.getElementById('iso-open').click();else if(mode==='carrier')document.getElementById('cp-open').click();else if(mode==='kalman')document.getElementById('kf-open').click();else if(mode==='errors')document.getElementById('es-open').click();else if(mode==='precision')document.getElementById('pc-open').click();else if(mode==='survey')openSurvey();else $('open').click();},200));
  return {
-  snapshot:()=>active?{flight:active.config}:survey.snapshot(),
-  summary:()=>survey.summary()||(active&&!$('panel').hidden?active.isolation?'GRAIL raw · '+active.config.day+' · AFS RMS '+fmt(active.summary.after_position_m.rms)+' m':active.config.mission.toUpperCase()+' · '+active.config.day+' · '+active.config.lead+' min orbit RMS '+fmt(active.summary.orbit_m.rms)+' m':''),
-  restore(p,scan){survey.clear();if(scan)return openSurvey(scan);reset();$('panel').hidden=!p;if(p){show();launch(p);}else fill(D);}
+  snapshot:()=>optical.shown()?optical.snapshot():active?{flight:active.config}:survey.snapshot(),
+  summary:()=>optical.summary()||survey.summary()||(active&&!$('panel').hidden?active.isolation?'GRAIL raw · '+active.config.day+' · AFS RMS '+fmt(active.summary.after_position_m.rms)+' m':active.config.mission.toUpperCase()+' · '+active.config.day+' · '+active.config.lead+' min orbit RMS '+fmt(active.summary.orbit_m.rms)+' m':''),
+  restore(p,scan){optical.hide();survey.clear();if(scan)return openSurvey(scan);reset();$('panel').hidden=!p;if(p){show();launch(p);}else fill(D);}
  };
 }

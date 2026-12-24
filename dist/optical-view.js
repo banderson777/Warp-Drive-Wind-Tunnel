@@ -1,0 +1,137 @@
+'use strict';
+function OpticalView(){
+ const $=k=>document.getElementById('ot-'+k),O=Optical;
+ const add=(el,tag,text)=>{const n=document.createElement(tag);n.textContent=text;el.append(n);return n;};
+ const txt=(k,t)=>$(k).textContent=t,num=(x,n=4)=>Number.isFinite(x)?String(+x.toPrecision(n)):'—';
+ const time=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+ const z=x=>x?num(x,5)+'σ':'Unresolved';
+ const span=a=>a.day+' · '+time(a.start)+'–'+time(a.end)+' UTC';
+ const shown=()=>!$('panel').hidden;
+ let worker,study,detail,key,seq=0;
+ for(const [id,name] of Object.entries(O.models))$('model').append(new Option(name,id));
+ for(const [k,[name,min,max,step]] of Object.entries(O.fields)){
+  const group=['minutes','trials','seed'].includes(k)?'main':['adev','floor','orbit','speed','white'].includes(k)?'clock':
+   ['mw','diameter','divergence','loss','jitter','threshold','doppler','guard'].includes(k)?'optics':'environment';
+  const input=add(add($(group),'label',name),'input');
+  Object.assign(input,{type:'number',id:'ot-'+k,min,max,step:step||'any',required:true});
+  input.oninvalid=()=>{if(input.closest('details'))input.closest('details').open=true;};
+ }
+ function fill(o){for(const k of Object.keys(O.defaults))$(k).value=o[k];}
+ function read(){return Object.fromEntries(Object.keys(O.defaults).map(k=>[k,['model','phase'].includes(k)?$(k).value:+$(k).value]));}
+ function table(id,labels,rows){
+  const box=$(id);box.replaceChildren();box.className='fl-scroll';
+  const t=add(box,'table',''),head=add(add(t,'thead',''),'tr',''),body=add(t,'tbody','');
+  labels.forEach(h=>add(head,'th',h));
+  for(const row of rows){const tr=add(body,'tr','');for(const v of row)add(tr,'td',v);}
+ }
+ function clear(){
+  worker?.terminate();worker=study=detail=key=null;
+  $('stop').hidden=$('result').hidden=$('detail').hidden=true;$('run').disabled=false;
+ }
+ function pick(arc){
+  if(!arc)return;
+  detail=null;key=arc.key;$('window').value=key;$('detail').hidden=true;
+  txt('status','Solving timing limits and replaying paired trials…');
+  worker.postMessage({opticalKey:key,seq:++seq});
+ }
+ function render(){
+  const s=study.settings,o=s.optical,p=study.comparison.find(x=>x.model===o.model);
+  $('result').hidden=false;$('cards').replaceChildren();
+  txt('title',p.name+' · '+p.meets5+' of '+study.rows.length+' intervals reach expected 5σ');
+  for(const [name,value] of [['Peak expected signal',z(p.peak)],[o.power+'% power',p.power_hits+' intervals'],['Search threshold',num(study.family,5)+'σ'],['After cyclic delay test',study.protectedFamily+' at search threshold']])
+   add(add($('cards'),'div',name),'strong',value);
+  table('ranking',['Projection','Peak','Expected 5σ',o.power+'% power','Search threshold'],study.comparison.map(r=>[r.name,z(r.peak),r.meets5,r.power_hits,r.family_hits]));
+  const r=study.reasons;
+  txt('mission',r.locked.toLocaleString()+' usable minutes. Lost to scheduled blackout · '+r.blackout.toLocaleString()+' / lunar limb · '+r.limb+' / insufficient power · '+r.power+' / Doppler · '+r.capture+'. The search covers '+study.prefixes.toLocaleString()+' durations across five receiver cases. Counts are sensitivity forecasts.');
+  $('window').replaceChildren(...study.rows.map(a=>new Option(span(a)+' · '+z(a.expected_z),a.key)));
+  $('fast').disabled=!study.rows.some(a=>a.first5!=null);
+  const a=study.rows.find(r=>r.key===s.focus)||study.rows[0];
+  if(a)pick(a);else txt('status','No eligible intervals.');
+ }
+ function showDetail(){
+  const a=detail.selected,o=study.settings.optical;
+  $('detail').hidden=false;
+  txt('status','Completed · '+study.rows.length+' intervals');
+  txt('interval',span(a)+' · '+z(a.expected_z)+' · '+a.samples+' samples');
+  const delay=key=>a[key]==null?'unreached':a[key]+' min';
+  txt('risk','Expected 5σ · '+delay('first5')+' / '+o.power+'% power · '+delay('firstTarget')+'. The '+o.systematic+' fs cyclic error can shift this fit by up to '+num(a.bias_z)+'σ. Allowing opposite shifts under signal and null leaves '+num(a.protected_z)+'σ of separation.');
+  const bound=(v,r)=>v==null?'Unreachable':(v===r.cap?'≥ ':'')+num(v,5);
+  table('bounds',['One uncertainty at a time','5σ limit',o.power+'% limit'],detail.limits.map(r=>[O.fields[r.key][0],bound(r.limit5,r),bound(r.limitPower,r)]));
+  txt('pairs',detail.trials.length?detail.hits+' of '+detail.trials.length+' gravity injections crossed 5σ. Paired null crossings · '+detail.nulls+'. Trials hold the pointing realization fixed and omit the separate cyclic stress. They cannot validate a 5σ false-alarm rate.':'Insufficient independent optical data for a fit. Try reducing losses or extending the observation.');
+  table('controls',['Configuration','Usable samples','Expected signal'],detail.controls.map(r=>[r.name,r.samples,z(r.z)]));
+  $('pairs-csv').disabled=!detail.trials.length;
+  $('cursor').max=a.minutes;$('cursor').value=a.firstTarget??a.minutes;draw();
+ }
+ function open(settings){
+  clear();$('panel').hidden=false;document.getElementById('gs-single').hidden=true;
+  fill(settings.optical);
+  try{GrailSurvey.validate(settings);}catch(e){txt('status',e.message);return;}
+  $('stop').hidden=false;$('run').disabled=true;
+  txt('status','Preparing optical replay…');
+  const w=worker=new Worker('survey-worker.js?v=70');
+  const fail=t=>{if(w===worker){clear();txt('status',t);}};
+  w.onerror=e=>fail(e.message||'Optical worker stopped.');
+  w.onmessage=({data})=>{
+   if(w!==worker)return;
+   if(data.error)fail(data.error);
+   else if(data.status)txt('status',data.status);
+   else if(data.study){study=data.study;$('run').disabled=false;$('stop').hidden=true;render();}
+   else if(data.selection&&data.seq===seq){detail=data.selection;showDetail();}
+  };
+  w.postMessage({settings});
+ }
+ $('form').oninput=()=>{clear();txt('status','Settings changed. Compare again to update the study.');};
+ $('form').onsubmit=e=>{e.preventDefault();open({version:1,optical:read()});};
+ $('reset').onclick=()=>open({version:1,optical:O.defaults});
+ $('stop').onclick=()=>{clear();txt('status','Study stopped.');};
+ $('window').onchange=()=>pick(study.rows.find(a=>a.key===$('window').value));
+ $('best').onclick=()=>pick(study.rows[0]);
+ $('fast').onclick=()=>pick(study.rows.filter(a=>a.first5!=null).sort((a,b)=>a.first5-b.first5)[0]);
+ function draw(){
+  if(!detail||!shown())return;
+  const c=$('chart'),w=c.clientWidth,h=c.clientHeight;
+  if(!w)return;
+  const ctx=c.getContext('2d'),scale=window.devicePixelRatio||1;
+  c.width=w*scale;c.height=h*scale;ctx.scale(scale,scale);
+  const k=$('metric').value,rows=detail.trace,values=rows.map(r=>r[k]),gravity=k==='expected_z';
+  const lo=Math.min(0,...values),hi=Math.max(gravity?study.family:1e-9,...values);
+  const x=i=>59+i*(w-73)/(rows.length-1),y=v=>h-28-(v-lo)*(h-48)/(hi-lo);
+  $('metric').parentElement.parentElement.classList.toggle('ot-geometry',!gravity);
+  ctx.font='11px system-ui';
+  for(let j=0;j<=4;j++){
+   const n=lo+(hi-lo)*j/4;
+   ctx.fillStyle='#2e475e';ctx.fillRect(59,y(n),w-73,1);
+   ctx.fillStyle='#ccdfef';ctx.textAlign='right';ctx.fillText(num(n,3),54,y(n)+3);
+   ctx.textAlign=j===4?'right':'left';ctx.fillText(Math.round(j*(rows.length-1)/4)+' min',x(j*(rows.length-1)/4),h-7);
+  }
+  ctx.fillStyle='#ad779447';
+  rows.forEach((r,i)=>{if(r.reason!=='locked')ctx.fillRect(x(i-.5),10,Math.max(1,x(1)-x(0)),h-36);});
+  if(gravity)for(const [n,color] of [[5,'#ffca81'],[study.family,'#c7a0ff']]){
+   ctx.strokeStyle=color;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x(0),y(n));ctx.lineTo(w-14,y(n));ctx.stroke();
+  }
+  ctx.lineWidth=2;ctx.strokeStyle='#7bf0ce';ctx.setLineDash([]);ctx.beginPath();
+  rows.forEach((r,i)=>i?ctx.lineTo(x(i),y(r[k])):ctx.moveTo(x(i),y(r[k])));ctx.stroke();
+  const i=+$('cursor').value,r=rows[i];
+  ctx.fillStyle='white';ctx.fillRect(x(i),10,1,h-35);ctx.beginPath();ctx.arc(x(i),y(r[k]),4,0,Math.PI*2);ctx.fill();
+  txt('reading',time(r.utc_minute)+' UTC · '+i+' min · '+r.reason+' · '+z(r.expected_z)+' · '+r.range_km+' km · '+num(r.range_rate_m_s)+' m/s · '+num(r.doppler_MHz)+' MHz · '+num(r.received_pW)+' pW · '+r.clearance_km+' km clearance');
+ }
+ $('cursor').oninput=$('metric').onchange=draw;
+ $('chart').onclick=e=>{$('cursor').value=Math.round((e.offsetX-59)*detail.selected.minutes/(e.currentTarget.clientWidth-73));draw();};
+ new ResizeObserver(draw).observe($('chart'));
+ const config=()=>({...study.settings,focus:key});
+ function csv(name,rows){
+  const fields=Object.keys(rows[0]);
+  EHTView.download('optical-'+name+'.csv',[fields.join(','),...rows.map(r=>fields.map(k=>r[k]).join(','))].join('\r\n'),'text/csv');
+ }
+ $('arcs').onclick=()=>csv('intervals',study.rows);
+ $('models').onclick=()=>csv('comparison',study.comparison);
+ $('pairs-csv').onclick=()=>csv('trials',detail.trials);
+ $('cases').onclick=()=>csv('controls',detail.controls);
+ for(const k of ['trace','limits'])$(k).onclick=()=>csv(k,detail[k]);
+ $('json').onclick=()=>EHTView.download('optical-study.json',JSON.stringify({...study,settings:config(),detail}),'application/json');
+ $('save').onclick=()=>document.getElementById('tx-save').click();
+ $('share').onclick=()=>{if(!Accounts.data||!Accounts.share)return txt('status','Sign in to share or download the study JSON.');document.getElementById('tx-share').click();};
+ return {open,shown,hide(){clear();$('panel').hidden=true;},
+  snapshot:()=>study&&shown()?{survey:config()}:{},
+  summary:()=>shown()&&study?'Optical transfer · '+O.models[study.settings.optical.model]+' · '+study.rows.length+' intervals':''};
+}

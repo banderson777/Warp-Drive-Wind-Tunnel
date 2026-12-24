@@ -28,7 +28,7 @@ const JointFilter=(()=>{
  function filter(mode,variance,decay,noise,k,slots=0,exchange=null){
   // Joint fits can give the reciprocal clock link a free offset and drift
   // plus a colored residual. Its phase and the radio share the clock states.
-  const extra=exchange?.separate?2:0,M=10+extra,N=10+slots+(exchange?1:0);
+  const extra=exchange?.motion?1:exchange?.separate?2:0,M=10+extra,N=10+slots+(exchange?1:0);
   if(slots){
    variance=variance.concat(Array(slots).fill(0));
    decay=decay.concat(Array(slots).fill(1));
@@ -115,6 +115,14 @@ const JointFilter=(()=>{
     if(tracking)nis=score/3;
    }
    if(aids){
+    // A calibrated lock offset persists until the next acquisition.
+    // Drop only the old offset's correlations, preserving clock holdover.
+    if(aids.relock){
+     const {slot,r}=aids.relock;
+     X[slot].fill(0);
+     for(let i=0;i<N;i++)A[slot][i]=A[i][slot]=0;
+     A[slot][slot]=r;
+    }
     for(const [idx,value,r] of aids.tracking)update(idx,value,null,r);
     if(aids.time)rangeUpdate(aids.time,aids.time.model);
    }

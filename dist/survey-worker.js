@@ -1,9 +1,15 @@
 'use strict';
-importScripts('gravity-data.js','gravity.js','astronomy.browser.min.js','lunar.js?v=69','raw-timing.js?v=61','precision.js?v=69','error-study.js?v=69','carrier.js','technology.js?v=69','fusion.js?v=69','requirements.js?v=69','isolation.js?v=69','joint-filter.js?v=69','grail-survey.js?v=69');
-let index,settings;
+importScripts('gravity-data.js','gravity.js','astronomy.browser.min.js','lunar.js?v=70','raw-timing.js?v=61','precision.js?v=70','error-study.js?v=70','carrier.js','technology.js?v=70','optical.js?v=70','fusion.js?v=70','requirements.js?v=70','isolation.js?v=70','joint-filter.js?v=70','grail-survey.js?v=70');
+let index,settings,geometry,study;
 const status=status=>postMessage({status});
 onmessage=async({data})=>{
  try{
+  if(data.opticalKey){
+   const arc=study.rows.find(x=>x.key===data.opticalKey);
+   if(!arc)throw Error('This optical interval is unavailable.');
+   const day=index.days.find(d=>d.day===arc.day);
+   postMessage({selection:Optical.inspect(day,arc,geometry,settings.optical),seq:data.seq});return;
+  }
   if(data.window){
    postMessage({detail:GrailSurvey.inspect(index,settings,data.window),seq:data.seq});return;
   }
@@ -20,6 +26,12 @@ onmessage=async({data})=>{
    throw Error('Index verification failed. Refresh the page and retry.');
   index=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
   settings={...p,digest:m.id};
+  if(p.optical){
+   status('Verifying the GRAIL-A and GRAIL-B optical geometry…');
+   geometry=await Optical.unpack(index,m,await (await fetch('optical-geometry.json?v=70')).json());
+   study=Optical.scan(index,geometry,p.optical,status);
+   postMessage({study:{...study,settings:{...settings,geometry:Optical.geometryId}}});return;
+  }
   postMessage({result:GrailSurvey.search(index,settings,status)});
  }catch(e){postMessage({error:e.message});}
 };

@@ -2,6 +2,38 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Could an optical clock link alone measure lunar time dilation?
+
+Open [Lunar optical transfer](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=optical&v=70#afs-tx). Choose a receiver, adjust the clocks and terminal assumptions, then compare technologies. Inspect a stretch, switch between signal strength, power and geometry, and export the study or save it for replay.
+
+**An emerging comb link clears the modeled threshold under favorable assumptions. The flight-based pulsed scenarios fall short.** The fit uses simulated optical time differences without AFS, laser orbit updates or auxiliary Doppler observations. It still requires a trajectory and gravitational model. These forecasts do not demonstrate the operation of a lunar optical clock payload.
+
+| Receiver projection | Peak expected significance | Intervals at 5σ | Intervals at 90% power | Search threshold met |
+|---|---:|---:|---:|---:|
+| Frequency comb, 300 km ground study | 14.40σ | 359 | 165 | 105 |
+| Frequency comb, low turbulence | 14.43σ | 361 | 167 | 105 |
+| Space laser, optimistic 2 ps at 1 s | 2.07σ | 0 | 0 | 0 |
+| Space laser, 5 ps at 1 s | 0.91σ | 0 | 0 | 0 |
+| Hypothetical 10 fs per minute | 8.78σ | 67 | 34 | 13 |
+
+The [six-hour catalog](research/lunar-optical-intervals.csv) contains 838 nonoverlapping stretches capped at 360 elapsed minutes. Days, clock-arc boundaries and data gaps restart the estimate. Short tails with fewer than ten samples are excluded. This study includes periods without AFS coverage, so its population differs from the joint study below. A one-sided Gaussian test has 50% power for a mean of 5σ, and 90% at 6.282σ. The 7.249σ Bonferroni threshold covers 272,554 possible durations times five receivers in this run. The [duration comparison](research/lunar-optical-durations.csv) also tests caps of one, twelve and twenty-four hours. With the longest cap the 2 ps scenario peaks at 4.33σ. Each configuration has a separate search correction.
+
+### What the technology evidence supports
+
+- The [CSS laser experiment](https://doi.org/10.1007/s00190-026-02095-0) reported 2–5 ps precision at 1 s and 0.7 ps time deviation at 50 s. Dividing the 1 s values by √60 assumes independent samples, an optimistic white-noise case. The separate time deviation result cautions against that extrapolation.
+- [NIST’s field study](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=935946) motivates the 300 km and low-noise scenarios. For received power P in pW, the assumed low-noise timing contribution is 0.246/√(60P) fs with a 0.035 fs floor. The 300 km model takes the larger of that power term and 1.6/√60 fs, with a 0.32 fs floor. Floors enter in quadrature as measurement noise proxies. A time deviation curve alone cannot determine the full noise covariance. Review the [moving-link experiment](https://www.nist.gov/publications/femtosecond-optical-two-way-time-frequency-transfer-presence-motion) and [simulated Doppler preprint](https://arxiv.org/abs/2611.19263) before interpreting motion compensation.
+- Both projections use the [Yb clock laboratory coefficient](https://www.nist.gov/publications/ultra-stable-optical-clock-two-cold-atom-ensembles) of 6 × 10⁻¹⁷ and an assumed one-hour floor of 2 × 10⁻¹⁸. Both were applied to two hypothetical payloads. [NASA’s lunar optical communications demonstration](https://www.nasa.gov/mission/lunar-laser-communications-demonstration-llcd/) provides relevant flight heritage for communications.
+
+### Mission replay and error budget
+
+The [minute trace](research/lunar-optical-trace.csv) for 6 December 2012, 17:13–23:13 UTC, has 341 usable samples. Independent [error limits](research/lunar-optical-limits.csv) give about 25.68 fs for the white receiver term or 58.85 fs for the correlated delay term at expected 5σ. Vary only one at a time. The [control runs](research/lunar-optical-controls.csv) show that replacing only the short-term clock coefficient with the [DSAC flight estimate](https://doi.org/10.1038/s41586-021-03571-7) reduces the forecast to 0.0099σ. A separate 100 fs correlated delay case gives 2.95σ. All [128 signal injections](research/lunar-optical-trials.csv) and zero paired nulls crossed 5σ in the default comb projection. This checks implementation behavior under the model. Such a small sample cannot resolve the 5σ false-alarm probability.
+
+The geometry builder verifies both [PDS GNV1B files](https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/) per day against the survey fingerprints. It stores range, range rate, transverse speed and minimum chord clearance above a 1737.4 km sphere at 280,129 epochs, quantized to 0.1 km, 0.001 m/s, 1 m/s and 0.5 km respectively. Clearance rounds down. The 1550 nm symmetric Gaussian beam model assumes point-ahead compensation, 4 mW, 50 mm aperture, 30 µrad half-angle, 35 dB additional loss, 6 µrad pointing jitter per axis, 5 MHz capture and a 0.27 pW gate. This common gate is a comb-based assumption. Flight-specific detector response, terrain, thermal-vacuum performance and Sun avoidance need independent verification.
+
+The joint filter fits a free motion coefficient, range-rate coupling, gravity scale, quadratic clock drift and active periodic terms. It propagates orbital, white and flicker clock errors through blackouts of five minutes per 90 minutes. A 15 fs lock offset resets at each acquisition. The colored delay has 20 fs RMS and 30-minute memory. A 1 µs asynchronous sampling uncertainty adds white timing noise equal to absolute range rate times mismatch divided by twice light speed. A separate 112-minute, 10 fs cyclic error is projected through the fit in both quadratures. Subtracting twice its maximum significance shift allows opposite bias under signal and null. This leaves 103 intervals above the search threshold for the 300 km scenario. The paired trials exclude that deterministic stress and share the pointing realization.
+
+Run `node optical-test.cjs` for unit tests. Pass the folder containing the verified `survey.gz` linked below for the full replay. Set `OPTICAL_EXAMPLE` to an output prefix for JSON and CSVs. Run `node optical-build.cjs <folder>` to regenerate the compact geometry with both daily GNV1B files in that folder. The Playwright test `optical-browser.cjs` uses EDGE and RFURL. The interactive default runs 32 trial pairs.
+
 ## Can AFS and optical links isolate gravitational time dilation?
 
 Open [AFS + optical links](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=fusion&v=69#afs-tx). Select the clock pair, AFS receiver and orbit prior, then toggle laser tracking, crosslink range rate and two-way clock transfer. Edit the effective uncertainties and sampling intervals and select **Simulate mission**. The notebook preserves the settings and selected window. The JSON export includes the mission fingerprint, fits and controls.
