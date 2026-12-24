@@ -2,6 +2,20 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## What clock, orbit and observation time would AFS need?
+
+Open the [AFS requirements laboratory](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=requirements&v=67#afs-tx). Set the noise reduction factors, coherence cap and desired probability of crossing 5σ. Run the study and inspect the strongest or fastest interval. The graph reports cumulative sensitivity minute by minute. The notebook preserves the study settings and selected window for replay.
+
+**The reference receiver falls short.** Over 197 GRAIL science days, the strongest of 344 continuous stretches reaches 0.0667σ. Even removing clock and orbital errors entirely gives a best stretch of 0.204σ with reference ranging. Pooling separate daily fits under independent errors gives 1.138σ in that ideal case. These are forecasts for synthetic AFS observations with GRAIL sampling and signal templates. No independent tracking observations enter the AFS fit.
+
+The strongest example runs from 05:02 to 10:26 UTC on 7 December 2012. Keep the reference fractional clock instability at 4.8 × 10⁻¹⁷ at one second, the one-hour floor at 2 × 10⁻¹⁸ and correlated and white speed errors at 300 and 1 µm/s. Divide both radial errors (1 and 0.1 mm) and both receiver errors (1 mm code and 120.3 µm phase) by the same factor. The full 324 minutes require a factor of about 75.37 for expected 5σ or 94.95 for a 90% chance of crossing 5σ. At the two boundaries, [fresh simulations](research/afs-requirements-verification.csv) crossed in 71 and 116 of 128 trials respectively. Neither paired null set crossed. Such small samples cannot establish the 5σ false-alarm rate.
+
+The editable example uses a factor of 150 for radial and ranging errors. **16 stretches** reach expected 5σ and **8** reach 90% power. The fastest tested start was 09:22 UTC on 27 November 2012, taking 69 and 147 minutes respectively. The [December sensitivity curve](research/afs-requirements-duration.csv) reaches those thresholds at 125 and 165 minutes. The [conditional accuracy limits](research/afs-requirements-limits.csv) vary one group at a time with all others at the example settings. Do not combine the separate maxima.
+
+The [stretch catalog](research/afs-requirements-stretches.csv) uses the earliest longest eligible window per day. Each stretch starts with fresh phase offsets and ends at a gap, arc boundary, loss of AFS clock contrast or coherence cap. At least ten one-minute samples are needed. Durations count elapsed minutes from each tested start. The covariance forecast retains the simulated geometry and lock schedule while fitting motion, drift and periodic nuisance terms. A unit gravity signal divided by its fitted uncertainty gives expected significance. Under Gaussian errors an expected 5σ gives 50% power for a positive threshold, and 6.282σ gives 90%. These design targets depend on the noise model and do not establish achievable hardware accuracy or a flight detection.
+
+Run `node requirements-test.cjs` for unit checks. For the full replay, use the mission index linked below and run `node requirements-test.cjs path/to/directory-containing-survey.gz`. Set `REQ_EXAMPLE` to an output file prefix for the CSVs and JSON. The Playwright test `requirements-browser.cjs` uses EDGE and RFURL.
+
 ## Can AFS alone isolate gravitational time dilation at 5σ?
 
 Open the [AFS-only test](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=isolation#afs-tx) or choose **AFS-only 5σ test** in the flight laboratory. Select **Simulate mission** after editing the receiver channel count, maximum position dilution of precision (PDOP), carrier error, constellation or station. The daily replay uses the earliest start of the longest eligible window each day. Inspect an epoch on the chart to see which satellites were selected and how each fractional offset was estimated. The notebook saves settings, the selected interval, mission fingerprint and seed.

@@ -13,8 +13,12 @@ const Precision=(()=>{
  function validate(p){
   if(!p||p.version!==1||![3,5,6].includes(p.threshold)||![80,90,95,99].includes(p.power)||!Number.isInteger(p.seed)||
     (p.focus!==undefined&&(typeof p.focus!=='string'||!/^2012-\d\d-\d\d\/(?:[0-9]|1[0-9]|2[0-3])\/(?:1|3|6|12|24)$/.test(p.focus)))||
-    Object.keys(p).some(k=>k!=='isolation'&&k!=='carrier'&&k!=='filter'&&k!=='effects'&&k!=='focus'&&!Object.hasOwn(defaults,k))||Object.entries(limits).some(([k,[lo,hi]])=>!Number.isFinite(p[k])||p[k]<lo||p[k]>hi))
+    Object.keys(p).some(k=>k!=='requirements'&&k!=='isolation'&&k!=='carrier'&&k!=='filter'&&k!=='effects'&&k!=='focus'&&!Object.hasOwn(defaults,k))||Object.entries(limits).some(([k,[lo,hi]])=>!Number.isFinite(p[k])||p[k]<lo||p[k]>hi))
     throw Error('Check clock stability, uncertainties and simulation settings.');
+  if(p.requirements!==undefined){
+   if(!p.isolation)throw Error('Missing AFS-only settings.');
+   (typeof module==='object'?require('./requirements'):Requirements).validate(p.requirements);
+  }
   if(p.isolation!==undefined){
    if(!p.carrier)throw Error('Missing carrier settings.');
    (typeof module==='object'?require('./isolation'):Isolation).validate(p);

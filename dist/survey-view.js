@@ -88,7 +88,7 @@ function SurveyView(replay){
  }
  $('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};
  $('sort').onchange=$('date').onchange=()=>sort();
- document.getElementById('pc-best').onclick=()=>{ $('date').value='';$('sort').value=result.settings.precision.effects?'robust_margin':'design_snr';sort(); };
+ document.getElementById('pc-best').onclick=()=>{ if(result.comparison?.requirements)return designChoice(result.comparison.requirements.all[0]); $('date').value='';$('sort').value=result.settings.precision.effects?'robust_margin':'design_snr';sort(); };
  function display(data){
   stopBusy();result=data;$('results').hidden=false;
   const c=result.counts,p=data.settings.precision;pc.configure(p);
@@ -105,22 +105,34 @@ function SurveyView(replay){
    txt('counts',c.tested.toLocaleString()+' overlapping intervals screened · '+c.consistent+' passed the original GRAIL observation test. The forecasts substitute new clock and tracking noise for the measured residuals.');
    txt('impact',last?'With the simulated clocks, the largest full gravity shift is '+num(last.afs_gravity_mm)+' mm RMS. The separate navigation noise budget below includes AFS ranging.':'No valid receiver fixes in this selection.');
   }
-  if(p?.isolation&&data.rows.length)IsolationView.findings(data,txt);
+  if(p?.requirements&&data.rows.length)RequirementsView.findings(data,txt);
+  else if(p?.isolation&&data.rows.length)IsolationView.findings(data,txt);
   else if(p?.carrier&&data.rows.length)CarrierView.findings(data,txt);
   else if(p?.filter&&data.rows.length)JointView.findings(data,txt);
   else if(p?.effects)ErrorView.findings(data,valid,txt);
   $('date').replaceChildren(new Option('All dates',''));
   for(const d of data.coverage)$('date').append(new Option(d.day+' · '+d.eligible,d.day));
   txt('message','The search saves its settings and mission fingerprint. Export JSON to preserve every ranked result.');
-  sort(p?.focus?result.rows.find(r=>keyOf(r)===p.focus):undefined);
+  if(!p?.requirements)document.getElementById('pc-best').disabled=false;
+  else document.getElementById('pc-best').disabled=!data.comparison.requirements?.all?.length;
+  const preferred=result.rows.find(r=>keyOf(r)===p?.focus);
+  sort(preferred||designWindow(result.comparison?.requirements?.all[0]));
  }
+ function designWindow(arc){
+  return arc&&result.rows.find(r=>r.day===arc.day&&r.hour===arc.hour&&r.hours===arc.hours);
+ }
+ function designChoice(arc){
+  const r=designWindow(arc);if(!r)return;
+  $('date').value='';sort(r);
+ }
+ document.getElementById('rq-report').addEventListener('windowchoice',event=>designChoice(event.detail));
  function stopBusy(){$('run').disabled=false;$('stop').hidden=true;}
  function start(settings){
   reset();pc.fill(settings.precision);$('panel').hidden=false;$('single').hidden=true;
   for(const k of Object.keys(D))if(k!=='version')$(k).value=settings[k];
   $('run').disabled=true;$('stop').hidden=false;
   txt('status','Preparing the search…');
-  const w=worker=new Worker('survey-worker.js?v=66');
+  const w=worker=new Worker('survey-worker.js?v=67');
   const fail=m=>{if(w===worker){reset();txt('status',m);}};
   w.onerror=e=>fail(e.message||'Search failed. Please try again.');
   w.onmessage=({data})=>{
@@ -171,5 +183,5 @@ function SurveyView(replay){
   },hide(){if(!result)reset();$('panel').hidden=true;$('single').hidden=false;},
   clear(){reset();this.hide();},shown,
   snapshot:()=>shown()&&result?{survey:config()}:{},
-  summary:()=>shown()&&result?result.comparison?.isolation?'AFS-only 5σ test · '+result.comparison.daily.length+' days · '+result.settings.precision.carrier.channels+' channels':result.comparison?.carrier?'AFS carrier tracking · '+result.comparison.daily.length+' days · '+result.settings.precision.carrier.channels+' channels':result.comparison?'Joint Kalman filter · '+result.comparison.daily.length+' days · '+result.settings.precision.filter.trials+' trials per selected window':result.settings.precision?.effects?'AFS error budget · '+result.counts.error_cases[5].passes+' windows meet target · '+result.counts.error_cases[6].passes+' with calibration':result.settings.precision?'Clock design · '+result.settings.precision.adev+' at 1 s · '+result.rows.filter(r=>r.design_pass).length+' windows meet target':'GRAIL search · '+result.coverage.length+' days · '+result.rows.length+' eligible · '+result.counts.consistent+' candidates':''};
+  summary:()=>shown()&&result?result.comparison?.requirements?'AFS requirements · '+result.comparison.requirements.all.length+' stretches · '+result.settings.precision.requirements.power+'% power':result.comparison?.isolation?'AFS-only 5σ test · '+result.comparison.daily.length+' days · '+result.settings.precision.carrier.channels+' channels':result.comparison?.carrier?'AFS carrier tracking · '+result.comparison.daily.length+' days · '+result.settings.precision.carrier.channels+' channels':result.comparison?'Joint Kalman filter · '+result.comparison.daily.length+' days · '+result.settings.precision.filter.trials+' trials per selected window':result.settings.precision?.effects?'AFS error budget · '+result.counts.error_cases[5].passes+' windows meet target · '+result.counts.error_cases[6].passes+' with calibration':result.settings.precision?'Clock design · '+result.settings.precision.adev+' at 1 s · '+result.rows.filter(r=>r.design_pass).length+' windows meet target':'GRAIL search · '+result.coverage.length+' days · '+result.rows.length+' eligible · '+result.counts.consistent+' candidates':''};
 }

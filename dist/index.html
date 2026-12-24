@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="afs-cable.css">
 <link rel="stylesheet" href="afs-mission.css">
 <link rel="stylesheet" href="afs-corridor.css">
-<link rel="stylesheet" href="flight-lab.css?v=66">
+<link rel="stylesheet" href="flight-lab.css?v=67">
 <script defer src="equations.js"></script>
 <script defer src="tensor.js"></script>
 <script defer src="metrics.js"></script>
@@ -82,7 +82,7 @@
 <script defer src="moon-samples.js"></script>
 <script defer src="solar.js"></script>
 <script defer src="solar-view.js"></script>
-<script defer src="lunar.js?v=66"></script>
+<script defer src="lunar.js?v=67"></script>
 <script defer src="lunar-plot.js"></script>
 <script defer src="lunar-view.js"></script>
 <script defer src="afs-tables.js"></script>
@@ -118,19 +118,21 @@
 <script defer src="afs-corridor-view.js"></script>
 <script defer src="raw-timing.js?v=61"></script>
 <script defer src="flight-lab.js?v=61"></script>
-<script defer src="precision.js?v=66"></script>
-<script defer src="error-study.js?v=66"></script>
+<script defer src="precision.js?v=67"></script>
+<script defer src="error-study.js?v=67"></script>
 <script defer src="carrier.js"></script>
 <script defer src="carrier-view.js"></script>
-<script defer src="isolation.js"></script>
+<script defer src="requirements.js"></script>
+<script defer src="requirements-view.js"></script>
+<script defer src="isolation.js?v=67"></script>
 <script defer src="isolation-view.js"></script>
-<script defer src="joint-filter.js?v=66"></script>
-<script defer src="joint-view.js?v=66"></script>
+<script defer src="joint-filter.js?v=67"></script>
+<script defer src="joint-view.js?v=67"></script>
 <script defer src="error-view.js"></script>
-<script defer src="precision-view.js?v=66"></script>
-<script defer src="grail-survey.js?v=66"></script>
-<script defer src="survey-view.js?v=66"></script>
-<script defer src="flight-view.js?v=66"></script>
+<script defer src="precision-view.js?v=67"></script>
+<script defer src="grail-survey.js?v=67"></script>
+<script defer src="survey-view.js?v=67"></script>
+<script defer src="flight-view.js?v=67"></script>
 <script defer src="afs-cable-view.js?v=61"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="lab-optics.js"></script>
@@ -260,10 +262,21 @@
  <section id="fl-panel" hidden aria-labelledby="fl-title">
   <div class="hb-row"><div><small>NASA PDS &nbsp; / &nbsp; JPL NAIF</small><h2 id="fl-title">Flight data comparison</h2></div><button id="fl-close">Close</button></div>
   <p>Predict a lunar orbit from an archived state. Test how much the Moon's uneven gravity changes the fit to tracking data and reconstructed trajectories.</p>
-  <div class="hb-actions"><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
+  <div class="hb-actions"><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
   <div id="gs-panel" hidden>
    <form id="gs-form">
     <div class="hb-row"><h3 id="gs-title">GRAIL mission search</h3><small>2012 · 197 science days</small></div>
+    <fieldset id="rq-options" hidden disabled>
+     <legend>AFS-only experiment design</legend>
+     <p>Divide each reference uncertainty by its factor. A factor of 1 keeps the reference value. The example reduces radial and ranging errors by 150× to explore a future receiver.</p>
+     <div class="fl-fields" id="rq-factors"></div>
+     <div class="fl-fields">
+      <label>Coherence cap · min<input type="number" id="rq-minutes" min="10" max="1440" step="1" required></label>
+      <label>Detection probability<select id="rq-power"><option>50</option><option>80</option><option>90</option><option>95</option><option>99</option></select></label>
+     </div>
+     <div class="hb-actions"><button type="button" id="rq-reset">Reference uncertainties</button><button type="button" id="rq-example">Example design</button></div>
+     <p>Every clock contrast must be available at consecutive one-minute samples. A gap ends the stretch. The clock and receiver settings below define the reference. The forecast uses a unit gravity signal and excludes external clock and orbit measurements.</p>
+    </fieldset>
     <fieldset id="iso-options" hidden disabled>
      <legend>Independent gravity test</legend>
      <p>Estimate a separate phase offset for every continuous satellite lock. Compare the same channel budget before and after selecting satellites for clock sensitivity. The fit excludes precision time transfer and auxiliary orbit measurements.</p>
@@ -342,7 +355,10 @@
      <div class="hb-row"><div><small>Simulated performance</small><h3 id="pc-title"></h3></div><button id="pc-best">Best window</button></div>
      <p id="pc-status" role="status"></p>
      <div id="pc-body">
+      <div id="rq-report" hidden></div>
+      <details id="rq-reference" open><summary hidden>Reference AFS simulation and bias estimates</summary>
       <div id="iso-report" hidden></div>
+      </details>
       <div id="cp-report" hidden></div>
       <details id="cp-reference" open><summary hidden>Joint filter reference · analytic ranging noise</summary>
       <div id="kf-report" hidden></div>

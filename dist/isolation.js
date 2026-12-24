@@ -95,11 +95,12 @@ const Isolation=(()=>{
    scale:den?num/den:null,sigma:den?1/Math.sqrt(den):null,z:den?num/Math.sqrt(den):null,
    null_z:den?nul/Math.sqrt(den):null,expected_z:den?Math.sqrt(den):null};
  }
- function experiment(p,key,frames,reps,makeFilter){
+ function experiment(p,key,frames,reps,makeFilter,series){
   const cap=p.carrier.channels,max=p.isolation.pdop,plans=frames.map(f=>plan(f?.carrier,cap,max));
   const draw=P.random((key^p.seed^0x1547ad3)>>>0);
   let seed=(p.seed^key^0xc07af3)>>>0;
   function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+.5)/4294967296;}
+  const design=p.requirements?[]:null;
   const trials=labels.map(()=>[]),logs=[],truth=new Map();
   const totals=labels.map(()=>({epochs:0,usable:0,signal:0,links:0,resets:0,sum:0}));
   let filters,tracks;
@@ -126,6 +127,7 @@ const Isolation=(()=>{
    for(let j=0;j<3;j++){
     const group=j===2?optimized:ref,aligned=j===2?chosen:nominal,total=totals[j];
     const range=measurement(group,aligned,p,j>0);
+    if(design&&!rep&&j===2)design.push({first,model,range,minute:series[i][0],tdb:series[i][6]});
     // No transfer, auxiliary orbit observations or fitted navigation residuals.
     const fit=filters[j](first,null,false,0,model,range,true);
     total.epochs++;if(group)total.usable++;
@@ -148,7 +150,9 @@ const Isolation=(()=>{
   }
   function finish(){
    const rows=labels.map((name,j)=>({name,...totals[j],...summarize(trials[j])}));
-   return {rows,trials,logs};
+   const result={rows,trials,logs};
+   if(design)result.requirements=(node?require('./requirements'):Requirements).analyze(p,design,logs.length>0);
+   return result;
   }
   return {step,finish};
  }

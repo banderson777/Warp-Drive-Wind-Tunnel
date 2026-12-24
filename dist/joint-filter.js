@@ -161,7 +161,7 @@ const JointFilter=(()=>{
    return {model,first:i===base,tracking:gap<0||gap>=k.outage,burst:start?k.burst:1};
   });
   const receiver=!p.isolation&&p.carrier&&(node?require('./carrier'):Carrier).experiment(p,key,frames,reps,()=>filter(3,variance,decay,n,k),n.r);
-  const isolation=p.isolation&&(node?require('./isolation'):Isolation).experiment(p,key,frames,reps,slots=>filter(0,variance,decay,n,k,slots));
+  const isolation=p.isolation&&(node?require('./isolation'):Isolation).experiment(p,key,frames,reps,slots=>filter(0,variance,decay,n,k,slots),s);
   const bare={clock:0,mean:0,delta:0,speed:0,scale:null,se:null};
   for(let rep=0;rep<reps;rep++){
    const filters=[1,2,3].map(mode=>filter(mode,variance,decay,n,k));
@@ -221,6 +221,6 @@ const JointFilter=(()=>{
   return {rows,fixes,epochs:s.length,reps,...(receiver?{carrier:receiver.finish()}:{}),...(isolation?{isolation:isolation.finish()}:{}),exposed:frames.filter(a=>a?.affected).length,method};
  }
  const method='Causal one-minute simulation. Baseline uses nominal gravity and motion and the configured calibration. Navigation predicts residual phase before the next transfer update, after current tracking. Science fits gravity and motion freely with local quadratic drift and active harmonic nuisance terms. Innovation adaptation uses only past tracking data. One synthetic orbit per transmitter is represented by radial errors and differential speed. No live telemetry.';
- return {defaults,ranges,validate,run,method,project};
+ return {defaults,ranges,validate,run,method,project,filter};
 })();
 if(typeof module==='object')module.exports=JointFilter;

@@ -171,6 +171,7 @@ const GrailSurvey=(()=>{
   if(p.precision)fit.precision=precision().analyze(s,p.precision,gain,fit.trace);
   if(p.precision?.effects)fit.precision.effects=effects().evaluate(s,p.precision,gain,fit.trace);
   if(p.precision?.filter)fit.precision.filter=joint().run(s,p.precision,gain,s[0][6],fit.trace);
+  if(p.precision?.requirements)(node?require('./requirements'):Requirements).confirm(p.precision,s,gain,fit.precision.filter.isolation.requirements);
   return fit;
  }
  function replayDay(day,p,row){
@@ -207,7 +208,8 @@ const GrailSurvey=(()=>{
    out.null_hits=out.resolved?daily.reduce((a,x)=>a+x.rows[i].null_hits,0):null;
    return out;
   });
-  return {daily,rows:summary,...(!p.precision.isolation&&p.precision.carrier?{carrier:carrier().pool(daily)}:{}),...(p.precision.isolation?{isolation:isolation().pool(daily,p.precision)}:{}),method:joint().method,selection:'First start of longest eligible window each day, one seeded trial per day. RMS pooled over epochs, valid fixes or estimable days as appropriate.'};
+  const study=p.precision.requirements?(node?require('./requirements'):Requirements).pool(daily,p.precision):null;
+  return {daily,rows:summary,...(study?{requirements:study}:{}),...(!p.precision.isolation&&p.precision.carrier?{carrier:carrier().pool(daily)}:{}),...(p.precision.isolation?{isolation:isolation().pool(daily,p.precision)}:{}),method:joint().method,selection:'First start of longest eligible window each day, one seeded trial per day. RMS pooled over epochs, valid fixes or estimable days as appropriate.'};
  }
  return {defaults,validate,search,inspect,windowFit,replayDay,comparison};
 })();

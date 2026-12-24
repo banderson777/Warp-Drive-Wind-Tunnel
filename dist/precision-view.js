@@ -4,7 +4,7 @@ function PrecisionView(){
  const text=(k,t)=>$(k).textContent=t;
  const add=(el,tag,t)=>{const n=document.createElement(tag);n.textContent=t;el.append(n);return n;};
  const num=(v,n=4)=>Number.isFinite(v)?String(+v.toPrecision(n)):'—';
- const es=ErrorView(),kf=JointView(),cp=CarrierView(),iso=IsolationView();
+ const es=ErrorView(),kf=JointView(),cp=CarrierView(),iso=IsolationView(),rq=RequirementsView();
  const setFields=Object.keys(Precision.defaults).filter(k=>k!=='version');
  const baseIntro=gs('explain').textContent;
  let detail,settings;
@@ -23,9 +23,9 @@ function PrecisionView(){
  $('windows').onclick=()=>gs('map').parentElement.scrollIntoView({block:'start'});
  $('save').onclick=()=>gs('save').click();
  function fill(p){
-  es.fill(p?.effects);kf.fill(p?.filter);cp.fill(p?.carrier);iso.fill(p);
+  es.fill(p?.effects);kf.fill(p?.filter);cp.fill(p?.carrier);iso.fill(p);rq.fill(p?.requirements);
   $('form').hidden=$('form').disabled=!p;
-  gs('title').textContent=p?.isolation?'Can AFS alone isolate time dilation at 5σ?':p?.carrier?'Carrier tracking and multi-satellite ranging':p?.filter?'Joint clock and orbit estimation':p?.effects?'Gravitational time dilation and AFS error budget':p?'Clock and tracking requirements':'GRAIL mission search';
+  gs('title').textContent=p?.requirements?'Clock, orbit and observation requirements for AFS':p?.isolation?'Can AFS alone isolate time dilation at 5σ?':p?.carrier?'Carrier tracking and multi-satellite ranging':p?.filter?'Joint clock and orbit estimation':p?.effects?'Gravitational time dilation and AFS error budget':p?'Clock and tracking requirements':'GRAIL mission search';
   gs('intro').hidden=!!p;
   gs('run').textContent=p?'Simulate mission':'Search mission';
   gs('drift').parentElement.hidden=!!p;
@@ -33,7 +33,7 @@ function PrecisionView(){
  }
  function read(){
   if($('form').disabled)return;
-  return {...Precision.defaults,...es.read(),...kf.read(),...cp.read(),...iso.read(kf.read()),...Object.fromEntries(setFields.map(k=>[k,Number($(k).value)]))};
+  return {...Precision.defaults,...es.read(),...kf.read(),...cp.read(),...iso.read(kf.read()),...rq.read(),...Object.fromEntries(setFields.map(k=>[k,Number($(k).value)]))};
  }
  function configure(p){
   $('result').hidden=true;$('up').hidden=!p;
@@ -53,7 +53,7 @@ function PrecisionView(){
   detail=null;$('result').hidden=!r;$('body').hidden=true;
   if(!r)return;
   text('title',r.day+' · '+String(r.hour).padStart(2,'0')+':00 UTC · '+r.hours+' h');
-  text('status','Computing precision limits and simulating 1,000 clock pairs…');
+  text('status',gs('panel').classList.contains('rq-active')?'Solving conditional error limits and testing the candidate design…':'Computing precision limits and simulating 1,000 clock pairs…');
  }
  function plot(){
   if(!detail||$('body').hidden)return;
@@ -108,6 +108,7 @@ function PrecisionView(){
   if(d.filter?.isolation)iso.render(d.filter.isolation,p,comparison,trace);
   else if(d.filter)kf.render(d.filter,p,comparison,trace);
   if(d.filter?.carrier)cp.render(d.filter,p,comparison,trace);
+  if(d.filter?.isolation?.requirements)rq.render(d.filter.isolation.requirements,p,comparison);
   plot();
  }
  $('apply').onclick=()=>{
