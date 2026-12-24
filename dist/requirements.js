@@ -2,6 +2,7 @@
 const Requirements=(()=>{
  const node=typeof module==='object',P=node?require('./precision'):Precision,joint=()=>node?require('./joint-filter'):JointFilter;
  const E=node?require('./error-study'):ErrorStudy,C=node?require('./carrier'):Carrier;
+ const fusion=()=>node?require('./fusion'):Fusion;
  const technology=()=>node?require('./technology'):Technology;
  const keys=['clock','floor','radial','speed','ranging'];
  const defaults={clock:1,floor:1,radial:150,speed:1,ranging:150,minutes:1440,power:90};
@@ -9,7 +10,11 @@ const Requirements=(()=>{
  const goal=d=>5+normal[d.power];
  function validate(d){
   if(d?.technology!==undefined)technology().validate(d.technology);
-  if(!d||Object.keys(d).length!==(d.technology?8:7)||keys.some(k=>!Number.isFinite(d[k])||d[k]<.001||d[k]>1e6)||
+  if(d?.fusion!==undefined){
+   if(!d.technology)throw Error('Select a clock and receiver for the joint test.');
+   fusion().validate(d.fusion);
+  }
+  if(!d||Object.keys(d).length!==(d.fusion?9:d.technology?8:7)||keys.some(k=>!Number.isFinite(d[k])||d[k]<.001||d[k]>1e6)||
    !Number.isInteger(d.minutes)||d.minutes<10||d.minutes>1440||!Number.isInteger(d.power)||!Object.hasOwn(normal,d.power))throw Error('Check the AFS requirements inputs.');
   return d;
  }
@@ -128,7 +133,7 @@ const Requirements=(()=>{
   return {arc,limits,curve,cases,joint_5:joint(5),joint_power:joint(target)};
  }
  function confirm(p,s,gain,study){
-  if(!study?.detail)return;
+  if(!study?.detail||p.requirements.fusion)return;
   const {arc}=study.detail,rows=s.slice(arc.from,arc.to),d=p.requirements,e=p.effects;
   // Generate fresh AFS samples with the proposed noise settings.
   // No information is pooled across these Monte Carlo repetitions.
@@ -144,6 +149,7 @@ const Requirements=(()=>{
  }
  function analyze(p,design,selected){
   const env=prepare(p,design),d=p.requirements,x=scales(d),target=goal(d);
+  if(d.fusion)return fusion().analyze(env,spans(design,d.minutes),selected,target);
   const arcs=spans(design,d.minutes).map(({from,to})=>{
    const tr=[],z=forecast(env,x,from,to,tr);
    const first=t=>{const i=tr.findIndex(v=>v>=t);return i<0?null:i;};
@@ -158,6 +164,7 @@ const Requirements=(()=>{
  }
  function pool(daily,p){
   const all=daily.flatMap(d=>d.isolation.requirements.arcs.map(r=>({...r,day:d.day,hour:d.hour,hours:d.hours}))).sort((a,b)=>b.candidate_z-a.candidate_z);
+  if(p.requirements.fusion)return fusion().pool(all,goal(p.requirements),p.requirements.fusion);
   const pooled=k=>Math.sqrt(daily.reduce((s,d)=>s+d.isolation.requirements[k]**2,0));
   const fastest=k=>all.filter(t=>t[k]!=null).sort((a,b)=>a[k]-b[k])[0]||null;
   const peak=k=>all.reduce((v,r)=>Math.max(v,r[k]),0);

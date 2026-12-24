@@ -9,11 +9,11 @@ function RequirementsView(){
  const fields={clock:'1 s clock factor',floor:'1 h floor factor',radial:'Radial factor',speed:'Speed factor',ranging:'Code + phase factor'};
  const labels={adev_1s:'Clock σy · 1 s',adev_1h_floor:'Floor σy · 1 h',radial_mm:'Radial · µm',radial_white_mm:'White radial · µm',speed_um_s:'Speed · µm/s',speed_white_um_s:'White speed · µm/s',code_um:'Code · µm',phase_um:'Phase · µm'};
  for(const [k,t] of Object.entries(fields))Object.assign(add(add($('factors'),'label',t),'input'),{type:'number',step:'any',required:true,min:.001,max:1e6,id:'rq-'+k});
- const tech=TechnologyView(add,num,table,csv);
+ const tech=TechnologyView(add,num,table,csv),fu=FusionView(add,num,table,csv,time);
  const keys=Object.keys(Requirements.defaults);
  for(const opt of $('power').options){const n=opt.value;opt.value=n;opt.textContent=n+'%';}
  function fill(d){
-  tech.fill(d?.technology);
+  tech.fill(d?.technology);fu.fill(d?.fusion);
   document.getElementById('gs-panel').classList.toggle('rq-active',!!d);
   $('options').hidden=$('options').disabled=$('report').hidden=!d;
   $('reference').open=$('reference').firstElementChild.hidden=!d;
@@ -23,7 +23,7 @@ function RequirementsView(){
   for(const name of Requirements.keys)$(name).value=k==='reset'?1:Requirements.defaults[name];
   $('options').dispatchEvent(new Event('input',{bubbles:true}));
  };
- const read=()=>$('options').disabled?{}:{requirements:{...Object.fromEntries(keys.map(k=>[k,+$(k).value])),...tech.read()}};
+ const read=()=>$('options').disabled?{}:{requirements:{...Object.fromEntries(keys.map(k=>[k,+$(k).value])),...tech.read(),...fu.read()}};
  function table(parent,titles,rows){
   const box=add(parent,'div');box.className='fl-scroll';
   const t=add(box,'table'),h=add(add(t,'thead'),'tr'),b=add(t,'tbody');
@@ -46,6 +46,11 @@ function RequirementsView(){
   if(m.all.length)button('arcs','All stretches CSV',()=>csv('stretches',m.all));
   button('json','Study JSON',()=>document.getElementById('gs-json').click());
   button('share','Share study',()=>document.getElementById('gs-share').click());
+  if(m.fusion){
+   const plot=fu.render(el,b,m,power,button,choose);
+   if(plot){draw=plot.draw;observer.observe(plot.box);draw();}
+   return;
+  }
   if(b?.technology)tech.render(el,b,m,power,button);
   if(m.fastestPower){
    const f=m.fastestPower;
@@ -110,6 +115,12 @@ function RequirementsView(){
 }
 RequirementsView.findings=(data,txt)=>{
  const m=data.comparison.requirements,n=x=>Number(x.toPrecision(4)),p=data.settings.precision.requirements;
+ if(m.fusion&&m.all.length){
+  txt('finding',m.meets5+' of '+m.all.length+' stretches reach expected 5σ with the selected measurements');
+  txt('counts',m.meetsPower+' reach '+p.power+'% power. The strongest forecast is '+n(m.peak)+'σ. '+m.without5+' pass without AFS, '+m.tracking5+' pass without clock transfer and '+m.afs5+' pass with AFS alone.');
+  txt('impact','Removing AFS changes '+m.needsAFS+' joint passes to misses.'+(m.alternate?' Changing only the white transfer noise to '+m.alternate+' fs gives '+m.alternate5+' passes and a peak of '+n(m.peakAlternate)+'σ.':'')+' These are synthetic measurements.');
+  return;
+ }
  if(m.technology&&m.all.length){
   const t=m.technology;
   txt('finding',t.meets5+' of '+m.all.length+' stretches reach expected 5σ with the selected technologies');

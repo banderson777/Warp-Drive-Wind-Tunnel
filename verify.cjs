@@ -6,6 +6,7 @@ require('./solar-test.cjs');
 require('./lunar-test.cjs');
 require('./requirements-test.cjs');
 require('./technology-test.cjs');
+require('./fusion-test.cjs');
 const Warp = require('./dist/physics');
 const settings = { speed: .65, radius: 2.1, width: .37, compactness: .4 };
 const flat = { ...settings, model: 'flat', speed: 0 };

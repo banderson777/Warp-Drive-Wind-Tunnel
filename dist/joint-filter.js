@@ -13,8 +13,9 @@ const JointFilter=(()=>{
  const matrix=(n,m=n)=>Array.from({length:n},()=>new Float64Array(m));
  // Incremental least squares on Kalman innovations. Per-arc nuisance
  // columns precede shared motion, gravity and observed differential phase.
- const M=10,N=10;
+ const N=10;
  function insert(T,a){
+  const M=T.length;
   for(let j=0;j<M-1;j++){
    if(!a[j])continue;
    const row=T[j],r=Math.sqrt(row[j]**2+a[j]**2),cs=row[j]/r,sn=a[j]/r;
@@ -24,22 +25,28 @@ const JointFilter=(()=>{
    }
   }
  }
- function filter(mode,variance,decay,noise,k,slots=0){
-  const N=10+slots;
+ function filter(mode,variance,decay,noise,k,slots=0,exchange=null){
+  // Joint fits can give the reciprocal clock link a free offset and drift
+  // plus a colored residual. Its phase and the radio share the clock states.
+  const extra=exchange?.separate?2:0,M=10+extra,N=10+slots+(exchange?1:0);
   if(slots){
    variance=variance.concat(Array(slots).fill(0));
    decay=decay.concat(Array(slots).fill(1));
   }
+  if(exchange){
+   variance=variance.concat(exchange.variance);
+   decay=decay.concat(exchange.decay);
+  }
   // State 0 = accumulated phase (fs), 1 = mean radial error (mm),
   // 2 = radial difference, 3 = speed difference, 4..9 = flicker increments.
   const A=matrix(N),X=matrix(N,M),T=matrix(M),z=new Float64Array(M),col=new Float64Array(N);
-  const b=[0,0,h,v,1,1,1,1,1,1,...Array(slots).fill(0)],R=[0,k.radial**2/2,k.radial**2*2,k.speed**2*2];
+  const b=[0,0,h,v,1,1,1,1,1,1,...Array(N-10).fill(0)],R=[0,k.radial**2/2,k.radial**2*2,k.speed**2*2];
   const aux=[0,0,0,0],cov=[0,0,0,0],factor=[1,1,1,1];
   let offset=0,nis=null;
   function restart(first){
    offset=first;
    for(let i=0;i<N;i++){X[i].fill(0);A[i].fill(0);A[i][i]=variance[i];}
-   for(let j=0;j<7;j++)T[j].fill(0);
+   for(let j=0;j<7+extra;j++)T[j].fill(0);
    for(let j=1;j<4;j++){aux[j]=0;cov[j]=variance[j];factor[j]=1;}
   }
   function predict(){
@@ -60,7 +67,7 @@ const JointFilter=(()=>{
   }
   function update(idx,value,model,r){
    const s=Math.max(A[idx][idx]+r,1e-24),sd=Math.sqrt(s);
-   for(let j=0;j<M;j++)z[j]=((j===9?value:model?model[j]:0)-X[idx][j])/sd;
+   for(let j=0;j<M;j++)z[j]=((j===M-1?value:model?model[j]:0)-X[idx][j])/sd;
    for(let i=0;i<N;i++)col[i]=A[i][idx]/sd;
    for(let i=0;i<N;i++){
     for(let j=0;j<M;j++)X[i][j]+=col[i]*z[j];
@@ -78,7 +85,7 @@ const JointFilter=(()=>{
    let total=o.r+col[0]+h*col[1]+d*col[2];
    if(terms)for(const [l,w] of terms)total+=w*col[l];
    const sd=Math.sqrt(Math.max(1e-24,total));
-   for(let j=0;j<M;j++)z[j]=((j===9?o.value:model[j])-X[0][j]-h*X[1][j]-d*X[2][j])/sd;
+   for(let j=0;j<M;j++)z[j]=((j===M-1?o.value:model[j])-X[0][j]-h*X[1][j]-d*X[2][j])/sd;
    if(terms)for(const [l,w] of terms)for(let j=0;j<M;j++)z[j]-=w*X[l][j]/sd;
    for(let i=0;i<N;i++)col[i]/=sd;
    for(let i=0;i<N;i++){
@@ -87,7 +94,7 @@ const JointFilter=(()=>{
    }
    insert(T,z);
   }
-  function step(start,obs,tracking,phase,model,range,afsOnly){
+  function step(start,obs,tracking,phase,model,range,afsOnly,aids=null){
    if(start)restart(phase);else predict();
    nis=null;
    if(mode>1){
@@ -107,9 +114,13 @@ const JointFilter=(()=>{
     }
     if(tracking)nis=score/3;
    }
+   if(aids){
+    for(const [idx,value,r] of aids.tracking)update(idx,value,null,r);
+    if(aids.time)rangeUpdate(aids.time,aids.time.model);
+   }
    // Navigation predicts with nominal relativity and the first transfer
    // as offset. Score before assimilating this epoch's clock measurement.
-   function nav(i){const x=X[i];return x[9]-x[8]-x[7]-offset*x[0];}
+   function nav(i){const x=X[i];return x[M-1]-x[M-2]-x[M-3]-offset*x[extra];}
    const clock=nav(0)+offset,mean=mode===1?0:nav(1),delta=mode===1?0:nav(2),speed=mode===1?0:nav(3);
    // A restarted channel has its own unknown offset. The first phase-code
    // difference supplies the origin and prior variance. Later differences
@@ -123,8 +134,8 @@ const JointFilter=(()=>{
    }
    if(!afsOnly)update(0,phase,model,noise.r);
    if(range&&range.value!=null)rangeUpdate(range,model);
-   const r=T[8],ok=T[7][7]>1e-8&&r[8]>1e-7;
-   return {clock,mean,delta,speed,scale:ok?r[9]/r[8]:null,se:ok?1/r[8]:null,nis,
+   const r=T[M-2],ok=T[M-3][M-3]>1e-8&&r[M-2]>1e-7;
+   return {clock,mean,delta,speed,scale:ok?r[M-1]/r[M-2]:null,se:ok?1/r[M-2]:null,nis,
      multiplier:Math.sqrt((factor[1]+factor[2]+factor[3])/3)};
   }
   return step;

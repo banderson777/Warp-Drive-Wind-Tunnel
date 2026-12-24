@@ -58,6 +58,27 @@
 #rq-report tbody td:nth-child(3){color:#95f6da;background:#12323f}
 #rq-report tbody tr:nth-child(odd){background:#112338}
 .rq-active #iso-options label:has(#iso-scale){display:none}
+.fu-only,.fu-active #tech-options>p:not(.fu-only),.fu-active #iso-options>p:not(.fu-only),.fu-active #rq-options>p,.fu-active #rq-factors,.fu-active #rq-options>.hb-actions,.fu-active #tech-design{display:none!important}
+#gs-panel.fu-active .fu-only{display:block!important}
+#fu-options{border:1px solid #49b6ac;border-radius:12px;min-width:0;padding:15px;margin-top:15px;background:#0a2031}
+#fu-options legend{color:#94f6df;font-weight:650}
+#fu-switches{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}
+#fl-panel #fu-switches label{display:flex;flex-direction:row;gap:8px;align-items:center;background:#142f45;padding:9px 12px;border-radius:8px;color:#d3e7fc;cursor:pointer}
+#fl-panel #fu-switches input{accent-color:#6ee6cb;width:16px;height:16px;margin:0}
+#fl-panel #fu-fields{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));margin:14px 0}
+#fu-options details{margin:12px 0 0}
+#fu-options summary,#fu-options a{color:#add5fc;cursor:pointer}
+.fu-muted{opacity:.55}
+#fu-report{background:#091927;border:1px solid #315670;padding:clamp(10px,2vw,20px);border-radius:12px;margin-top:14px}
+#fu-verdict{color:#fcda9d;font-weight:600}
+.fu-key{display:flex;gap:6px 15px;flex-wrap:wrap;color:#6de6c7;font-size:.88rem;margin:8px 0}
+.fu-key span:before{content:'● ';font-size:.88em}
+.fu-key span:nth-child(2){color:#edaffd}
+.fu-key span:nth-child(3){color:#8bbdff}
+.fu-key span:last-child{color:#ffc476}
+#fu-reading{color:#d8ecff;font-variant-numeric:tabular-nums}
+#fu-report #fu-cursor{padding:5px 0;accent-color:#6de6c7}
+#fl-panel #fu-open{background:#99eed9;color:#092735;font-weight:700;border-color:#99eed9}
 #tech-options{min-width:0;padding:15px;border:1px solid #729bd6;border-radius:12px;margin-top:15px}
 #tech-options legend,#tech-sources a{color:#a8d4ff;font-weight:650}
 #fl-panel #tech-select,#fl-panel #tech-edit{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-bottom:14px}

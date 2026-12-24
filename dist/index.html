@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="afs-cable.css">
 <link rel="stylesheet" href="afs-mission.css">
 <link rel="stylesheet" href="afs-corridor.css">
-<link rel="stylesheet" href="flight-lab.css?v=68">
+<link rel="stylesheet" href="flight-lab.css?v=69">
 <script defer src="equations.js"></script>
 <script defer src="tensor.js"></script>
 <script defer src="metrics.js"></script>
@@ -82,7 +82,7 @@
 <script defer src="moon-samples.js"></script>
 <script defer src="solar.js"></script>
 <script defer src="solar-view.js"></script>
-<script defer src="lunar.js?v=68"></script>
+<script defer src="lunar.js?v=69"></script>
 <script defer src="lunar-plot.js"></script>
 <script defer src="lunar-view.js"></script>
 <script defer src="afs-tables.js"></script>
@@ -118,23 +118,25 @@
 <script defer src="afs-corridor-view.js"></script>
 <script defer src="raw-timing.js?v=61"></script>
 <script defer src="flight-lab.js?v=61"></script>
-<script defer src="precision.js?v=68"></script>
-<script defer src="error-study.js?v=68"></script>
+<script defer src="precision.js?v=69"></script>
+<script defer src="error-study.js?v=69"></script>
 <script defer src="carrier.js"></script>
 <script defer src="carrier-view.js"></script>
-<script defer src="technology.js?v=68"></script>
-<script defer src="technology-view.js?v=68"></script>
-<script defer src="requirements.js?v=68"></script>
-<script defer src="requirements-view.js?v=68"></script>
-<script defer src="isolation.js?v=68"></script>
+<script defer src="technology.js?v=69"></script>
+<script defer src="technology-view.js?v=69"></script>
+<script defer src="fusion.js?v=69"></script>
+<script defer src="fusion-view.js?v=69"></script>
+<script defer src="requirements.js?v=69"></script>
+<script defer src="requirements-view.js?v=69"></script>
+<script defer src="isolation.js?v=69"></script>
 <script defer src="isolation-view.js"></script>
-<script defer src="joint-filter.js?v=68"></script>
-<script defer src="joint-view.js?v=68"></script>
+<script defer src="joint-filter.js?v=69"></script>
+<script defer src="joint-view.js?v=69"></script>
 <script defer src="error-view.js"></script>
-<script defer src="precision-view.js?v=68"></script>
-<script defer src="grail-survey.js?v=68"></script>
-<script defer src="survey-view.js?v=68"></script>
-<script defer src="flight-view.js?v=68"></script>
+<script defer src="precision-view.js?v=69"></script>
+<script defer src="grail-survey.js?v=69"></script>
+<script defer src="survey-view.js?v=69"></script>
+<script defer src="flight-view.js?v=69"></script>
 <script defer src="afs-cable-view.js?v=61"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="lab-optics.js"></script>
@@ -264,12 +266,26 @@
  <section id="fl-panel" hidden aria-labelledby="fl-title">
   <div class="hb-row"><div><small>NASA PDS &nbsp; / &nbsp; JPL NAIF</small><h2 id="fl-title">Flight data comparison</h2></div><button id="fl-close">Close</button></div>
   <p>Predict a lunar orbit from an archived state. Test how much the Moon's uneven gravity changes the fit to tracking data and reconstructed trajectories.</p>
-  <div class="hb-actions"><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
+  <div class="hb-actions"><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
   <div id="gs-panel" hidden>
    <form id="gs-form">
     <div class="hb-row"><h3 id="gs-title">GRAIL mission search</h3><small>2012 · 197 science days</small></div>
+    <fieldset id="fu-options" hidden disabled>
+     <legend>Joint gravity experiment</legend>
+     <p>Estimate gravitational time dilation alongside motion and clock drift. Remove each measurement in turn to see which ones carry the signal. All sensor values are hypothetical.</p>
+     <div id="fu-switches"></div>
+     <div class="fl-fields" id="fu-fields"></div>
+     <div class="hb-actions"><button type="button" id="fu-default">10 fs optical link</button><button type="button" id="fu-slow">100 fs optical link</button><button type="button" id="fu-orbit">Tracking only with AFS</button></div>
+     <details><summary>Measurement assumptions and references</summary>
+      <p>At the start of each continuous AFS stretch, both spacecraft receive simulated laser range measurements. The interval controls when these repeat. The radial setting is the effective one-sigma error per spacecraft after projection. A separate Doppler measurement constrains differential speed. Neither measure is a clock observation.</p>
+      <p>Reciprocal time exchange compares the same oscillators as AFS. Enter independent white timing noise and the RMS of an exponentially correlated residual in femtoseconds. Error memory is the e-folding time. The two links have separate offsets and linear drift. The clock and orbit processes, quadratic drift and periodic nuisance terms are shared.</p>
+      <p>These schedules assume uninterrupted access at each configured interval. Laser visibility, geometry-dependent tracking accuracy and unmodeled nonreciprocal delays need mission verification. A ground optical demonstration cannot establish lunar link performance.</p>
+      <p><a href="https://pgda.gsfc.nasa.gov/products/100" target="_blank" rel="noopener">NASA · LRO lunar laser observations</a> · <a href="https://ntrs.nasa.gov/api/citations/20160008410/downloads/20160008410.pdf" target="_blank" rel="noopener">GRAIL · Ka-band range rate</a> · <a href="https://www.nist.gov/publications/femtosecond-synchronization-optical-clocks-over-free-space-links" target="_blank" rel="noopener">NIST · Two-way optical synchronization</a></p>
+     </details>
+    </fieldset>
     <fieldset id="tech-options" hidden disabled>
-     <legend>Technology feasibility · AFS alone</legend>
+     <legend id="tech-legend">Technology feasibility · AFS alone</legend>
+     <p class="fu-only">The default optical clock uses a laboratory ytterbium instability coefficient. The orbit estimate supplies the initial noise model. This experiment adds the selected tracking observations to that model.</p>
      <p>Choose a clock, orbit estimate and receiver. Simulate the mission to compare the combination with the 5σ design below. The benchmarks mix published results and explicit assumptions.</p>
      <div class="fl-fields" id="tech-select"></div>
      <details><summary>Inspect or edit all eight uncertainties</summary>
@@ -277,13 +293,13 @@
       <p>Use 1σ errors for a single link at each one-minute epoch. Clock presets set only the short-term coefficient. Orbit presets set only the correlated radial term. The floor, white radial error and both speed errors remain editable assumptions.</p>
      </details>
      <details><summary>Evidence and receiver assumptions · 9 sources</summary>
-      <p>The optimistic average divides both loop jitters by √3000 for 60 s of independent 20 ms samples. Overlapping loop outputs, multipath, oscillator noise and undetected slips can degrade that estimate. The AFS fit uses no auxiliary tracking data.</p>
+      <p>The optimistic average divides both loop jitters by √3000 for 60 s of independent 20 ms samples. Overlapping loop outputs, multipath, oscillator noise and undetected slips can degrade that estimate. The AFS-only control uses no auxiliary tracking data.</p>
       <div id="tech-sources"></div>
      </details>
      <div class="hb-actions"><button type="button" id="tech-restore">Restore benchmarks</button><button type="button" id="tech-design">Copy design values</button></div>
     </fieldset>
     <fieldset id="rq-options" hidden disabled>
-     <legend>AFS-only experiment design</legend>
+     <legend id="rq-legend">AFS-only experiment design</legend>
      <p>Divide each reference uncertainty by its factor. A factor of 1 keeps the reference value. The example reduces radial and ranging errors by 150× to explore a future receiver.</p>
      <div class="fl-fields" id="rq-factors"></div>
      <div class="fl-fields">
@@ -295,6 +311,7 @@
     </fieldset>
     <fieldset id="iso-options" hidden disabled>
      <legend>Independent gravity test</legend>
+     <p class="fu-only">Each test uses the same geometry and detected loss-of-lock schedule. Each trial fits paired simulated signals with and without gravitational time dilation. The two timing channels share clock errors.</p>
      <p>Estimate a separate phase offset for every continuous satellite lock. Compare the same channel budget before and after selecting satellites for clock sensitivity. The fit excludes precision time transfer and auxiliary orbit measurements.</p>
      <div class="fl-fields">
       <label>Maximum PDOP<input type="number" min="1" max="100" step="any" id="iso-pdop" required></label>
@@ -324,7 +341,8 @@
      </details>
     </fieldset>
     <fieldset id="pc-form" hidden disabled>
-     <legend>Prospective clock and tracking experiment</legend>
+     <legend id="pc-legend">Prospective clock and tracking experiment</legend>
+     <p class="fu-only">These settings apply to the separate AFS reference diagnostics. The joint fit uses the technology inputs above, the random seed below, the orbit correlation and memory, and the active thermal and link harmonics.</p>
      <p>Keep the GRAIL trajectories and observing gaps. Replace the historical timing noise with two simulated clocks and a reciprocal time-transfer link.</p>
      <div class="fl-fields">
       <label>Clock benchmark<select id="pc-profile"></select></label>

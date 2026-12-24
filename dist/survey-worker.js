@@ -1,5 +1,5 @@
 'use strict';
-importScripts('gravity-data.js','gravity.js','astronomy.browser.min.js','lunar.js?v=68','raw-timing.js?v=61','precision.js?v=68','error-study.js?v=68','carrier.js','technology.js?v=68','requirements.js?v=68','isolation.js?v=68','joint-filter.js?v=68','grail-survey.js?v=68');
+importScripts('gravity-data.js','gravity.js','astronomy.browser.min.js','lunar.js?v=69','raw-timing.js?v=61','precision.js?v=69','error-study.js?v=69','carrier.js','technology.js?v=69','fusion.js?v=69','requirements.js?v=69','isolation.js?v=69','joint-filter.js?v=69','grail-survey.js?v=69');
 let index,settings;
 const status=status=>postMessage({status});
 onmessage=async({data})=>{

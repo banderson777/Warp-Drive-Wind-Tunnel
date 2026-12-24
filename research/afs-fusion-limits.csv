@@ -1,0 +1,5 @@
+key,selected,limit_5,status_5,limit_target,status_target
+time_fs,10,49.35820699895511,limit,29.578611501430622,limit
+bias_fs,20,50.27003690992347,limit,37.38855213132325,limit
+laser_mm,50,10000,at least,10000,at least
+rate_um_s,1,1000000,at least,1000000,at least
