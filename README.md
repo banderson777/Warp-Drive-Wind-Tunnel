@@ -2,6 +2,29 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Can existing and emerging technology meet the AFS-only 5σ requirement?
+
+Open [Technology feasibility](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=technology&v=68#afs-tx). Choose clock, orbit and AFS-Q presets or edit eight uncertainty inputs. Run the mission, inspect any eligible window, then save, share or export the study. **Copy design values** sets all eight estimates to the design candidate so you can change one component at a time.
+
+**The evidence reviewed here does not demonstrate a complete system capable of 5σ.** The default combination clears the threshold on 0 of [344 continuous stretches](research/afs-technology-stretches.csv). Even eliminating all clock and orbit errors leaves this receiver model at 2.684σ at best. The strongest design stretch runs from 05:02 to 10:26 UTC on 7 December 2012. Compare its [time series](research/afs-technology-duration.csv), [benchmark substitutions](research/afs-technology-benchmarks.csv) and [individual limits](research/afs-technology-limits.csv).
+
+| Component substituted into the 9.828σ design | Evidence and interpretation | Expected significance |
+|---|---|---:|
+| [DSAC](https://doi.org/10.1038/s41586-021-03571-7) | Inferred short-term flight coefficient of 7 × 10⁻¹³ | 0.00782σ |
+| [DSAC-2](https://science.nasa.gov/wp-content/uploads/2023/11/jpl-poster-2-lits-future.pdf) | JPL concept goal of 1 × 10⁻¹³ at one second | 0.0547σ |
+| [Ytterbium optical clock](https://www.nist.gov/publications/ultra-stable-optical-clock-two-cold-atom-ensembles) | Laboratory short-term coefficient of 6 × 10⁻¹⁷ | 9.801σ |
+| [LRO radio reconstruction](https://www.sciencedirect.com/science/article/abs/pii/S0032063317301435) | Typical 50 cm radial overlap used as an uncertainty proxy | 0.000174σ |
+| Future orbit scenario | Hypothetical 1 mm correlated radial knowledge | 0.0868σ |
+| [AFS-Q tracking model](https://www.politesi.polimi.it/retrieve/1d34bcdd-4b1d-42e4-9aa4-19e5eca1487d/2026_07_Landi_Executive%20Summary.pdf) | Single loop estimate, then an optimistic 60 s average | 0.0490σ and 2.525σ |
+
+Each row changes only the named inputs. The selected combination uses the Yb coefficient, LRO proxy and averaged pilot model together. The one-hour flicker floor, white radial term and two speed uncertainties remain design assumptions. A short-term optical result cannot establish long-term stability in lunar flight. [Lunar laser retroreflectors](https://doi.org/10.3847/PSJ/ae0e0b) can improve reconstruction. Neither orbit adjustments nor [GRACE-FO separation changes](https://gracefo.jpl.nasa.gov/laser-ranging-interferometer/) directly specify absolute lunar radial error. External orbit and clock measurements never enter the fit.
+
+The pilot model uses [LSIS](https://www.nasa.gov/wp-content/uploads/2025/02/lunanet-signal-in-space-recommended-standard-augmented-forward-signal-vol-a.pdf) carrier and chip rates and Landi §3. Code jitter is approximately 0.01 chip. Phase jitter is wavelength divided by 2π times √(2 / 10³·⁹) for 2 Hz bandwidth and 39 dB-Hz. The optimistic case divides both by √3000 for independent 20 ms samples, giving 10.70 mm code and 5.55 µm phase per minute. Filtering typically correlates samples. [NASA signal analysis](https://ntrs.nasa.gov/citations/20260003089) provides waveform context. These estimates are unverified on lunar AFS hardware.
+
+For code and phase variances v and w, the filter uses vw/(v+w) for the combined range and v²/(v+w) for the scaled offset constraint. It recomputes both for every trial with fixed geometry and lock history. The technology forecast uses full covariance propagation. The separate Monte Carlo trials below it test the design candidate. Single-input limits hold the other seven at design values. A high code-only tolerance assumes continued phase lock and known slip resets, and says nothing about acquiring the signal. No scan establishes a flight detection or rules out other receiver designs.
+
+Run `node technology-test.cjs` for unit tests. Pass the directory containing the verified `survey.gz` linked below for the full replay and set `TECH_EXAMPLE` to the desired output prefix for JSON and CSV files. The Playwright test `technology-browser.cjs` uses EDGE and RFURL.
+
 ## What clock, orbit and observation time would AFS need?
 
 Open the [AFS requirements laboratory](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=requirements&v=67#afs-tx). Set the noise reduction factors, coherence cap and desired probability of crossing 5σ. Run the study and inspect the strongest or fastest interval. The graph reports cumulative sensitivity minute by minute. The notebook preserves the study settings and selected window for replay.

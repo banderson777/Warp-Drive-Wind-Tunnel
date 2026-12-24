@@ -25,7 +25,7 @@ function PrecisionView(){
  function fill(p){
   es.fill(p?.effects);kf.fill(p?.filter);cp.fill(p?.carrier);iso.fill(p);rq.fill(p?.requirements);
   $('form').hidden=$('form').disabled=!p;
-  gs('title').textContent=p?.requirements?'Clock, orbit and observation requirements for AFS':p?.isolation?'Can AFS alone isolate time dilation at 5σ?':p?.carrier?'Carrier tracking and multi-satellite ranging':p?.filter?'Joint clock and orbit estimation':p?.effects?'Gravitational time dilation and AFS error budget':p?'Clock and tracking requirements':'GRAIL mission search';
+  gs('title').textContent=p?.requirements?.technology?'Can available technology reach 5σ with AFS alone?':p?.requirements?'Clock, orbit and observation requirements for AFS':p?.isolation?'Can AFS alone isolate time dilation at 5σ?':p?.carrier?'Carrier tracking and multi-satellite ranging':p?.filter?'Joint clock and orbit estimation':p?.effects?'Gravitational time dilation and AFS error budget':p?'Clock and tracking requirements':'GRAIL mission search';
   gs('intro').hidden=!!p;
   gs('run').textContent=p?'Simulate mission':'Search mission';
   gs('drift').parentElement.hidden=!!p;

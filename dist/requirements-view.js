@@ -9,9 +9,11 @@ function RequirementsView(){
  const fields={clock:'1 s clock factor',floor:'1 h floor factor',radial:'Radial factor',speed:'Speed factor',ranging:'Code + phase factor'};
  const labels={adev_1s:'Clock σy · 1 s',adev_1h_floor:'Floor σy · 1 h',radial_mm:'Radial · µm',radial_white_mm:'White radial · µm',speed_um_s:'Speed · µm/s',speed_white_um_s:'White speed · µm/s',code_um:'Code · µm',phase_um:'Phase · µm'};
  for(const [k,t] of Object.entries(fields))Object.assign(add(add($('factors'),'label',t),'input'),{type:'number',step:'any',required:true,min:.001,max:1e6,id:'rq-'+k});
+ const tech=TechnologyView(add,num,table,csv);
  const keys=Object.keys(Requirements.defaults);
  for(const opt of $('power').options){const n=opt.value;opt.value=n;opt.textContent=n+'%';}
  function fill(d){
+  tech.fill(d?.technology);
   document.getElementById('gs-panel').classList.toggle('rq-active',!!d);
   $('options').hidden=$('options').disabled=$('report').hidden=!d;
   $('reference').open=$('reference').firstElementChild.hidden=!d;
@@ -21,7 +23,7 @@ function RequirementsView(){
   for(const name of Requirements.keys)$(name).value=k==='reset'?1:Requirements.defaults[name];
   $('options').dispatchEvent(new Event('input',{bubbles:true}));
  };
- const read=()=>$('options').disabled?{}:{requirements:Object.fromEntries(keys.map(k=>[k,+$(k).value]))};
+ const read=()=>$('options').disabled?{}:{requirements:{...Object.fromEntries(keys.map(k=>[k,+$(k).value])),...tech.read()}};
  function table(parent,titles,rows){
   const box=add(parent,'div');box.className='fl-scroll';
   const t=add(box,'table'),h=add(add(t,'thead'),'tr'),b=add(t,'tbody');
@@ -44,22 +46,24 @@ function RequirementsView(){
   if(m.all.length)button('arcs','All stretches CSV',()=>csv('stretches',m.all));
   button('json','Study JSON',()=>document.getElementById('gs-json').click());
   button('share','Share study',()=>document.getElementById('gs-share').click());
+  if(b?.technology)tech.render(el,b,m,power,button);
   if(m.fastestPower){
    const f=m.fastestPower;
    add(el,'p','Shortest time to '+power+'% power among the tested starts was '+f.first_target_min+' min on '+f.day+' from '+time(f.start)+' UTC. The detailed limits below use the strongest stretch of the selected window.');
    button('fast','Open shortest passing window',()=>choose(f));
   }
   if(!b)return;
+  if(b.technology)add(el,'h4','Design candidate · grouped error reductions');
   const a=b.arc,cards=add(el,'div');cards.className='cp-cards';
   for(const [title,t] of [['Reference',num(a.reference_z)+'σ'],['Candidate',num(a.candidate_z)+'σ'],['Time to expected 5σ',duration(a.first_5min)],['Time to '+power+'% power',duration(a.first_target_min)]])add(add(cards,'div',title),'strong',t);
   add(el,'h4','Signal recovery over uninterrupted observation');
   const box=add(el,'div');box.className='rq-plot';
   const graph=add(box,'canvas');graph.setAttribute('aria-label','Expected signal strength versus elapsed minutes. Inspect a sample with the slider.');
   const key=add(el,'div');key.className='rq-key';
-  for(const t of ['● Candidate','● Reference','● Ideal clocks and orbits','— 5σ and power target'])add(key,'span',t);
+  for(const t of ['● Candidate','● Reference','● Ideal clocks and orbits','— 5σ and power target',...(b.technology?['● Selected combination']:[])])add(key,'span',t);
   const slider=add(el,'input');Object.assign(slider,{id:'rq-cursor',type:'range',min:9,max:a.minutes,value:a.first_target_min??a.minutes,step:1});slider.setAttribute('aria-label','Coherent time in minutes');
   const readout=add(el,'p');readout.id='rq-reading';
-  const max=Math.max(m.target,a.reference_z,a.ideal_z,a.candidate_z)*1.12;
+  const max=Math.max(m.target,a.reference_z,a.ideal_z,a.candidate_z,a.technology_z||0)*1.12;
   draw=()=>{
    const w=graph.clientWidth,h=graph.clientHeight;if(!w)return;
    const ctx=graph.getContext('2d'),dpr=window.devicePixelRatio||1;
@@ -74,13 +78,13 @@ function RequirementsView(){
    ctx.setLineDash([6,4]);ctx.strokeStyle='#ffc17a';
    for(const z of [5,m.target]){ctx.beginPath();ctx.moveTo(48,y(z));ctx.lineTo(w-16,y(z));ctx.stroke();}
    ctx.setLineDash([]);ctx.lineWidth=2;
-   for(const [k,color] of [['ideal_z','#c7a3ff'],['reference_z','#79baff'],['candidate_z','#75f0ca']]){
+   for(const [k,color] of [['ideal_z','#c7a3ff'],['reference_z','#79baff'],['candidate_z','#75f0ca'],...(b.technology?[['technology_z','#ff94cd']]:[])]){
     ctx.strokeStyle=color;ctx.beginPath();
     b.curve.slice(9).forEach((t,i)=>{const at=x(t.elapsed_min);if(i)ctx.lineTo(at,y(t[k]));else ctx.moveTo(at,y(t[k]));});ctx.stroke();
    }
    ctx.fillStyle='#fff';ctx.fillRect(x(r.elapsed_min),10,1,h-38);
    ctx.beginPath();ctx.arc(x(r.elapsed_min),y(r.candidate_z),4,0,2*Math.PI);ctx.fill();
-   readout.textContent=time(r.utc_minute)+' UTC · '+duration(r.elapsed_min)+' · Candidate '+num(r.candidate_z)+'σ · Reference '+num(r.reference_z)+'σ · Ideal clocks and orbits '+num(r.ideal_z)+'σ';
+   readout.textContent=time(r.utc_minute)+' UTC · '+duration(r.elapsed_min)+' · Candidate '+num(r.candidate_z)+'σ · Reference '+num(r.reference_z)+'σ · Ideal clocks and orbits '+num(r.ideal_z)+'σ'+(b.technology?' · Selected '+num(r.technology_z)+'σ':'');
   };
   graph.onclick=e=>{slider.value=Math.round(a.minutes*(e.offsetX-48)/(graph.clientWidth-64));draw();};
   slider.oninput=draw;observer.observe(box);draw();
@@ -106,6 +110,13 @@ function RequirementsView(){
 }
 RequirementsView.findings=(data,txt)=>{
  const m=data.comparison.requirements,n=x=>Number(x.toPrecision(4)),p=data.settings.precision.requirements;
+ if(m.technology&&m.all.length){
+  const t=m.technology;
+  txt('finding',t.meets5+' of '+m.all.length+' stretches reach expected 5σ with the selected technologies');
+  txt('counts',t.meetsPower+' reach '+p.power+'% power. The combination peaks at '+n(t.peak)+'σ. With perfect clocks and orbits the same receiver peaks at '+n(t.ceiling)+'σ.');
+  txt('impact','Synthetic AFS measurements with GRAIL sampling. The separate design candidate reaches expected 5σ in '+m.meets5+' stretches. The detailed comparison opens on its strongest stretch.');
+  return;
+ }
  txt('finding',m.all.length?m.meets5+' of '+m.all.length+' continuous stretches reach expected 5σ':'No continuous AFS clock contrast for at least ten samples');
  txt('counts',m.meetsPower+' reach '+p.power+'% detection probability. The strongest reference stretch reaches '+n(m.peak_reference)+'σ, or '+n(m.peak_ideal)+'σ with ideal clocks and orbits at reference ranging precision.');
  txt('impact',m.fastest5?'The earliest modeled crossing takes '+m.fastest5.first_5min+' min from '+m.fastest5.day+' '+String(Math.floor(m.fastest5.start/60)).padStart(2,'0')+':'+String(m.fastest5.start%60).padStart(2,'0')+' UTC. The values are forecasts for synthetic AFS measurements.':'No tested start reaches expected 5σ. Try improving ranging or reducing radial orbit errors.');

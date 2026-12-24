@@ -2,12 +2,14 @@
 const Requirements=(()=>{
  const node=typeof module==='object',P=node?require('./precision'):Precision,joint=()=>node?require('./joint-filter'):JointFilter;
  const E=node?require('./error-study'):ErrorStudy,C=node?require('./carrier'):Carrier;
+ const technology=()=>node?require('./technology'):Technology;
  const keys=['clock','floor','radial','speed','ranging'];
  const defaults={clock:1,floor:1,radial:150,speed:1,ranging:150,minutes:1440,power:90};
  const normal={50:0,80:.841621234,90:1.281551566,95:1.644853627,99:2.326347874};
  const goal=d=>5+normal[d.power];
  function validate(d){
-  if(!d||Object.keys(d).length!==7||keys.some(k=>!Number.isFinite(d[k])||d[k]<.001||d[k]>1e6)||
+  if(d?.technology!==undefined)technology().validate(d.technology);
+  if(!d||Object.keys(d).length!==(d.technology?8:7)||keys.some(k=>!Number.isFinite(d[k])||d[k]<.001||d[k]>1e6)||
    !Number.isInteger(d.minutes)||d.minutes<10||d.minutes>1440||!Number.isInteger(d.power)||!Object.hasOwn(normal,d.power))throw Error('Check the AFS requirements inputs.');
   return d;
  }
@@ -48,8 +50,8 @@ const Requirements=(()=>{
     m[1]=(t.tdb-start.tdb)/3600;m[2]=m[1]**2;
     for(let j=3;j<m.length;j++)m[j]-=start.model[j];
    }
-   const range=a?{terms:a.terms,mean:a.mean,diff:a.diff,value:a.value==null?null:0,r:(a.r||0)*r2,
-    align:a.align.map(b=>({slot:b.slot,value:0,reset:b.reset||first,r:b.r*r2}))}:null;
+   const range=a?{terms:a.terms,mean:a.mean,diff:a.diff,value:a.value==null?null:0,r:(a.r||0)*(x.rangeVariance??r2),
+    align:a.align.map(b=>({slot:b.slot,value:0,reset:b.reset||first,r:b.r*(x.offsetVariance??r2)}))}:null;
    const v=fn(first,null,false,0,m,range,true);
    z=v.se==null?0:1/v.se;
    if(!Number.isFinite(z))throw Error('The requested precision exceeds numerical resolution.');
@@ -145,12 +147,13 @@ const Requirements=(()=>{
   const arcs=spans(design,d.minutes).map(({from,to})=>{
    const tr=[],z=forecast(env,x,from,to,tr);
    const first=t=>{const i=tr.findIndex(v=>v>=t);return i<0?null:i;};
-   return {from,to,start:design[from].minute,end:design[to-1].minute,minutes:to-from-1,
+   return {...(d.technology?technology().assess(env,{from,to},d.technology,{prepare,forecast,base},target):{}),from,to,start:design[from].minute,end:design[to-1].minute,minutes:to-from-1,
     reference_z:forecast(env,base,from,to),ideal_z:forecast(env,ideal,from,to),candidate_z:z,first_5min:first(5),first_target_min:first(target)};
   });
   const top=arcs.slice().sort((a,b)=>b.candidate_z-a.candidate_z)[0];
   const daily_ideal=forecast(env,ideal,0,design.length),daily_candidate=forecast(env,x,0,design.length);
   const detail=selected&&top?.candidate_z>0?thresholds(env,top):null;
+  if(detail&&d.technology)detail.technology=technology().compare(env,detail,d.technology,{prepare,forecast,base,physical,scales},target);
   return {arcs,daily_ideal,daily_candidate,detail};
  }
  function pool(daily,p){
@@ -158,7 +161,10 @@ const Requirements=(()=>{
   const pooled=k=>Math.sqrt(daily.reduce((s,d)=>s+d.isolation.requirements[k]**2,0));
   const fastest=k=>all.filter(t=>t[k]!=null).sort((a,b)=>a[k]-b[k])[0]||null;
   const peak=k=>all.reduce((v,r)=>Math.max(v,r[k]),0);
-  return {all,fastest5:fastest('first_5min'),fastestPower:fastest('first_target_min'),target:goal(p.requirements),
+  const tech=p.requirements.technology?{technology:{peak:peak('technology_z'),ceiling:peak('receiver_ceiling_z'),
+   meets5:all.filter(x=>x.technology_5min!=null).length,meetsPower:all.filter(x=>x.technology_target_min!=null).length,
+   fastest:fastest('technology_target_min')}}:{};
+  return {...tech,all,fastest5:fastest('first_5min'),fastestPower:fastest('first_target_min'),target:goal(p.requirements),
    reference:physical(p,base),candidate:physical(p,scales(p.requirements)),peak_ideal:peak('ideal_z'),peak_reference:peak('reference_z'),
    meets5:all.filter(r=>r.first_5min!=null).length,meetsPower:all.filter(r=>r.first_target_min!=null).length,
    method:'Expected AFS-only unit gravity scale divided by its formal error. The geometry and detected slips are held fixed. Continuous runs restart at gaps, loss of contrast, arc changes or the coherence cap. Daily pooling assumes independent days. Limits vary one error group at a time.',

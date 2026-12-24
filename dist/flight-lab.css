@@ -53,11 +53,30 @@
 #rq-report .rq-key{display:flex;flex-wrap:wrap;gap:6px 17px;margin:10px 0;color:#75f0ca;font-size:.88rem}
 .rq-key span:nth-child(2){color:#79baff}
 .rq-key span:nth-child(3){color:#c7a3ff}
-.rq-key span:last-child{color:#ffc17a}
+.rq-key span:nth-child(5){color:#ff94cd}
+.rq-key span:nth-child(4){color:#ffc17a}
 #rq-report tbody td:nth-child(3){color:#95f6da;background:#12323f}
 #rq-report tbody tr:nth-child(odd){background:#112338}
 .rq-active #iso-options label:has(#iso-scale){display:none}
-#fl-panel #rq-open{background:#9df1d9;color:#0b2635;border-color:#9df1d9;font-weight:700}
+#tech-options{min-width:0;padding:15px;border:1px solid #729bd6;border-radius:12px;margin-top:15px}
+#tech-options legend,#tech-sources a{color:#a8d4ff;font-weight:650}
+#fl-panel #tech-select,#fl-panel #tech-edit{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-bottom:14px}
+#tech-options details{padding:9px 0}
+#tech-options summary{cursor:pointer;color:#c7e6fe}
+#tech-report{margin-top:15px;padding:clamp(10px,2vw,20px);border-radius:12px;background:#081625;border:1px solid #345271}
+#tech-report h4:first-child{margin-top:0}
+#tech-conclusion{color:#ffe2ac}
+.tech-bars{margin:14px 0}
+.tech-bar{display:grid;grid-template-columns:minmax(210px,1fr) 2fr 96px 80px;gap:12px;align-items:center;font-size:.9rem;padding:8px 0;border-bottom:1px solid #20384d;font-variant-numeric:tabular-nums}
+.tech-bar div{position:relative;line-height:0}
+.tech-bar progress{width:100%;display:block;accent-color:#7ebcff;height:14px}
+.tech-bar i{position:absolute;top:-3px;bottom:-3px;border-left:2px solid #ffca7d}
+.tech-bar strong,.tech-bar small{text-align:right}
+.tech-bar small{color:#ffd299}
+.tech-hit small{color:#91f2d5}
+.tech-hit progress{accent-color:#6be0bd}
+@media(max-width:780px){.tech-bar{grid-template-columns:1fr auto;gap:5px}.tech-bar div{grid-row:2}.tech-bar span{overflow-wrap:anywhere}}
+#fl-panel #tech-open,#fl-panel #rq-open{background:#9df1d9;color:#0b2635;border-color:#9df1d9;font-weight:700}
 #pc-form,#pc-result{margin:12px 0;min-width:0;padding:clamp(10px,1.5vw,20px);border:1px solid #38726e;border-radius:12px;background:#0b1a2c;scroll-margin-top:12px}
 #pc-form .fl-fields{grid-template-columns:1.5fr repeat(4,minmax(0,1fr));margin-bottom:16px}
 #pc-form details{padding-bottom:0}
