@@ -143,6 +143,17 @@ const JointFilter=(()=>{
    if(!afsOnly)update(0,phase,model,noise.r);
    if(range&&range.value!=null)rangeUpdate(range,model);
    const r=T[M-2],ok=T[M-3][M-3]>1e-8&&r[M-2]>1e-7;
+   if(exchange?.separation){
+    // The last two design columns are velocity and gravity, after whitening
+    // and eliminating nuisance terms. Include one independent constraint
+    // on the velocity scale per fit, without reinserting it each minute.
+    const row=T[M-3],a=row[M-3],b=row[M-2],d=r[M-2],s=exchange.separation;
+    const fixed=Math.hypot(b,d),w=s.sigma?1/Math.hypot(1,a*s.sigma):0;
+    const z=Math.hypot(d,w*b),valid=a>1e-8&&z>1e-7;
+    const sensitivity=valid?-a*b*w*w/z:0;
+    return {a,b,d,yv:row[M-1],yg:r[M-1],se:valid?1/z:null,scale:valid?(d*r[M-1]+b*w*w*(row[M-1]-a*s.value))/(z*z):null,
+     free_z:ok?d:0,fixed_z:fixed,correlation:fixed&&a>1e-8?b/fixed:null,sensitivity};
+   }
    return {clock,mean,delta,speed,scale:ok?r[M-1]/r[M-2]:null,se:ok?1/r[M-2]:null,nis,
      multiplier:Math.sqrt((factor[1]+factor[2]+factor[3])/3)};
   }

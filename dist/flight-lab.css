@@ -1,4 +1,9 @@
-#fl-panel #optimize-open,#fl-panel #ot-run{background:#85e8d4;border-color:#85e8d4;color:#092732;font-weight:700}
+#fl-panel #redshift-open,#fl-panel #ot-run{background:#85e8d4;border-color:#85e8d4;color:#092732;font-weight:700}
+#ot-redshift,#ot-contrast{margin:14px 0;border-left:3px solid #79e7cf;background:#0e273b;padding:2px 15px}
+#ot-redshift details,#ot-contrast details{margin:12px 0}
+#ot-redshift a,#ot-confounding{color:#9aefdb}
+#ot-contrast #ot-curve{margin:12px 0}
+#ot-missed-window{max-width:min(450px,100%)}
 #ot-search,#ot-optimized{margin:14px 0}
 #ot-search details,#ot-optimized details{margin:12px 0}
 #ot-search a,#ot-day-read,#ot-choice{color:#93e8d7}

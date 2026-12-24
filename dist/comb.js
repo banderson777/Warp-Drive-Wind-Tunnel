@@ -64,10 +64,12 @@ const Comb=(()=>{
   const O=optical(),v=b.count>=10?O.fit(b,o):{z:0,first5:null,firstTarget:null};
   const cyclic_z=O.stress(b,o,v.z).bias_z;
   const per=v.z&&b.data.some(r=>r.link.delta_K)?v.z*Math.abs(O.fit(b,o,o.model,null,null,0,i=>b.data[i].link.delta_K).scale):0;
-  const thermal_bias_z=per*o.environment.thermal,bias_z=cyclic_z+thermal_bias_z;
-  const margin=(v.z-5)/2-cyclic_z;
+  const velocity_bias_z=o.separation?Math.abs(v.sensitivity||0)*o.separation.bias:0;
+  const thermal_bias_z=per*o.environment.thermal,bias_z=cyclic_z+thermal_bias_z+velocity_bias_z;
+  const margin=(v.z-5)/2-cyclic_z-velocity_bias_z;
   return {expected_z:v.z,first5:v.first5,firstTarget:v.firstTarget,cyclic_z,thermal_bias_z,bias_z,protected_z:Math.max(0,v.z-2*bias_z),
-   thermal_limit_fs_K:margin>=0&&per?margin/per:null,thermal_status:margin<0?'below target':per?'bounded':'insensitive'};
+   thermal_limit_fs_K:margin>=0&&per?margin/per:null,thermal_status:margin<0?'below target':per?'bounded':'insensitive',
+   ...(o.separation?{velocity_bias_z,free_z:v.free_z||0,fixed_z:v.fixed_z||0,correlation:v.correlation??null}:{})};
  }
  function scan(index,geo,o,h,notify=()=>{}){
   const O=optical(),days=new Map(index.days.map(d=>[d.day,d])),arcs=O.windows(index,o);

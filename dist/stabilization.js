@@ -120,7 +120,8 @@ const Stabilization=(()=>{
     histories.push({trial:i+1,seed,mask,name:names[mask],cooling_factor:trial.thermal,radiation_factor:trial.radiation,
      acceleration_factor:trial.acceleration,drive_Hz:p.drive*trial.frequency,transmission:r.transmission,
      samples:r.samples,locks:r.locks,reset_minutes:r.reset_minutes,end_dose_Gy:r.end_dose_Gy,expected_z:r.expected_z,
-     thermal_bias_z:r.thermal_bias_z,cyclic_z:r.cyclic_z,protected_z:r.protected_z,pass:r.protected_z>=target});
+     thermal_bias_z:r.thermal_bias_z,cyclic_z:r.cyclic_z,protected_z:r.protected_z,pass:r.protected_z>=target,
+     ...(o.separation?{velocity_bias_z:r.velocity_bias_z,free_z:r.free_z,correlation:r.correlation}:{})});
    }
   }
   const controls=names.map((name,mask)=>{

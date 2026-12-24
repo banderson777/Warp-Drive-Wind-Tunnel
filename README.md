@@ -2,6 +2,36 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Can better clocks and orbit estimates separate gravitational and kinetic time dilation?
+
+Open the [clock and orbit optimizer](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=redshift&v=74#afs-tx). The model clears the 95% reliability goal in both phases **only with an assumed independent calibration of the velocity term**. This is a sensitivity experiment with simulated optical observations. It does not establish a measured redshift, a working lunar calibration system or optical-only detection across the mission.
+
+The [search](research/redshift-designs.csv) holds the previous optimizer’s selected comb hardware fixed. The selected alternative has fractional clock instability 10⁻¹⁷ at 1 s, a 2 × 10⁻¹⁹ floor at one hour, 10 mm radial uncertainty and 10 µm/s speed uncertainty. A separate, hypothetical measurement constrains the dimensionless velocity-template coefficient to 5% standard uncertainty with a 1% absolute bias bound. Four designs tied on target counts. These values are illustrative design points, not minimum hardware requirements.
+
+| Fit on 2,514 validation cases | Protected 5σ | 95% power target | Simulated 5σ detections |
+|---|---:|---:|---:|
+| Starting clocks and orbits, free velocity | 42.48% | 15.83% | 38.62% |
+| Selected clocks and orbits, free velocity | 44.59% | 17.98% | 40.02% |
+| Selected design with independent calibration | 99.64% | 99.28% | 99.72% |
+
+The [phase results](research/redshift-validation.csv) show lower confidence bounds of 97.86% in the primary phase and 98.21% in the extended phase for exceeding the protected 6.645σ target. The corresponding bounds for simulated detections are 98.29% and 99.28%. Six [intervals](research/redshift-intervals.csv) missed the power target. They last 9–31 minutes. The March 17 reference interval has only seven usable observations. All short intervals remain in the denominator. Use **Inspect a missed target** to examine the failures and download their records.
+
+### Separating the two signals
+
+The filter whitens clock and orbit errors, then eliminates offset, drift, quadratic drift, periodic terms and coupling to range rate. For the residual velocity and gravity columns let the triangular factor have rows (a, b) and (0, d). Their signed correlation is b / hypot(b, d). With both scales free the nominal gravity score is d. With an independent velocity-scale measurement of uncertainty s it becomes √[d² + b²/(1 + a²s²)]. The calibration enters once per interval. In the interface a zero σ explicitly disables calibration. The known-velocity curve shows the limiting case of exact external information.
+
+For example, the [September 14 sweep](research/redshift-calibration.csv) has a residual template correlation of 0.999775. That near-degeneracy explains why calibration matters. The optimizer subtracts twice the summed thermal, cyclic and calibration leakage in significance units to allow opposite biases under the null and signal. The calibration contribution on each side is |ab| × bias / [(1 + a²s²) × nominal score]. The independent coefficient error and the modeled time-varying orbital state errors represent different uncertainties. A flight test would need external information whose calibration and covariance are verified independently of the gravity fit.
+
+### Reproduction and limits
+
+Use two levels for 16 designs or three for 36. Clock endpoints pair short-term stability and clock floor. Orbit endpoints pair radial and speed errors. The third level uses geometric midpoints. Each pair tests the free fit and twice, once and half the chosen scale uncertainty. Set the scale uncertainty to zero for an optical-only search. Ranking favors target crossings, then 5σ crossings, then less reliance on calibration, then summed scores capped one sigma above target. A separate three-level check with seed 740237 and six validation draws per interval chose the same settings.
+
+The default compares one paired search draw per interval and three [fresh validation draws](research/redshift-checks.csv) for each of 838 intervals across [197 survey days](research/redshift-days.csv). Each trial tests the protected score and samples a standard normal residual added to that score for a one-sided 5σ detection. Unresolved fits and zero protected scores count as failures. Under the assumed Gaussian linear model, this samples the standardized fit distribution. It does not empirically verify a 5σ false-alarm probability. The selected-interval replay also simulates the full time series with paired signal and null injections.
+
+For an observed rate p over N cases, the lower bound q solves N × D(p ‖ q) = ln(36 / 0.05), where D is Bernoulli relative entropy. The [exponential bound](https://doi.org/10.1080/01621459.1963.10500830) covers independent draws with different success probabilities. A union bound covers four metrics, three fits and three populations. Passing requires both the target and detection lower bounds to reach the selected goal overall and in each phase. Bounds describe simulation sampling uncertainty for one fixed study. They exclude model errors, tuning across runs and common failures across days. They do not guarantee uninterrupted operation or success in every interval.
+
+For context see the [Galileo redshift test](https://doi.org/10.1103/PhysRevLett.121.231101), [NIST clock measurements](https://www.nist.gov/publications/high-stability-single-ion-clock-55-x-10-19-systematic-uncertainty) and [LRO orbit determination](https://www.sciencedirect.com/science/article/abs/pii/S0032063317301435). Run `node redshift-test.cjs` for offline checks or append the verified survey folder for the full scan. Set `REDSHIFT_EXAMPLE` to an output prefix for JSON and CSVs. The browser test `redshift-browser.cjs` uses EDGE and RFURL.
+
 ## Can one comb design reach 95% reliability over the GRAIL survey?
 
 Open the [mission optimizer](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=optimize&v=73#afs-tx). Both mission phases are included. Adjust the starting and alternate subsystem settings, choose two or three levels per subsystem, and run the search. Select a day to investigate its strongest reference interval, change the interval to examine a weaker one, and save or share the configuration. Downloads include fitted draws, interval results, design rankings, daily summaries and the full study.

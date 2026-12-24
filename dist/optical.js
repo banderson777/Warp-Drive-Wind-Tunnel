@@ -20,13 +20,14 @@ const Optical=(()=>{
  const powers={50:0,80:.841621234,90:1.281551566,95:1.644853627,99:2.326347874};
  const method='Optical-only unit gravity scale. No AFS, laser orbit updates or auxiliary Doppler. Fit velocity, offset, drift, quadratic drift, periodic nuisance terms and range-rate coupling. GRAIL geometry and clock sampling with synthetic optical observations. Per-stretch forecasting under assumed Gaussian errors.';
  function validate(o){
-  if(!o||Object.keys(o).some(k=>!Object.hasOwn(defaults,k)&&!['environment','mitigation','optimization'].includes(k))||!['both','primary','extended'].includes(o.phase)||
+  if(!o||Object.keys(o).some(k=>!Object.hasOwn(defaults,k)&&!['environment','mitigation','optimization','redshift'].includes(k))||!['both','primary','extended'].includes(o.phase)||
    typeof o.model!=='string'||!Object.hasOwn(models,o.model)||!Number.isInteger(o.power)||!Object.hasOwn(powers,o.power)||o.outage>o.period||
    Object.entries(fields).some(([k,[,lo,hi,integer]])=>!Number.isFinite(o[k])||o[k]<lo||o[k]>hi||integer&&!Number.isInteger(o[k])))
    throw Error('Check optical link settings. Blackout cannot exceed its repeat interval.');
   if(Object.hasOwn(o,'environment'))comb().validate(o.environment,o.model);
   if(Object.hasOwn(o,'mitigation'))(node?require('./stabilization'):Stabilization).validate(o);
   if(Object.hasOwn(o,'optimization'))(node?require('./mission-optimizer'):MissionOptimizer).validate(o);
+  if(Object.hasOwn(o,'redshift'))(node?require('./redshift'):Redshift).validate(o);
   return o;
  }
  async function unpack(index,meta,record){
@@ -108,6 +109,10 @@ const Optical=(()=>{
  function fit(b,o,model=o.model,trace=null,draw=null,injection=1,disturbance=null){
   const {variance,decay,n,data}=b;
   const exchange={motion:true,variance:o.bias**2,decay:Math.exp(-1/o.memory)};
+  if(o.separation){
+   const sigma=o.separation.sigma;
+   exchange.separation={sigma,value:draw&&sigma?1+sigma*draw():0};
+  }
   const step=joint().filter(0,variance,decay,n,joint().defaults,1,exchange);
   const x=new Float64Array(12);
   let result,z=0,first5=null,firstTarget=null,seen=0;
@@ -139,10 +144,14 @@ const Optical=(()=>{
    z=seen>=10&&result.se?1/result.se:0;
    if(z>=5&&first5==null)first5=i;
    if(z>=5+powers[o.power]&&firstTarget==null)firstTarget=i;
-   if(trace)trace.push({elapsed_min:i,utc_minute:minute,expected_z:z,white_fs:white,relock,...link});
+   if(trace)trace.push({elapsed_min:i,utc_minute:minute,expected_z:z,white_fs:white,relock,...link,...(o.separation?{
+    gravity_fs:m[9],velocity_fs:m[8],free_z:seen>=10?result.free_z:0,fixed_z:seen>=10?result.fixed_z:0,
+    correlation:seen>=10?result.correlation:null}:{})});
   }
   if(!Number.isFinite(z))throw Error('Cannot resolve these uncertainties.');
-  return {z,se:z?result.se:null,scale:z?result.scale:null,first5,firstTarget};
+  return {z,se:z?result.se:null,scale:z?result.scale:null,first5,firstTarget,...(o.separation?{
+   free_z:seen>=10?result.free_z:0,fixed_z:seen>=10?result.fixed_z:0,correlation:seen>=10?result.correlation:null,
+   qr:seen>=10?result:null,sensitivity:seen>=10?result.sensitivity:0}:{})};
  }
  // Project two 1 fs basis waveforms through the same linear fit. Their
  // Euclidean norm gives the maximum scale leakage over unknown phase.
