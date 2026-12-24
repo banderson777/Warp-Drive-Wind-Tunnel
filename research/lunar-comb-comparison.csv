@@ -1,0 +1,6 @@
+model,name,peak,nominal,meets5,power_hits,family_hits
+baseline,No added stress,14.361685276911128,359,356,161,103
+thermal,Thermal only,14.286984166081776,359,343,158,100
+radiation,Radiation only,14.194918940808314,357,354,161,102
+vibration,Vibration only,14.02856346252556,344,342,159,99
+combined,All three,13.782631314639392,342,328,151,90

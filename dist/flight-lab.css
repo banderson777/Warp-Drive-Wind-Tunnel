@@ -1,4 +1,8 @@
-#fl-panel #ot-open,#fl-panel #ot-run{background:#85e8d4;border-color:#85e8d4;color:#092732;font-weight:700}
+#fl-panel #env-open,#fl-panel #ot-run{background:#85e8d4;border-color:#85e8d4;color:#092732;font-weight:700}
+#ot-comb,#ot-stress{border-left:3px solid #69cbb8;padding:2px 14px;margin:16px 0;background:#0d2438}
+#ot-comb details{margin:12px 0}
+#ot-breakdown tbody tr:last-child,#ot-margin{color:#92e8d6}
+#ot-comb a{color:#9ddfff}
 #ot-panel{margin:18px 0;padding:clamp(12px,2vw,22px);border-radius:14px;border:1px solid #376578;background:#0a1c2e;min-width:0}
 #ot-panel h3,#ot-panel h4{margin:6px 0 12px;color:#e2f2ff}
 #ot-panel small{color:#90f2d9;letter-spacing:.08em}

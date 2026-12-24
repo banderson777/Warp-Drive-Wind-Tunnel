@@ -2,6 +2,30 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Can frequency combs retain 5σ through lunar environmental changes?
+
+Open [Comb environmental tests](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=environment&v=71#afs-tx) and choose either comb receiver. Compare the same 838 intervals in all five environments, inspect a minute trace and adjust the inputs to reflect your terminal. Save, share or export the study. The results are conditional forecasts for synthetic optical measurements on GRAIL trajectories. GRAIL carried no such comb payload.
+
+| Scenario | Expected 5σ | Protected 5σ | Protected 90% power | Protected search threshold |
+|---|---:|---:|---:|---:|
+| No added environmental stress | 359 | 356 | 161 | 103 |
+| Thermal only | 359 | 343 | 158 | 100 |
+| Radiation only | 357 | 354 | 161 | 102 |
+| Vibration only | 344 | 342 | 159 | 99 |
+| Combined | 342 | 328 | 151 | 90 |
+
+The [case comparison](research/lunar-comb-comparison.csv) uses the 300 km projection and link settings below. The strongest [interval](research/lunar-comb-intervals.csv) on 6 December 2012, 17:13–23:13 UTC, retains **13.78σ** with 331 usable [minutes](research/lunar-comb-trace.csv). In its [stress sweep](research/lunar-comb-sweep.csv), multiplying both acceleration levels by 50 reduces the score to 4.68σ. Independently, adding 60 Gy at the assumed loss coefficient eliminates the link. These extremes probe failure modes. They are extrapolations beyond the evidence for flight hardware.
+
+### Environmental inputs and evidence
+
+- **Thermal response.** For both vehicles at 280,129 matched epochs, rotate the Moon-to-Sun vector from Astronomy Engine into the DE421 lunar principal-axis frame. A cylindrical shadow uses a 1737.4 km Moon. Ignore penumbra, terrain and spacecraft attitude. First-order benches cool toward −1 K and −0.8 K in shadow and warm toward zero in sunlight, with a 15-minute time constant. Each continuous record starts at equilibrium. The temperature states persist across fit boundaries and reset after gaps. Multiply the signed B minus A temperature change by 50 fs/K, a fiber-path estimate from [NIST, Fig. 15](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=920254). The experiment also saw excess system drift. Calibrate the residual on complete terminals.
+- **Radiation.** [Chang’e 4](https://doi.org/10.1126/sciadv.aaz1334) measured 13.2 µGy/h in silicon on the lunar surface. Use the equivalent 0.3168 mGy/day only as a reference scale. Elapsed time since the first survey record includes gaps. The assumed net attenuation is 1 dB/Gy. A separate seeded process gives each observed minute a reset probability of 1 − exp(−1/1440), with ten minutes of recovery per event. No events are drawn inside gaps. [ESA ERDURAC](https://www.esa.int/articles/an-erbium-doped-fiber-optical-frequency-comb) demonstrated operation to 1 kGy. Its irradiation test does not specify timing stability, shielding, in-orbit attenuation or event rates.
+- **Vibration.** A repeating 90-minute schedule spends ten minutes at 0.05 g RMS and the remainder at 0.005 g. A hypothetical 100 fs/g effective one-minute response adds 5 or 0.5 fs RMS in quadrature. Above 0.5 g the model drops lock. [NIST’s shaker test](https://tf.boulder.nist.gov/general/pdf/2801.pdf) motivates that test point. Actual tolerance and timing depend on the vibration spectrum, isolation, resonances and servo response.
+
+For each fit, project the differential thermal waveform through the full estimator. Add its absolute scale leakage to the cyclic bound below. Subtract twice the summed bound from nominal significance, clipping at zero. This allows opposite systematic shifts in the signal and null cases. Solve the same linear relation for the largest fs/K consistent with protected 5σ. The chart, first crossings, receiver limits and Gaussian trial pairs show nominal behavior with outages and jitter included. Protected counts use the final fit of each interval. The 7.249σ search threshold covers 272,554 prefixes times five environments in one run. It excludes other receiver choices, reruns and exploratory sweeps. Changing the seed changes pointing and reset history. This single-history calculation cannot establish mission reliability or flight qualification.
+
+Run `node comb-test.cjs` for offline checks. Add the folder containing the verified survey.gz to reproduce the catalog. Set `COMB_EXAMPLE` to a file prefix for CSVs and the full JSON study. Run `node comb-build.cjs <folder>` with the survey and 394 GNV1B files to rebuild the two-bit eclipse masks. The worker checks the mask digest and survey identity. Run `node comb-browser.cjs` with EDGE and RFURL for the browser tests.
+
 ## Could an optical clock link alone measure lunar time dilation?
 
 Open [Lunar optical transfer](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=optical&v=70#afs-tx). Choose a receiver, adjust the clocks and terminal assumptions, then compare technologies. Inspect a stretch, switch between signal strength, power and geometry, and export the study or save it for replay.

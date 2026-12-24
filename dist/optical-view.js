@@ -8,7 +8,6 @@ function OpticalView(){
  const span=a=>a.day+' · '+time(a.start)+'–'+time(a.end)+' UTC';
  const shown=()=>!$('panel').hidden;
  let worker,study,detail,key,seq=0;
- for(const [id,name] of Object.entries(O.models))$('model').append(new Option(name,id));
  for(const [k,[name,min,max,step]] of Object.entries(O.fields)){
   const group=['minutes','trials','seed'].includes(k)?'main':['adev','floor','orbit','speed','white'].includes(k)?'clock':
    ['mw','diameter','divergence','loss','jitter','threshold','doppler','guard'].includes(k)?'optics':'environment';
@@ -16,8 +15,37 @@ function OpticalView(){
   Object.assign(input,{type:'number',id:'ot-'+k,min,max,step:step||'any',required:true});
   input.oninvalid=()=>{if(input.closest('details'))input.closest('details').open=true;};
  }
- function fill(o){for(const k of Object.keys(O.defaults))$(k).value=o[k];}
- function read(){return Object.fromEntries(Object.keys(O.defaults).map(k=>[k,['model','phase'].includes(k)?$(k).value:+$(k).value]));}
+ const metrics={thermal_fs:'Thermal delay · fs',bench_A_K:'Bench A change · K',bench_B_K:'Bench B change · K',
+  shadow_A:'A in shadow · 1 = yes',shadow_B:'B in shadow · 1 = yes',dose_Gy:'Absorbed dose · Gy',loss_dB:'Dose loss · dB',accel_g:'Acceleration · g',jitter_fs:'Vibration noise · fs'};
+ for(const [k,[name,min,max,step]] of Object.entries(Comb.fields)){
+  const group=['swing','ratio','lag','thermal'].includes(k)?'temperature':['initial','daily','loss','upsets','recovery'].includes(k)?'radiation':'vibration';
+  const input=add(add($(group),'label',name),'input');
+  Object.assign(input,{type:'number',id:'ot-env-'+k,min,max,step:step||'any',required:true,disabled:true});
+  input.oninvalid=()=>input.closest('details').open=true;
+ }
+ function fill(o){
+  const env=!!o.environment;
+  $('comb').hidden=$('stress').hidden=$('nominal').hidden=!env;
+  $('control-toggle').hidden=env;
+  txt('heading',env?'Can a frequency comb hold 5σ in lunar orbit?':'Can an optical link isolate gravitational time dilation?');
+  txt('run',env?'Compare environments':'Compare technologies');
+  txt('models',env?'Environment CSV':'Technology CSV');
+  txt('fast',env?'Fastest nominal 5σ':'Fastest to 5σ');
+  $('model').replaceChildren();
+  for(const [k,name] of Object.entries(O.models))if(!env||['comb','quantum'].includes(k))$('model').append(new Option(name,k));
+  for(const k of Object.keys(O.defaults))$(k).value=o[k];
+  for(const k of Object.keys(Comb.fields)){
+   const input=$('env-'+k);input.disabled=!env;input.value=o.environment?.[k]??Comb.defaults[k];
+  }
+  for(const opt of [...$('metric').options])if(metrics[opt.value])opt.remove();
+  if(env)for(const [k,name] of Object.entries(metrics))$('metric').append(new Option(name,k));
+  $('metric').value='expected_z';
+ }
+ function read(){
+  const o=Object.fromEntries(Object.keys(O.defaults).map(k=>[k,['model','phase'].includes(k)?$(k).value:+$(k).value]));
+  if(!$('comb').hidden)o.environment=Object.fromEntries(Object.keys(Comb.fields).map(k=>[k,+$('env-'+k).value]));
+  return o;
+ }
  function table(id,labels,rows){
   const box=$(id);box.replaceChildren();box.className='fl-scroll';
   const t=add(box,'table',''),head=add(add(t,'thead',''),'tr',''),body=add(t,'tbody','');
@@ -35,15 +63,24 @@ function OpticalView(){
   worker.postMessage({opticalKey:key,seq:++seq});
  }
  function render(){
-  const s=study.settings,o=s.optical,p=study.comparison.find(x=>x.model===o.model);
+  const s=study.settings,o=s.optical,p=study.comparison.find(x=>x.model===(o.environment?'combined':o.model));
   $('result').hidden=false;$('cards').replaceChildren();
+  if(o.environment){
+   txt('title',O.models[o.model]+' · '+p.meets5+' of '+study.rows.length+' intervals retain 5σ under combined stress');
+   const base=study.comparison[0],r=study.reasons;
+   for(const [name,value] of [['Peak protected signal',num(p.peak,5)+'σ'],['Without added stress',base.meets5+' at 5σ'],[o.power+'% power',p.power_hits+' intervals'],['Search threshold',p.family_hits+' at '+num(study.family,4)+'σ']])
+    add(add($('cards'),'div',name),'strong',value);
+   table('ranking',['Environment','Peak protected','Nominal 5σ','Protected 5σ',o.power+'% power','Search threshold'],study.comparison.map(r=>[r.name,num(r.peak,5)+'σ',r.nominal,r.meets5,r.power_hits,r.family_hits]));
+   txt('mission',r.locked.toLocaleString()+' usable minutes. Lost to resets · '+r.reset+' / dose loss · '+r.dose+' / vibration · '+r.vibration+' / scheduled gaps, limb, power or Doppler · '+(r.blackout+r.limb+r.power+r.capture)+'. Counts use protected scores except where marked nominal. The search tests '+study.prefixes.toLocaleString()+' durations across five environments. Each run uses one simulated exposure history.');
+  }else{
   txt('title',p.name+' · '+p.meets5+' of '+study.rows.length+' intervals reach expected 5σ');
   for(const [name,value] of [['Peak expected signal',z(p.peak)],[o.power+'% power',p.power_hits+' intervals'],['Search threshold',num(study.family,5)+'σ'],['After cyclic delay test',study.protectedFamily+' at search threshold']])
    add(add($('cards'),'div',name),'strong',value);
   table('ranking',['Projection','Peak','Expected 5σ',o.power+'% power','Search threshold'],study.comparison.map(r=>[r.name,z(r.peak),r.meets5,r.power_hits,r.family_hits]));
   const r=study.reasons;
   txt('mission',r.locked.toLocaleString()+' usable minutes. Lost to scheduled blackout · '+r.blackout.toLocaleString()+' / lunar limb · '+r.limb+' / insufficient power · '+r.power+' / Doppler · '+r.capture+'. The search covers '+study.prefixes.toLocaleString()+' durations across five receiver cases. Counts are sensitivity forecasts.');
-  $('window').replaceChildren(...study.rows.map(a=>new Option(span(a)+' · '+z(a.expected_z),a.key)));
+  }
+  $('window').replaceChildren(...study.rows.map(a=>new Option(span(a)+' · '+(o.environment?num(a.protected_z,5)+'σ protected':z(a.expected_z)),a.key)));
   $('fast').disabled=!study.rows.some(a=>a.first5!=null);
   const a=study.rows.find(r=>r.key===s.focus)||study.rows[0];
   if(a)pick(a);else txt('status','No eligible intervals.');
@@ -55,9 +92,19 @@ function OpticalView(){
   txt('interval',span(a)+' · '+z(a.expected_z)+' · '+a.samples+' samples');
   const delay=key=>a[key]==null?'unreached':a[key]+' min';
   txt('risk','Expected 5σ · '+delay('first5')+' / '+o.power+'% power · '+delay('firstTarget')+'. The '+o.systematic+' fs cyclic error can shift this fit by up to '+num(a.bias_z)+'σ. Allowing opposite shifts under signal and null leaves '+num(a.protected_z)+'σ of separation.');
+  if(o.environment){
+   txt('interval',span(a)+' · '+num(a.protected_z,5)+'σ protected · '+a.samples+' samples');
+   txt('risk','Nominal 5σ · '+delay('first5')+' / '+o.power+'% power · '+delay('firstTarget')+'. Thermal leakage is bounded by '+num(a.thermal_bias_z)+'σ and cyclic leakage by '+num(a.cyclic_z)+'σ. We subtract twice their sum from the nominal '+num(a.expected_z)+'σ to allow opposite shifts under signal and null.');
+   table('breakdown',['Environment','Usable samples','Nominal','Protected'],detail.controls.map(r=>[r.name,r.samples,z(r.z),num(r.protected_z,5)+'σ']));
+   const mark=x=>num(x,5)+'σ '+(x>=5?'· pass':'· below');
+   table('sweep-table',['Factor','Cooling','Vibration','Extra dose','Dose effect'],detail.sweep.map(r=>[r.factor+'×',mark(r.thermal_protected_z),mark(r.vibration_protected_z),r.extra_Gy+' Gy',mark(r.dose_protected_z)]));
+   const limit=a.thermal_status==='bounded'?'For protected 5σ, keep the residual coefficient at or below '+num(a.thermal_limit_fs_K,5)+' fs/K.':a.thermal_status==='insensitive'?'No differential thermal projection in this interval.':'Even perfect temperature compensation falls short of 5σ in this interval.';
+   txt('margin',limit+' Current setting · '+o.environment.thermal+' fs/K. End dose · '+num(a.end_dose_Gy)+' Gy. Link acquisitions · '+a.locks+'.');
+  }
   const bound=(v,r)=>v==null?'Unreachable':(v===r.cap?'≥ ':'')+num(v,5);
   table('bounds',['One uncertainty at a time','5σ limit',o.power+'% limit'],detail.limits.map(r=>[O.fields[r.key][0],bound(r.limit5,r),bound(r.limitPower,r)]));
   txt('pairs',detail.trials.length?detail.hits+' of '+detail.trials.length+' gravity injections crossed 5σ. Paired null crossings · '+detail.nulls+'. Trials hold the pointing realization fixed and omit the separate cyclic stress. They cannot validate a 5σ false-alarm rate.':'Insufficient independent optical data for a fit. Try reducing losses or extending the observation.');
+  if(o.environment&&detail.trials.length)txt('pairs',detail.hits+' of '+detail.trials.length+' nominal injections crossed 5σ. Null crossings · '+detail.nulls+'. Trials hold the exposure and pointing fixed, omit bounded delays and cannot establish a 5σ false-alarm rate.');
   table('controls',['Configuration','Usable samples','Expected signal'],detail.controls.map(r=>[r.name,r.samples,z(r.z)]));
   $('pairs-csv').disabled=!detail.trials.length;
   $('cursor').max=a.minutes;$('cursor').value=a.firstTarget??a.minutes;draw();
@@ -68,7 +115,7 @@ function OpticalView(){
   try{GrailSurvey.validate(settings);}catch(e){txt('status',e.message);return;}
   $('stop').hidden=false;$('run').disabled=true;
   txt('status','Preparing optical replay…');
-  const w=worker=new Worker('survey-worker.js?v=70');
+  const w=worker=new Worker('survey-worker.js?v=71');
   const fail=t=>{if(w===worker){clear();txt('status',t);}};
   w.onerror=e=>fail(e.message||'Optical worker stopped.');
   w.onmessage=({data})=>{
@@ -82,7 +129,7 @@ function OpticalView(){
  }
  $('form').oninput=()=>{clear();txt('status','Settings changed. Compare again to update the study.');};
  $('form').onsubmit=e=>{e.preventDefault();open({version:1,optical:read()});};
- $('reset').onclick=()=>open({version:1,optical:O.defaults});
+ $('reset').onclick=()=>open({version:1,optical:$('comb').hidden?O.defaults:{...O.defaults,environment:Comb.defaults}});
  $('stop').onclick=()=>{clear();txt('status','Study stopped.');};
  $('window').onchange=()=>pick(study.rows.find(a=>a.key===$('window').value));
  $('best').onclick=()=>pick(study.rows[0]);
@@ -113,7 +160,7 @@ function OpticalView(){
   rows.forEach((r,i)=>i?ctx.lineTo(x(i),y(r[k])):ctx.moveTo(x(i),y(r[k])));ctx.stroke();
   const i=+$('cursor').value,r=rows[i];
   ctx.fillStyle='white';ctx.fillRect(x(i),10,1,h-35);ctx.beginPath();ctx.arc(x(i),y(r[k]),4,0,Math.PI*2);ctx.fill();
-  txt('reading',time(r.utc_minute)+' UTC · '+i+' min · '+r.reason+' · '+z(r.expected_z)+' · '+r.range_km+' km · '+num(r.range_rate_m_s)+' m/s · '+num(r.doppler_MHz)+' MHz · '+num(r.received_pW)+' pW · '+r.clearance_km+' km clearance');
+  txt('reading',time(r.utc_minute)+' UTC · '+i+' min · '+r.reason+' · '+z(r.expected_z)+' · '+r.range_km+' km · '+num(r.range_rate_m_s)+' m/s · '+num(r.doppler_MHz)+' MHz · '+num(r.received_pW)+' pW · '+r.clearance_km+' km clearance'+(metrics[k]?' · '+metrics[k]+' = '+num(r[k],6):''));
  }
  $('cursor').oninput=$('metric').onchange=draw;
  $('chart').onclick=e=>{$('cursor').value=Math.round((e.offsetX-59)*detail.selected.minutes/(e.currentTarget.clientWidth-73));draw();};
@@ -121,17 +168,17 @@ function OpticalView(){
  const config=()=>({...study.settings,focus:key});
  function csv(name,rows){
   const fields=Object.keys(rows[0]);
-  EHTView.download('optical-'+name+'.csv',[fields.join(','),...rows.map(r=>fields.map(k=>r[k]).join(','))].join('\r\n'),'text/csv');
+  EHTView.download((study.settings.optical.environment?'comb-':'optical-')+name+'.csv',[fields.join(','),...rows.map(r=>fields.map(k=>r[k]).join(','))].join('\r\n'),'text/csv');
  }
  $('arcs').onclick=()=>csv('intervals',study.rows);
  $('models').onclick=()=>csv('comparison',study.comparison);
  $('pairs-csv').onclick=()=>csv('trials',detail.trials);
  $('cases').onclick=()=>csv('controls',detail.controls);
- for(const k of ['trace','limits'])$(k).onclick=()=>csv(k,detail[k]);
+ for(const k of ['trace','limits','sweep'])$(k).onclick=()=>csv(k,detail[k]);
  $('json').onclick=()=>EHTView.download('optical-study.json',JSON.stringify({...study,settings:config(),detail}),'application/json');
  $('save').onclick=()=>document.getElementById('tx-save').click();
  $('share').onclick=()=>{if(!Accounts.data||!Accounts.share)return txt('status','Sign in to share or download the study JSON.');document.getElementById('tx-share').click();};
  return {open,shown,hide(){clear();$('panel').hidden=true;},
   snapshot:()=>study&&shown()?{survey:config()}:{},
-  summary:()=>shown()&&study?'Optical transfer · '+O.models[study.settings.optical.model]+' · '+study.rows.length+' intervals':''};
+  summary:()=>shown()&&study?(study.settings.optical.environment?'Comb environment · '+study.protected5+' protected at 5σ · ':'Optical transfer · ')+O.models[study.settings.optical.model]+' · '+study.rows.length+' intervals':''};
 }

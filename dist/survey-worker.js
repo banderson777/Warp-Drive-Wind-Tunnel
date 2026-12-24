@@ -1,6 +1,6 @@
 'use strict';
-importScripts('gravity-data.js','gravity.js','astronomy.browser.min.js','lunar.js?v=70','raw-timing.js?v=61','precision.js?v=70','error-study.js?v=70','carrier.js','technology.js?v=70','optical.js?v=70','fusion.js?v=70','requirements.js?v=70','isolation.js?v=70','joint-filter.js?v=70','grail-survey.js?v=70');
-let index,settings,geometry,study;
+importScripts('gravity-data.js','gravity.js','astronomy.browser.min.js','lunar.js?v=70','raw-timing.js?v=61','precision.js?v=70','error-study.js?v=70','carrier.js','technology.js?v=70','comb.js?v=71','optical.js?v=71','fusion.js?v=70','requirements.js?v=70','isolation.js?v=70','joint-filter.js?v=70','grail-survey.js?v=70');
+let index,settings,geometry,study,exposure;
 const status=status=>postMessage({status});
 onmessage=async({data})=>{
  try{
@@ -8,7 +8,7 @@ onmessage=async({data})=>{
    const arc=study.rows.find(x=>x.key===data.opticalKey);
    if(!arc)throw Error('This optical interval is unavailable.');
    const day=index.days.find(d=>d.day===arc.day);
-   postMessage({selection:Optical.inspect(day,arc,geometry,settings.optical),seq:data.seq});return;
+   postMessage({selection:Optical.inspect(day,arc,geometry,settings.optical,exposure),seq:data.seq});return;
   }
   if(data.window){
    postMessage({detail:GrailSurvey.inspect(index,settings,data.window),seq:data.seq});return;
@@ -29,7 +29,10 @@ onmessage=async({data})=>{
   if(p.optical){
    status('Verifying the GRAIL-A and GRAIL-B optical geometry…');
    geometry=await Optical.unpack(index,m,await (await fetch('optical-geometry.json?v=70')).json());
-   study=Optical.scan(index,geometry,p.optical,status);
+   if(p.optical.environment){
+    exposure=await Comb.prepare(index,m,await (await fetch('comb-shadow.json?v=71')).json(),p.optical);
+    study=Comb.scan(index,geometry,p.optical,exposure,status);
+   }else study=Optical.scan(index,geometry,p.optical,status);
    postMessage({study:{...study,settings:{...settings,geometry:Optical.geometryId}}});return;
   }
   postMessage({result:GrailSurvey.search(index,settings,status)});
