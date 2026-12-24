@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="afs-cable.css">
 <link rel="stylesheet" href="afs-mission.css">
 <link rel="stylesheet" href="afs-corridor.css">
-<link rel="stylesheet" href="flight-lab.css?v=71">
+<link rel="stylesheet" href="flight-lab.css?v=72">
 <script defer src="equations.js"></script>
 <script defer src="tensor.js"></script>
 <script defer src="metrics.js"></script>
@@ -124,9 +124,10 @@
 <script defer src="carrier-view.js"></script>
 <script defer src="technology.js?v=70"></script>
 <script defer src="technology-view.js?v=70"></script>
-<script defer src="comb.js?v=71"></script>
-<script defer src="optical.js?v=71"></script>
-<script defer src="optical-view.js?v=71"></script>
+<script defer src="stabilization.js?v=72"></script>
+<script defer src="comb.js?v=72"></script>
+<script defer src="optical.js?v=72"></script>
+<script defer src="optical-view.js?v=72"></script>
 <script defer src="fusion.js?v=70"></script>
 <script defer src="fusion-view.js?v=70"></script>
 <script defer src="requirements.js?v=70"></script>
@@ -139,7 +140,7 @@
 <script defer src="precision-view.js?v=70"></script>
 <script defer src="grail-survey.js?v=70"></script>
 <script defer src="survey-view.js?v=70"></script>
-<script defer src="flight-view.js?v=71"></script>
+<script defer src="flight-view.js?v=72"></script>
 <script defer src="afs-cable-view.js?v=61"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="lab-optics.js"></script>
@@ -269,7 +270,7 @@
  <section id="fl-panel" hidden aria-labelledby="fl-title">
   <div class="hb-row"><div><small>NASA PDS &nbsp; / &nbsp; JPL NAIF</small><h2 id="fl-title">Flight data comparison</h2></div><button id="fl-close">Close</button></div>
   <p>Predict a lunar orbit from an archived state. Test how much the Moon's uneven gravity changes the fit to tracking data and reconstructed trajectories.</p>
-  <div class="hb-actions"><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
+  <div class="hb-actions"><button id="mit-open">Comb stabilization</button><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
   <section id="ot-panel" hidden>
    <div class="hb-row"><div><small>OPTICAL TIME TRANSFER · GRAIL A / B</small><h3 id="ot-heading">Can an optical link isolate gravitational time dilation?</h3></div><span>Independent 5σ test</span></div>
    <p>Replay the separation and relative motion of the GRAIL spacecraft with a simulated two-way optical link. The fit uses no AFS observations or auxiliary orbit updates. Published measurements inform the models. Neither spacecraft flew these optical terminals.</p>
@@ -279,8 +280,25 @@
      <label>GRAIL data<select id="ot-phase"><option value="both">Both mission phases</option><option value="primary">Primary phase</option><option value="extended">Extended phase</option></select></label>
      <label>Detection probability<select id="ot-power"><option value="50">50%</option><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option><option value="99">99%</option></select></label>
     </div>
+    <section id="ot-mit" hidden>
+     <p>Run the same orbit with and without mitigation. Then test all eight combinations against the same simulated exposures. The default example was chosen near the 90% power threshold in the earlier survey.</p>
+     <div class="fl-fields" id="ot-confidence"></div>
+     <details><summary>Active thermal stabilization</summary><div class="fl-fields" id="ot-regulation"></div>
+      <p>Cancel a fraction of each bench’s temperature excursion, up to the control limit. Independent controller noise on each bench adds minute-scale timing uncertainty. <a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=920254" target="_blank" rel="noopener">NIST’s controlled enclosures</a> motivate the tenfold reduction. Their thermistor readings are a proxy for the noise assumption.</p>
+     </details>
+     <details><summary>Radiation shielding</summary><div class="fl-fields" id="ot-shield"></div>
+      <p>Set the remaining fractions of new dose and upset rate separately. Shielding cannot reverse prior dose. Values above 100% allow adverse cases. Use transport calculations and device tests to replace these illustrative fractions. See <a href="https://www.nasa.gov/smallsat-institute/sst-soa/structures-materials-and-mechanisms/" target="_blank" rel="noopener">NASA’s shielding guidance</a>.</p>
+     </details>
+     <details><summary>Vibration isolation</summary><div class="fl-fields" id="ot-isolator"></div>
+      <p>One damped mount transmits acceleration to the bench at a single driving frequency. A drive near resonance can amplify motion and break lock. A flight design needs the measured vibration spectrum and transfer function. See <a href="https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/19160715.pdf" target="_blank" rel="noopener">NASA’s CubeSat dynamics reference</a>.</p>
+     </details>
+     <details><summary>What counts as reliable?</summary>
+      <p>Each history independently varies the amplitudes of cooling, radiation, acceleration and driving frequency uniformly over the selected range. Radiation scales both new dose and resets. All configurations share the same exposure draws, pointing errors and potential reset events. The orbit and clock model stay fixed.</p>
+      <p>A history passes when the final protected score reaches 5σ plus the margin for the selected detection probability. Choose 50% for a bare 5σ target. We require the one-sided 95% lower confidence bound to reach your reliability goal. Exact binomial bounds cover eight configurations together for one fixed interval and target. They exclude other intervals and retuning. These forecasts cannot establish uninterrupted lock or flight reliability.</p>
+     </details>
+    </section>
     <section id="ot-comb" hidden>
-     <p>Compare the same orbit with each stress applied separately and together. The protected score allows thermal and cyclic delay errors to mask gravity or mimic it in the null test. Adjust the assumptions below to match your hardware.</p>
+     <p id="ot-comb-note">Compare the same orbit with each stress applied separately and together. The protected score allows thermal and cyclic delay errors to mask gravity or mimic it in the null test. Adjust the assumptions below to match your hardware.</p>
      <details><summary>Thermal response through lunar eclipses</summary><div class="fl-fields" id="ot-temperature"></div>
       <p>GRAIL positions and the Sun direction set each eclipse. Two simulated benches cool toward the selected targets in shadow and return toward zero in sunlight. The residual delay equals the B minus A temperature change times the sensitivity.</p>
      </details>
@@ -315,6 +333,14 @@
     <div class="hb-row"><label>Inspect an interval · UTC<select id="ot-window"></select></label><div class="hb-actions"><button id="ot-best">Strongest interval</button><button id="ot-fast">Fastest to 5σ</button></div></div>
     <div id="ot-detail" hidden>
      <h4 id="ot-interval"></h4>
+     <section id="ot-reliability" hidden>
+      <h4 id="ot-verdict"></h4>
+      <div id="ot-bars"></div><p id="ot-confidence-note"></p>
+      <div id="ot-outcomes"></div>
+      <p id="ot-performance"></p>
+      <div class="hb-actions"><button id="ot-confirm">Check 512 histories · seed 724816</button><button id="ot-history-csv">Paired histories CSV</button><button id="ot-summary-csv">Reliability CSV</button></div>
+      <h4>Reference history with all three mitigations</h4>
+     </section>
      <div class="hb-row"><div class="ot-key"><span>● Expected signal</span><span>● 5σ</span><span>● Search threshold</span><span>▥ Link unavailable</span></div>
       <label>Chart<select id="ot-metric"><option value="expected_z">Gravity sensitivity · σ</option><option value="received_pW">Received power · pW</option><option value="range_km">Separation · km</option><option value="range_rate_m_s">Range rate · m/s</option><option value="doppler_MHz">Doppler · MHz</option><option value="clearance_km">Limb clearance · km</option></select></label>
      </div>
@@ -342,7 +368,7 @@
     <p><b>Emerging combs.</b> <a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=935946" target="_blank" rel="noopener">NIST’s terrestrial tests</a> report a 300 km link and low-turbulence performance. The 300 km scenario uses the larger of 1.6/√60 and 0.246/√(60P) fs, plus 0.32 fs in quadrature. The low-noise case uses the power term and 0.035 fs. P is received power in pW. These time-deviation values are proxies for white measurement error. They do not specify a flight noise spectrum.</p>
     <p><b>Motion and clocks.</b> The model fits a free coupling to range rate and adds white error equal to absolute range rate times residual sample mismatch divided by twice light speed. Review <a href="https://www.nist.gov/publications/femtosecond-optical-two-way-time-frequency-transfer-presence-motion" target="_blank" rel="noopener">moving-link experiments</a>, a <a href="https://arxiv.org/abs/2611.19263" target="_blank" rel="noopener">simulated Doppler preprint</a> and the <a href="https://www.nist.gov/publications/ultra-stable-optical-clock-two-cold-atom-ensembles" target="_blank" rel="noopener">Yb clock benchmark</a>. The one-hour floor and spacecraft error budgets are assumptions.</p>
     <p><b>Lunar environment.</b> The <a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/" target="_blank" rel="noopener">GRAIL navigation archive</a> supplies both trajectories. A 1737.4 km sphere plus a clearance margin approximates the limb. The model omits detailed terrain, Sun exclusion and thermal-vacuum validation. The comb environmental study adds simulated eclipse cooling, accumulated dose, interruptions and vibration. <a href="https://www.nasa.gov/mission/lunar-laser-communications-demonstration-llcd/" target="_blank" rel="noopener">NASA’s lunar laser communications demonstration</a> established communications capability. It did not validate these two-way timing models.</p>
-    <p><b>Inference.</b> The fit estimates gravity with velocity, offset, drift, quadratic drift, range-rate coupling and periodic thermal and link terms free. No independent tracking updates enter the filter. Data gaps and clock-arc changes restart the fit. At least ten optical samples are needed. Intervals are nonoverlapping within each UTC day. The one-sided 5σ threshold has 50% power at a mean of 5σ. The search threshold conservatively counts all eligible prefixes and five cases for this run. It excludes later changes to settings.</p>
+    <p><b>Inference.</b> The fit estimates gravity with velocity, offset, drift, quadratic drift, range-rate coupling and periodic thermal and link terms free. No independent tracking updates enter the filter. Data gaps and clock-arc changes restart the fit. At least ten optical samples are needed. Intervals are nonoverlapping within each UTC day. The one-sided 5σ threshold has 50% power at a mean of 5σ. The search threshold conservatively counts all eligible prefixes and the cases in the mission comparison for this run. It excludes later changes to settings.</p>
    </details>
   </section>
   <div id="gs-panel" hidden>

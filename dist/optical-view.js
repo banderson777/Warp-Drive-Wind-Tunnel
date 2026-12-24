@@ -7,7 +7,7 @@ function OpticalView(){
  const z=x=>x?num(x,5)+'σ':'Unresolved';
  const span=a=>a.day+' · '+time(a.start)+'–'+time(a.end)+' UTC';
  const shown=()=>!$('panel').hidden;
- let worker,study,detail,key,seq=0;
+ let worker,study,detail,key,retained,seq=0;
  for(const [k,[name,min,max,step]] of Object.entries(O.fields)){
   const group=['minutes','trials','seed'].includes(k)?'main':['adev','floor','orbit','speed','white'].includes(k)?'clock':
    ['mw','diameter','divergence','loss','jitter','threshold','doppler','guard'].includes(k)?'optics':'environment';
@@ -23,6 +23,14 @@ function OpticalView(){
   Object.assign(input,{type:'number',id:'ot-env-'+k,min,max,step:step||'any',required:true,disabled:true});
   input.oninvalid=()=>input.closest('details').open=true;
  }
+ const M=Stabilization;
+ const extraMetrics={before_thermal_fs:'Uncontrolled delay · fs',before_g:'Base acceleration · g',before_dose_Gy:'Unshielded dose · Gy',control_fs:'Control noise · fs'};
+ for(const [k,[name,min,max,step]] of Object.entries(M.fields)){
+  const group=['histories','reliability','spread'].includes(k)?'confidence':['correction','authority','noise'].includes(k)?'regulation':['dose','events'].includes(k)?'shield':'isolator';
+  const input=add(add($(group),'label',name),'input');
+  Object.assign(input,{type:'number',id:'ot-mit-'+k,min,max,step:step||'any',required:true,disabled:true});
+  input.oninvalid=()=>{if(input.closest('details'))input.closest('details').open=true;};
+ }
  function fill(o){
   const env=!!o.environment;
   $('comb').hidden=$('stress').hidden=$('nominal').hidden=!env;
@@ -31,19 +39,32 @@ function OpticalView(){
   txt('run',env?'Compare environments':'Compare technologies');
   txt('models',env?'Environment CSV':'Technology CSV');
   txt('fast',env?'Fastest nominal 5σ':'Fastest to 5σ');
+  const mit=!!o.mitigation;
+  $('mit').hidden=$('reliability').hidden=!mit;
+  $('comb-note').hidden=mit;$('stress').hidden=!env||mit;
+  $('cases').hidden=mit;
+  if(mit){
+   txt('heading','Can stabilization make 5σ detection reliable?');
+   txt('run','Compare mitigations');txt('models','Mission comparison CSV');
+  }
+  for(const k of Object.keys(M.fields)){
+   const input=$('mit-'+k);input.disabled=!mit;input.value=o.mitigation?.[k]??M.defaults[k];
+  }
   $('model').replaceChildren();
   for(const [k,name] of Object.entries(O.models))if(!env||['comb','quantum'].includes(k))$('model').append(new Option(name,k));
   for(const k of Object.keys(O.defaults))$(k).value=o[k];
   for(const k of Object.keys(Comb.fields)){
    const input=$('env-'+k);input.disabled=!env;input.value=o.environment?.[k]??Comb.defaults[k];
   }
-  for(const opt of [...$('metric').options])if(metrics[opt.value])opt.remove();
+  for(const opt of [...$('metric').options])if(metrics[opt.value]||extraMetrics[opt.value])opt.remove();
   if(env)for(const [k,name] of Object.entries(metrics))$('metric').append(new Option(name,k));
+  if(mit)for(const [k,name] of Object.entries(extraMetrics))$('metric').append(new Option(name,k));
   $('metric').value='expected_z';
  }
  function read(){
   const o=Object.fromEntries(Object.keys(O.defaults).map(k=>[k,['model','phase'].includes(k)?$(k).value:+$(k).value]));
   if(!$('comb').hidden)o.environment=Object.fromEntries(Object.keys(Comb.fields).map(k=>[k,+$('env-'+k).value]));
+  if(!$('mit').hidden)o.mitigation=Object.fromEntries(Object.keys(M.fields).map(k=>[k,+$('mit-'+k).value]));
   return o;
  }
  function table(id,labels,rows){
@@ -58,14 +79,25 @@ function OpticalView(){
  }
  function pick(arc){
   if(!arc)return;
-  detail=null;key=arc.key;$('window').value=key;$('detail').hidden=true;
+  detail=null;retained=key=arc.key;$('window').value=key;$('detail').hidden=true;
+  if(study.settings.optical.mitigation){
+   $('stop').hidden=false;
+   for(const k of ['window','fast','best'])$(k).disabled=true;
+  }
   txt('status','Solving timing limits and replaying paired trials…');
   worker.postMessage({opticalKey:key,seq:++seq});
  }
  function render(){
   const s=study.settings,o=s.optical,p=study.comparison.find(x=>x.model===(o.environment?'combined':o.model));
   $('result').hidden=false;$('cards').replaceChildren();
-  if(o.environment){
+  if(o.mitigation){
+   const [raw,all]=study.comparison;
+   txt('title',O.models[o.model]+' · '+all.meets5+' of '+study.rows.length+' intervals retain 5σ with mitigation');
+   for(const [name,value] of [['Without mitigation',raw.meets5+' at 5σ'],['Intervals gained',study.gained],['Intervals lost',study.lost],['Peak protected',num(all.peak,5)+'σ']])
+    add(add($('cards'),'div',name),'strong',value);
+   table('ranking',['Mission comparison','Peak protected','Protected 5σ',o.power+'% power','Search threshold'],study.comparison.map(r=>[r.name,num(r.peak,5)+'σ',r.meets5,r.power_hits,r.family_hits]));
+   txt('mission','One reference history across the mission. The '+num(study.family,5)+'σ search threshold covers '+study.prefixes.toLocaleString()+' durations and two configurations. Select an interval to test its reliability across repeated histories.');
+  }else if(o.environment){
    txt('title',O.models[o.model]+' · '+p.meets5+' of '+study.rows.length+' intervals retain 5σ under combined stress');
    const base=study.comparison[0],r=study.reasons;
    for(const [name,value] of [['Peak protected signal',num(p.peak,5)+'σ'],['Without added stress',base.meets5+' at 5σ'],[o.power+'% power',p.power_hits+' intervals'],['Search threshold',p.family_hits+' at '+num(study.family,4)+'σ']])
@@ -81,13 +113,30 @@ function OpticalView(){
   txt('mission',r.locked.toLocaleString()+' usable minutes. Lost to scheduled blackout · '+r.blackout.toLocaleString()+' / lunar limb · '+r.limb+' / insufficient power · '+r.power+' / Doppler · '+r.capture+'. The search covers '+study.prefixes.toLocaleString()+' durations across five receiver cases. Counts are sensitivity forecasts.');
   }
   $('window').replaceChildren(...study.rows.map(a=>new Option(span(a)+' · '+(o.environment?num(a.protected_z,5)+'σ protected':z(a.expected_z)),a.key)));
-  $('fast').disabled=!study.rows.some(a=>a.first5!=null);
-  const a=study.rows.find(r=>r.key===s.focus)||study.rows[0];
+  $('window').disabled=$('best').disabled=false;$('fast').disabled=!study.rows.some(a=>a.first5!=null);
+  const a=study.rows.find(r=>r.key===(s.focus||(o.mitigation&&M.example)))||study.rows[0];
   if(a)pick(a);else txt('status','No eligible intervals.');
+ }
+ function reliability(a,o){
+  const p=o.mitigation,raw=detail.controls[0],all=detail.controls[7],pct=x=>(100*x).toFixed(2)+'%';
+  $('confirm').disabled=o.seed===724816&&p.histories===512;
+  const goal=p.reliability+'% reliability';
+  txt('verdict','All three · '+(all.meets_goal?goal+' supported':goal+' not established'));
+  $('bars').replaceChildren();
+  for(const r of [raw,all]){
+   const row=add($('bars'),'div',r.name),bar=add(row,'span','');
+   add(bar,'i','').style.width=pct(r.lower95);
+   add(bar,'b','').style.left=p.reliability+'%';
+   add(row,'strong',pct(r.lower95));
+  }
+  txt('confidence-note','Bars show the 95% lower confidence bounds. Gold marks your goal. With all three, '+all.hits+' of '+all.n+' histories ('+pct(all.observed)+') reached '+num(study.target,5)+'σ for '+o.power+'% detection power. '+(M.lower(all.n,all.n)<p.reliability/100?'Even a perfect run needs more histories to support this goal.':'The bounds cover eight configurations for this interval and power setting.'));
+  table('outcomes',['Mitigation','Median σ','5th percentile σ','At 5σ','At target','Lower bound','Goal'],detail.controls.map(r=>[r.name,num(r.median_z),num(r.p05_z),r.meets5,r.hits+' / '+r.n,pct(r.lower95),r.meets_goal?'Met':'Unproven']));
+  txt('performance','Compared with no mitigation, '+all.gained+' histories gained the target and '+all.lost+' lost it. Reference score · '+num(a.before_z)+'σ → '+num(a.protected_z)+'σ. Dose · '+num(a.before_dose_Gy)+' → '+num(a.end_dose_Gy)+' Gy. Reset minutes · '+a.before_resets+' → '+a.reset_minutes+'. Mount transmission · '+num(a.transmission)+'×.'+(a.transmission>1?' The mount amplifies vibration at this frequency.':''));
  }
  function showDetail(){
   const a=detail.selected,o=study.settings.optical;
   $('detail').hidden=false;
+  $('stop').hidden=true;$('window').disabled=$('best').disabled=false;$('fast').disabled=!study.rows.some(a=>a.first5!=null);
   txt('status','Completed · '+study.rows.length+' intervals');
   txt('interval',span(a)+' · '+z(a.expected_z)+' · '+a.samples+' samples');
   const delay=key=>a[key]==null?'unreached':a[key]+' min';
@@ -95,11 +144,14 @@ function OpticalView(){
   if(o.environment){
    txt('interval',span(a)+' · '+num(a.protected_z,5)+'σ protected · '+a.samples+' samples');
    txt('risk','Nominal 5σ · '+delay('first5')+' / '+o.power+'% power · '+delay('firstTarget')+'. Thermal leakage is bounded by '+num(a.thermal_bias_z)+'σ and cyclic leakage by '+num(a.cyclic_z)+'σ. We subtract twice their sum from the nominal '+num(a.expected_z)+'σ to allow opposite shifts under signal and null.');
+   if(o.mitigation)reliability(a,o);
+   else{
    table('breakdown',['Environment','Usable samples','Nominal','Protected'],detail.controls.map(r=>[r.name,r.samples,z(r.z),num(r.protected_z,5)+'σ']));
    const mark=x=>num(x,5)+'σ '+(x>=5?'· pass':'· below');
    table('sweep-table',['Factor','Cooling','Vibration','Extra dose','Dose effect'],detail.sweep.map(r=>[r.factor+'×',mark(r.thermal_protected_z),mark(r.vibration_protected_z),r.extra_Gy+' Gy',mark(r.dose_protected_z)]));
    const limit=a.thermal_status==='bounded'?'For protected 5σ, keep the residual coefficient at or below '+num(a.thermal_limit_fs_K,5)+' fs/K.':a.thermal_status==='insensitive'?'No differential thermal projection in this interval.':'Even perfect temperature compensation falls short of 5σ in this interval.';
    txt('margin',limit+' Current setting · '+o.environment.thermal+' fs/K. End dose · '+num(a.end_dose_Gy)+' Gy. Link acquisitions · '+a.locks+'.');
+   }
   }
   const bound=(v,r)=>v==null?'Unreachable':(v===r.cap?'≥ ':'')+num(v,5);
   table('bounds',['One uncertainty at a time','5σ limit',o.power+'% limit'],detail.limits.map(r=>[O.fields[r.key][0],bound(r.limit5,r),bound(r.limitPower,r)]));
@@ -115,7 +167,7 @@ function OpticalView(){
   try{GrailSurvey.validate(settings);}catch(e){txt('status',e.message);return;}
   $('stop').hidden=false;$('run').disabled=true;
   txt('status','Preparing optical replay…');
-  const w=worker=new Worker('survey-worker.js?v=71');
+  const w=worker=new Worker('survey-worker.js?v=72');
   const fail=t=>{if(w===worker){clear();txt('status',t);}};
   w.onerror=e=>fail(e.message||'Optical worker stopped.');
   w.onmessage=({data})=>{
@@ -128,8 +180,16 @@ function OpticalView(){
   w.postMessage({settings});
  }
  $('form').oninput=()=>{clear();txt('status','Settings changed. Compare again to update the study.');};
- $('form').onsubmit=e=>{e.preventDefault();open({version:1,optical:read()});};
- $('reset').onclick=()=>open({version:1,optical:$('comb').hidden?O.defaults:{...O.defaults,environment:Comb.defaults}});
+ $('form').onsubmit=e=>{
+  e.preventDefault();
+  const optical=read();
+  open({version:1,optical,...(optical.mitigation&&retained?{focus:retained}:{})});
+ };
+ $('confirm').onclick=()=>{
+  const o=read();
+  open({version:1,focus:key,optical:{...o,seed:724816,mitigation:{...o.mitigation,histories:512}}});
+ };
+ $('reset').onclick=()=>open({version:1,optical:$('comb').hidden?O.defaults:{...O.defaults,environment:Comb.defaults,...($('mit').hidden?{}:{mitigation:M.defaults})}});
  $('stop').onclick=()=>{clear();txt('status','Study stopped.');};
  $('window').onchange=()=>pick(study.rows.find(a=>a.key===$('window').value));
  $('best').onclick=()=>pick(study.rows[0]);
@@ -160,7 +220,7 @@ function OpticalView(){
   rows.forEach((r,i)=>i?ctx.lineTo(x(i),y(r[k])):ctx.moveTo(x(i),y(r[k])));ctx.stroke();
   const i=+$('cursor').value,r=rows[i];
   ctx.fillStyle='white';ctx.fillRect(x(i),10,1,h-35);ctx.beginPath();ctx.arc(x(i),y(r[k]),4,0,Math.PI*2);ctx.fill();
-  txt('reading',time(r.utc_minute)+' UTC · '+i+' min · '+r.reason+' · '+z(r.expected_z)+' · '+r.range_km+' km · '+num(r.range_rate_m_s)+' m/s · '+num(r.doppler_MHz)+' MHz · '+num(r.received_pW)+' pW · '+r.clearance_km+' km clearance'+(metrics[k]?' · '+metrics[k]+' = '+num(r[k],6):''));
+  txt('reading',time(r.utc_minute)+' UTC · '+i+' min · '+r.reason+' · '+z(r.expected_z)+' · '+r.range_km+' km · '+num(r.range_rate_m_s)+' m/s · '+num(r.doppler_MHz)+' MHz · '+num(r.received_pW)+' pW · '+r.clearance_km+' km clearance'+(metrics[k]||extraMetrics[k]?' · '+(metrics[k]||extraMetrics[k])+' = '+num(r[k],6):''));
  }
  $('cursor').oninput=$('metric').onchange=draw;
  $('chart').onclick=e=>{$('cursor').value=Math.round((e.offsetX-59)*detail.selected.minutes/(e.currentTarget.clientWidth-73));draw();};
@@ -174,11 +234,13 @@ function OpticalView(){
  $('models').onclick=()=>csv('comparison',study.comparison);
  $('pairs-csv').onclick=()=>csv('trials',detail.trials);
  $('cases').onclick=()=>csv('controls',detail.controls);
+ $('history-csv').onclick=()=>csv('paired-histories',detail.histories);
+ $('summary-csv').onclick=()=>csv('reliability',detail.controls);
  for(const k of ['trace','limits','sweep'])$(k).onclick=()=>csv(k,detail[k]);
  $('json').onclick=()=>EHTView.download('optical-study.json',JSON.stringify({...study,settings:config(),detail}),'application/json');
  $('save').onclick=()=>document.getElementById('tx-save').click();
  $('share').onclick=()=>{if(!Accounts.data||!Accounts.share)return txt('status','Sign in to share or download the study JSON.');document.getElementById('tx-share').click();};
  return {open,shown,hide(){clear();$('panel').hidden=true;},
   snapshot:()=>study&&shown()?{survey:config()}:{},
-  summary:()=>shown()&&study?(study.settings.optical.environment?'Comb environment · '+study.protected5+' protected at 5σ · ':'Optical transfer · ')+O.models[study.settings.optical.model]+' · '+study.rows.length+' intervals':''};
+  summary:()=>shown()&&study?(study.settings.optical.mitigation?'Comb stabilization · '+study.comparison[1].meets5+' protected at 5σ · ':study.settings.optical.environment?'Comb environment · '+study.protected5+' protected at 5σ · ':'Optical transfer · ')+O.models[study.settings.optical.model]+' · '+study.rows.length+' intervals':''};
 }

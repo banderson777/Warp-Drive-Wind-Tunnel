@@ -20,11 +20,12 @@ const Optical=(()=>{
  const powers={50:0,80:.841621234,90:1.281551566,95:1.644853627,99:2.326347874};
  const method='Optical-only unit gravity scale. No AFS, laser orbit updates or auxiliary Doppler. Fit velocity, offset, drift, quadratic drift, periodic nuisance terms and range-rate coupling. GRAIL geometry and clock sampling with synthetic optical observations. Per-stretch forecasting under assumed Gaussian errors.';
  function validate(o){
-  if(!o||Object.keys(o).length!==Object.keys(defaults).length+Number(Object.hasOwn(o,'environment'))||!['both','primary','extended'].includes(o.phase)||
+  if(!o||Object.keys(o).some(k=>!Object.hasOwn(defaults,k)&&!['environment','mitigation'].includes(k))||!['both','primary','extended'].includes(o.phase)||
    typeof o.model!=='string'||!Object.hasOwn(models,o.model)||!Number.isInteger(o.power)||!Object.hasOwn(powers,o.power)||o.outage>o.period||
    Object.entries(fields).some(([k,[,lo,hi,integer]])=>!Number.isFinite(o[k])||o[k]<lo||o[k]>hi||integer&&!Number.isInteger(o[k])))
    throw Error('Check optical link settings. Blackout cannot exceed its repeat interval.');
   if(Object.hasOwn(o,'environment'))comb().validate(o.environment,o.model);
+  if(Object.hasOwn(o,'mitigation'))(node?require('./stabilization'):Stabilization).validate(o);
   return o;
  }
  async function unpack(index,meta,record){
@@ -129,6 +130,7 @@ const Optical=(()=>{
     seen++;
     white=Math.hypot(instrument(model,link.received_pW,o),o.async_us*1e9*link.range_rate_m_s/(2*c));
     if(link.jitter_fs)white=Math.hypot(white,link.jitter_fs);
+    if(link.control_fs)white=Math.hypot(white,link.control_fs);
     const phase=draw?x[0]+x[10]+x[11]+white*draw()+injection*m[9]+m[8]+10*m[0]+150-5*m[2]+3*m[3]+.5*m[4]-.7*m[5]+.2*m[6]+.4*m[7]:disturbance?disturbance(i):0;
     time={mean:0,diff:0,r:white**2,terms:[[10,1],[11,1]],model:m,value:phase};
    }
@@ -175,7 +177,7 @@ const Optical=(()=>{
  }
  function inspect(day,a,geo,o,history){
   const b=build(day,a,geo,o,history),trace=[],full=fit(b,o,o.model,trace);
-  const controls=o.environment?Object.entries(comb().cases).map(([k,name])=>({name,z:a[k+'_z'],samples:a[k+'_samples'],protected_z:a[k+'_protected']})):Object.entries(models).map(([model,name])=>({name,z:fit(b,o,model).z,samples:b.count}));
+  const controls=o.mitigation?[]:o.environment?Object.entries(comb().cases).map(([k,name])=>({name,z:a[k+'_z'],samples:a[k+'_samples'],protected_z:a[k+'_protected']})):Object.entries(models).map(([model,name])=>({name,z:fit(b,o,model).z,samples:b.count}));
   if(!o.environment)for(const [name,change] of [['DSAC coefficient',{adev:7e-13}],['100 fs correlated delay',{bias:100}],['50% blackout',{outage:45,period:90}],['35 µrad pointing jitter',{jitter:35}]]){
    const p={...o,...change},design=build(day,a,geo,p);
    controls.push({name,z:fit(design,p).z,samples:design.count});
@@ -199,7 +201,7 @@ const Optical=(()=>{
    const s=run(1),n=run(0);
    trials.push({seed,scale:s.scale,sigma:s.se,z:s.scale/s.se,null_scale:n.scale,null_z:n.scale/n.se});
   }
-  const sweep=o.environment?comb().sweep(day,a,geo,o,history):undefined;
+  const sweep=o.environment&&!o.mitigation?comb().sweep(day,a,geo,o,history):undefined;
   return {selected:a,trace,controls,limits,trials,sweep,hits:trials.filter(t=>t.z>=5).length,nulls:trials.filter(t=>t.null_z>=5).length};
  }
  return {stress,powers,defaults,fields,geometryId,models,method,validate,unpack,windows,channel,instrument,build,fit,scan,inspect};

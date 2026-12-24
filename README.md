@@ -2,6 +2,39 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Can active control, shielding and isolation make 5σ detection reliable?
+
+Open [Comb stabilization](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=stabilization&v=72#afs-tx). Compare the unmodified link with all three mitigations across the mission. Select an interval to run all eight combinations on paired exposure histories. Change the hardware, environment or target, then choose **Compare mitigations**. Save and share the configuration and interval or export the results and individual exposure histories.
+
+**The answer depends on the orbit interval.** In the [reference replay](research/stabilization-160-intervals.csv) with seed 4815, 351 of 838 intervals retained protected 5σ with all three mitigations, up from 328 without them. Of these, 161 reached 90% detection power, up from 151. A one-sided Bonferroni search over 272,554 durations and two configurations raises the threshold to 7.124σ, reached by 108 versus 96 intervals. The five-case study below uses a different search penalty. These are counts for one simulated mission history.
+
+### Reliability at fixed geometry
+
+On 14 September 2012 from 12:02 to 18:02 UTC, the original study was close to the 90% power boundary. All configurations reached bare 5σ on all 512 histories. Requiring 90% detection probability raises the protected target to 6.282σ. The [initial 160 histories](research/stabilization-160-controls.csv) gave 157 successes with all three mitigations. The lower bound of 93.48% falls short of the chosen 95% reliability goal. Select **Check 512 histories** to reproduce the [separate sample](research/stabilization-512-controls.csv) using seed 724816.
+
+| Configuration | Histories at 90% power | Lower confidence bound | Median protected score |
+|---|---:|---:|---:|
+| No mitigation | 143 / 512 | 23.09% | 6.253σ |
+| Active thermal control | 498 / 512 | 94.91% | 6.469σ |
+| Radiation shield | 155 / 512 | 25.30% | 6.258σ |
+| Vibration isolation | 466 / 512 | 87.39% | 6.338σ |
+| Thermal control and shield | 502 / 512 | 95.94% | 6.470σ |
+| All three | 502 / 512 | 95.94% | 6.520σ |
+
+Isolation made a larger difference on [7 September, 00:00–06:00 UTC](research/stabilization-recovery.csv), the earliest interval to cross 5σ with mitigation in the reference replay. Select 50% detection probability for the bare 5σ threshold and use the same 512-history setting. No history passed without isolation. All three mitigations together passed 474 times, with an 89.20% lower bound. **This interval still misses the reliability goal.**
+
+Each simulated history independently scales eclipse cooling, radiation exposure, acceleration and drive frequency with uniform factors from 0.75 to 1.25 by default. Each factor stays constant for that history. Radiation scales both accumulated new dose and the Poisson reset rate. The paired cases share the same factors, pointing draws and potential upset events including recovery from prior minutes. After accounting for link losses, the estimator projects signed residual thermal delay and cyclic leakage as described below. Each success concerns the final fit over the interval, allowing gaps. The nominal signal injections shown below the chart are a separate test.
+
+For each target we invert the binomial tail at 0.05/8 to obtain simultaneous one-sided 95% lower confidence bounds across the eight configurations for a fixed interval. A configuration qualifies if its lower bound reaches the selected reliability goal. Bounds describe simulation sampling error under the assumed distributions. They exclude selection across intervals, tuning, repeated runs and uncertainty in the physical model. Neither an isolated success nor this study establishes sustained flight performance.
+
+### Engineering assumptions to replace with measurements
+
+- **Active thermal control.** Cancel 90% of each lagged bench excursion up to 2 K per bench. Independent 0.005 K RMS minute errors at both terminals contribute √2 × 0.005 × 50 fs in quadrature. [NIST’s optical transfer study](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=920254) reports enclosure suppression and control thermistor stability. This simplified response omits loop transients and correlated sensor error.
+- **Shielding.** Default residual dose and upset rate are each 50%. Prior dose is unchanged. These are independent design assumptions. [NASA’s shielding guidance](https://www.nasa.gov/smallsat-institute/sst-soa/structures-materials-and-mechanisms/) discusses particle and material dependence. Use transport and device data for the actual design.
+- **Isolation.** For a 60 Hz disturbance, 15 Hz natural frequency and damping ratio ζ = 0.15, the base-to-bench acceleration gain is 0.104. With frequency ratio r, the gain is √[(1 + (2ζr)²) / ((1 − r²)² + (2ζr)²)]. A near-resonant input can worsen both jitter and lock. See the [CubeSat vibration study](https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/19160715.pdf). Replace the single-frequency scenario with measured spectra before hardware selection.
+
+Run `node stabilization-test.cjs` for offline checks or append the verified survey folder for both samples and the September 7 comparison. Set `STABILIZATION_EXAMPLE` to a file prefix to regenerate the CSVs and full JSON studies. The Playwright test `stabilization-browser.cjs` uses EDGE and RFURL. The notebooks preserve the inputs and focus for deterministic replay.
+
 ## Can frequency combs retain 5σ through lunar environmental changes?
 
 Open [Comb environmental tests](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=environment&v=71#afs-tx) and choose either comb receiver. Compare the same 838 intervals in all five environments, inspect a minute trace and adjust the inputs to reflect your terminal. Save, share or export the study. The results are conditional forecasts for synthetic optical measurements on GRAIL trajectories. GRAIL carried no such comb payload.

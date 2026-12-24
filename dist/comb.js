@@ -29,6 +29,7 @@ const Comb=(()=>{
  function history(index,bytes,o){
   const e=o.environment,t0=index.days[0].rows[0][6],n=bytes.length*4;
   const a=new Float64Array(n),b=new Float64Array(n),down=new Uint8Array(n);
+  const epochs=o.mitigation?new Float64Array(n):null,uniform=o.mitigation?new Float64Array(n):null;
   const gain=-Math.expm1(-1/e.lag),p=-Math.expm1(-e.upsets/1440);
   let i=0,last,until=0,seed=(o.seed^0x79afba)>>>0;
   for(const day of index.days)for(const r of day.rows){
@@ -37,22 +38,24 @@ const Comb=(()=>{
    a[i]=prevA+((mask&1?-e.swing:0)-prevA)*(gap?1:gain);
    b[i]=prevB+((mask&2?-e.swing*e.ratio:0)-prevB)*(gap?1:gain);
    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   if(epochs){epochs[i]=t;uniform[i]=(seed+.5)/4294967296;}
    if((seed+.5)/4294967296<p)until=t+60*e.recovery;
    down[i]=t<until;
    last=t;i++;
   }
-  return {a,b,down,t0,bytes};
+  return {a,b,down,t0,bytes,epochs,uniform};
  }
  function apply(link,j,t,e,h,mode){
   const all=mode==='combined',thermal=all||mode==='thermal',rad=all||mode==='radiation',vib=all||mode==='vibration';
   const mask=h.bytes[j>>2]>>(2*(j%4)),elapsed=(t-h.t0)/60;
   const dose=rad?e.initial+elapsed*e.daily/1440000:0;
   const g=vib?(Math.floor(elapsed)%e.period<e.duration?e.burst:e.quiet):0;
-  const delta=thermal?h.b[j]-h.a[j]:0;
+  const k=j-(h.start||0),delta=thermal?h.b[k]-h.a[k]:0;
   link.shadow_A=mask&1;link.shadow_B=(mask>>1)&1;
-  link.bench_A_K=thermal?h.a[j]:0;link.bench_B_K=thermal?h.b[j]:0;
+  link.bench_A_K=thermal?h.a[k]:0;link.bench_B_K=thermal?h.b[k]:0;
   link.delta_K=delta;link.thermal_fs=delta*e.thermal;
-  link.dose_Gy=dose;link.loss_dB=e.loss*dose;link.reset=rad&&!!h.down[j];
+  link.dose_Gy=dose;link.loss_dB=e.loss*dose;link.reset=rad&&!!h.down[k];
+  if(h.control_fs!==undefined)link.control_fs=h.control_fs;
   link.accel_g=g;link.jitter_fs=g*e.response;
   link.received_pW*=10**(-link.loss_dB/10);
   if(link.reason==='locked')link.reason=link.reset?'reset':g>e.lock?'vibration':'locked';
