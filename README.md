@@ -2,6 +2,14 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Can GRAIL tracking independently calibrate the velocity term?
+
+The [Doppler and ranging laboratory](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=tracking&v=75#afs-tx) finds **insufficient evidence for 95% reliability at 5σ**. The GRAIL orbits already incorporate these tracking observables. A comparison against those orbits measures consistency. It cannot supply an independent velocity uncertainty.
+
+Among 838 intervals on 197 survey dates, 457 had simultaneous same-station X-band Doppler on both spacecraft and Ka-band range rate. Of these, 439 supported both fits and 418 passed the default common-scale check. Assuming a separate calibration only in those 418 intervals gave 1,729 simulated detections in 2,514 trials (68.77%). Even granting a detection for every trial with any overlap gave 71.68% with this design and the same free fits elsewhere. No spacecraft optical redshift measurement is claimed.
+
+See the [methods and limitations](research/tracking.md), [phase comparison](research/tracking-summary.csv), [interval results](research/tracking-rows.csv) and [NASA source manifest](research/tracking-sources.json). Change the fit threshold or tolerance, inspect a gap or a fitted interval, and export the results. Notebook replay preserves the settings, archive digest and interval selection.
+
 ## Can better clocks and orbit estimates separate gravitational and kinetic time dilation?
 
 Open the [clock and orbit optimizer](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=redshift&v=74#afs-tx). The model clears the 95% reliability goal in both phases **only with an assumed independent calibration of the velocity term**. This is a sensitivity experiment with simulated optical observations. It does not establish a measured redshift, a working lunar calibration system or optical-only detection across the mission.

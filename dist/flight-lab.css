@@ -210,3 +210,6 @@
 #fl-panel details{border-top:1px solid #30485e;padding-block:14px;overflow-wrap:anywhere}
 #fl-panel summary,#fl-panel a{color:#96eadd;cursor:pointer}
 #fl-panel code{display:block;font-size:.8rem;margin-top:5px}
+#ot-track-window{max-width:100%}
+#ot-tracking .hb-row label{min-width:0;max-width:100%}
+#fl-panel #ot-track-finding{border-left:3px solid #82e3cd;padding:10px 16px;background:#102b38;color:#dcf2f6}
