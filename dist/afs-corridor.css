@@ -1,0 +1,49 @@
+#tx-lab #cr-all,#tx-lab #cr-open,#cr-panel #cr-run{background:#83eedc;color:#062428;border-color:#83eedc;font-weight:700}
+#cr-panel{scroll-margin-top:14px;border-block:1px solid #34495f;padding:8px 0 20px;color:#e1efff;min-width:0}
+#cr-panel label.cr-auto{display:flex;align-items:center;gap:8px;line-height:1.4}
+#cr-panel #cr-auto{width:auto;accent-color:#76e6d7}
+#cr-panel #cr-tool,#cr-panel #cr-layer,#cr-panel #cr-plot,#cr-panel #cr-route{width:auto;flex:1 1 auto}
+#cr-panel #cr-cap{margin-top:18px;padding-top:12px;border-top:1px solid #344b66}
+#cr-panel .cr-cap-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center}
+#cr-panel #cr-globe{aspect-ratio:1;cursor:crosshair;max-width:585px;margin:auto;border-radius:50%}
+#cr-panel #cr-legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+#cr-panel #cr-legend button{padding:6px 9px;font-size:.875rem}
+#cr-panel #cr-coordinates{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cr-panel #cr-science{border-top:1px solid #394c66;padding:20px 0 0;margin-top:20px}
+#cr-panel #cr-science h3{margin-top:8px}
+#cr-panel .cr-papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(226px,100%),1fr));gap:16px}
+#cr-panel .cr-papers article{display:flex;flex-direction:column;padding-left:14px;border-left:2px solid #406e78}
+#cr-panel .cr-papers a{margin-top:auto}
+#cr-panel .cr-papers button{margin-top:14px}
+#cr-panel a{color:#88e7df;text-decoration:underline;text-underline-offset:3px}
+#cr-panel #cr-science code{overflow-wrap:anywhere}
+@media(max-width:820px){#cr-panel .cr-cap-body{grid-template-columns:1fr}}
+#cr-panel [hidden]{display:none!important}
+#cr-panel form,#cr-panel #cr-analysis,#cr-panel .cr-layout>div{background:#0c1828;border:1px solid #31455b;padding:clamp(12px,2vw,20px);border-radius:14px;min-width:0}
+#cr-panel .cr-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px}
+#cr-panel label{display:grid;gap:6px;color:#c2d6ea;align-content:end;min-width:0}
+#cr-panel :is(input,select){min-width:0;max-width:100%;font-size:.95rem;background-color:#081424;color:#e4f4ff;border:1px solid #415a70;border-radius:7px;padding:9px;color-scheme:dark}
+#cr-panel details{margin:12px 0;padding-block:8px}
+#cr-panel summary{color:#9edcec;cursor:pointer}
+#cr-panel .cr-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:14px;margin-block:14px;align-items:start}
+#cr-panel .hb-row{margin:0 0 10px}
+#cr-panel .hb-actions{min-width:0}
+#cr-panel canvas{display:block;width:100%;height:auto;border-radius:8px;background-color:#06111e}
+#cr-panel #cr-map{cursor:crosshair;aspect-ratio:auto}
+#cr-panel #cr-close{max-width:350px;margin:auto;aspect-ratio:1}
+#cr-panel #cr-chart{height:195px;cursor:crosshair}
+#cr-panel #cr-time{width:100%;accent-color:#76e6d7;padding:0;margin:10px 0}
+#cr-panel :is(#cr-metrics,#cr-measures){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr));gap:1px;background:#2b4054;border:1px solid #2b4054;border-radius:10px;overflow:hidden;margin-top:14px}
+#cr-panel :is(#cr-metrics,#cr-measures)>div{background:#0e1d2e;padding:12px;font-size:.885rem;color:#bbcede}
+#cr-panel :is(#cr-metrics,#cr-measures) strong{display:block;margin-top:4px;color:#effaff;font-size:1.12rem;font-variant-numeric:tabular-nums}
+#cr-panel #cr-metrics strong{color:#88edda;font-size:1.28rem}
+#cr-panel #cr-stamp{font-variant-numeric:tabular-nums}
+#cr-panel #cr-chartkey{display:flex;gap:12px;flex-wrap:wrap;margin-block:12px}
+#cr-panel :is(.cr-scroll){overflow-x:auto}
+#cr-panel table{width:100%;font-size:.9rem;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#cr-panel :is(td,th){padding:8px;text-align:right;white-space:nowrap;border-bottom:1px solid #304458}
+#cr-panel :is(#cr-status,#cr-storage){font-size:.95rem;color:#94e2d7}
+#cr-panel #cr-status.warn,#cr-panel #cr-notes.warn{color:#ffbd86}
+#cr-panel p{line-height:1.52;font-size:.94rem}
+@media(max-width:800px){#cr-panel .cr-layout{grid-template-columns:1fr}#cr-panel .cr-fields{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){#cr-panel .cr-fields{grid-template-columns:1fr}#cr-panel .hb-actions{max-width:100%}}

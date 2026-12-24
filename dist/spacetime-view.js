@@ -321,4 +321,5 @@
   new ResizeObserver(schedule).observe($('plots'));
   $('reset').click();
   if(location.hash==='#spacetime')$('lab').scrollIntoView();
+  LabReplay.register('st',camera,()=>({spatial,layer}),r=>{stop();view(r.spatial,r.layer);});
 })();

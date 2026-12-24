@@ -206,8 +206,13 @@ async function applyEquation(event){
       custom=candidate;
       byId('model').value='custom';
     }
-    try{localStorage.setItem(storageKey+(second?'-B':''),JSON.stringify(candidate));}catch(error){/* Storage is optional. */}
     status.textContent='Applied to the tunnel. Adjust the sliders or compare with a preset.';
+    try{
+      if(Accounts.data){
+        Accounts.data.profiles[second?'B':'A']={family,formulas:candidate.formulas};
+        await Accounts.save();
+      }else localStorage.setItem(storageKey+(second?'-B':''),JSON.stringify(candidate));
+    }catch{status.textContent='Equation applied for this session only. Export your experiment before closing.';}
     queue();
   }catch(error){
     if(transaction!==controller) return;

@@ -161,4 +161,5 @@
   $('mode').addEventListener('click',schedule);
   $('reset').click();
   if(location.hash==='#wormholes')$('lab').scrollIntoView();
+  LabReplay.register('wh',camera,()=>({spatial}),r=>{spatial=r.spatial;schedule();});
 })();

@@ -195,4 +195,5 @@
   new ResizeObserver(schedule).observe($('plots'));
   reset();
   if(location.hash==='#black-holes')$('lab').scrollIntoView();
+  LabReplay.register('bh',camera,()=>({spatial}),r=>{spatial=r.spatial;schedule();});
 })();

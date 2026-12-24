@@ -1,0 +1,53 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const H=require('./dist/afs-holdover'),S=require('./dist/afs-stability'),L=require('./dist/lunar'),M=require('./dist/afs-rf');
+const near=(a,b,e=1e-8)=>assert.ok(Math.abs(a-b)<e,a+' vs '+b);
+const labels={radio:'Lab',clock:'Rb',standard:'PPS',hz:1e7,clock_type:'rubidium'};
+const data=Array.from({length:256},(_,i)=>[i,i<100?i*.2:i<200?19.8+(i-99)*2:0,i<100?'locked':i<200?'holdover':i<220?'recovery':'locked']);
+const capture=(rows,mode='time_error_ns')=>S.csv(['elapsed_s,'+mode+',state',...rows.map(a=>a.join(','))].join('\n'),labels);
+const r=capture(data),t=r.timing;
+S.validate(r);
+near(t.pre_ppb,.2);near(t.slope_ppb,2);near(t.excess_ns,180);near(t.peak_ns,200);near(t.post_peak_ns,19.8);
+near(t.rms_ns,2*Math.sqrt(101*201/6),1e-6);
+near(capture(data.map(([i,x,s])=>[i,-2*Math.PI*1e7*1e-9*x,s]),'phase_rad').timing.final_ns,200);
+const stopped=capture(data.slice(0,180));
+assert.equal(stopped.timing.relock,null);assert.equal(stopped.timing.end,180);
+assert.throws(()=>capture(data.map(([i,x,s])=>[i,x,i===150?'locked':s])));
+assert.throws(()=>capture(data.map(([i,x,s])=>[i,x,i<100?'holdover':s])));
+const a=H.defaults();
+let g=H.geometry(a);
+const single=H.project(r,a,g);
+near(single.range_peak_m,59.9584916);near(single.relock_delay_s,20);
+near(single.within_by_s,0);
+const step=capture(data.map(([i,x,s])=>[i,i>=200&&i<226?200:x,s]));
+const recovery=H.project(step,a,g);
+assert.ok(recovery.within_by_s>=26&&recovery.within_by_s<=27&&recovery.within_by_s>recovery.relock_delay_s);
+assert.equal(H.project(capture(data.map(([i,x,s])=>[i,0,s])),a,g).status,'UNRESOLVED');
+assert.ok(single.position_peak_m>1);assert.ok(single.status==='EXCEEDS');
+const triggered=Math.floor(Math.min(100,10/g.meters_per_ns)/2)+1;
+assert.ok(single.first_breach_s[0]<=triggered&&triggered<=single.first_breach_s[1]);
+for(const role of ['receiver','shared']){
+ const settings={...a,role},u=H.project(r,settings,H.geometry(settings));
+ near(u.position_peak_m,0);near(u.clock_final_ns,role==='receiver'?200:-200);
+}
+assert.equal(H.geometry({...a,prn:8}).meters_per_ns,null);
+assert.equal(H.geometry({...a,model:{...a.model,count:3}}).pdop,null);
+const all=g.ids.map(prn=>H.geometry({...a,prn}));
+near(all.reduce((s,v)=>s+v.clock_gain,0),-1);
+for(let j=0;j<3;j++)near(all.reduce((s,v)=>s+v.enu_per_ns[j],0),0);
+near(Math.hypot(...all.map(v=>v.meters_per_ns)),g.pdop*L.C/1e9);
+const runs=Object.entries(H.profiles).map(([type,[rate,aging,jitter,recovery]])=>H.trial({type,rate,aging,jitter,recovery,outage:21600},S.analyze));
+const study={format:'sdr-stability-study-1',runs:[...runs,r,stopped],impact:a,tau:100,offset:10/1024,limits:S.limits};
+S.study(study);
+assert.ok(S.compare(study).slice(0,4).every(x=>x.status==='DEMO'));
+assert.equal(H.report(study).results[5].restored_s,null);
+const old=S.example()[0];delete old.timing;delete old.clock_type;S.validate(old);
+const sim=H.trial({type:'cesium',rate:1,aging:1,jitter:0,recovery:100,outage:86400},S.analyze);
+near(sim.timing.final_ns,129600);
+if(process.env.RFPY){
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hold-')),file=path.join(tmp,'test.csv');
+ require('node:child_process').execFileSync(process.env.RFPY,['-B','dist/afs-stability.py',file,'--demo','--holdover','--clock-type','gps-rb','--radio','Test','--clock','GPS','--standard','PPS','--input','pps','--seconds','600']);
+ const x=S.csv(fs.readFileSync(file,'utf8'),{});S.validate(x);
+ assert.equal(x.clock_type,'gps-rb');assert.equal(x.timing.origin,'demo');assert.ok(x.timing.relock>x.timing.end);
+}
+console.log('Holdover boundaries, CW sign, missing relock, simulated recorder, bias cancellation, PDOP identity and six-run replay passed.');

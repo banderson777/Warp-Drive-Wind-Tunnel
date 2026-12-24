@@ -255,4 +255,5 @@
   new ResizeObserver(schedule).observe($('plots'));
   $('reset').click();
   if(location.hash==='#waves')$('lab').scrollIntoView();
+  LabReplay.register('gw',camera,()=>({spatial,source}),r=>{play(false);source=r.source;spatial=r.spatial;schedule();});
 })();

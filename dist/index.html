@@ -2,12 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; worker-src 'self'; connect-src 'self' http://127.0.0.1:48673/capture http://127.0.0.1:48674/timing; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="An interactive general relativity laboratory for exploring warp metrics and null geodesics.">
-<title>Warp Drive Wind Tunnel</title>
+<title>Gravitational Research Platform</title>
+<meta name="description" content="Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="orbit.css">
+<link rel="stylesheet" href="solar.css">
+<link rel="stylesheet" href="lunar.css">
+<link rel="stylesheet" href="afs.css">
+<link rel="stylesheet" href="afs-bench.css">
+<link rel="stylesheet" href="afs-cable.css">
+<link rel="stylesheet" href="afs-mission.css">
+<link rel="stylesheet" href="afs-corridor.css">
+<link rel="stylesheet" href="flight-lab.css?v=66">
 <script defer src="equations.js"></script>
 <script defer src="tensor.js"></script>
 <script defer src="metrics.js"></script>
@@ -22,6 +31,7 @@
 <script defer src="lensing.js"></script>
 <script defer src="warp-optics.js"></script>
 <script defer src="strong-field.js"></script>
+<script defer src="lab-replay.js"></script>
 <script defer src="observatory.js"></script>
 <script defer src="black-holes.js"></script>
 <script defer src="wormhole.js"></script>
@@ -45,7 +55,8 @@
 <script defer src="noise/GW170814-L1.js"></script>
 <script defer src="noise/GW170814-V1.js"></script>
 <script defer src="network-view.js"></script>
-<script defer src="research-notebook.js"></script>
+<script defer src="cloud.js"></script>
+<script defer src="accounts.js"></script>
 <script defer src="spacetime.js"></script>
 <script defer src="spacetime-view.js"></script>
 <script defer src="transformation.js"></script>
@@ -58,12 +69,102 @@
 <script defer src="research-rotation.js"></script>
 <script defer src="research-second-order.js"></script>
 <script defer src="research-view.js"></script>
+<script defer src="development.js"></script>
+<script defer src="development-view.js"></script>
+<script defer src="gravity-data.js"></script>
+<script defer src="gravity.js"></script>
+<script defer src="gravity-render.js"></script>
+<script defer src="gravity-view.js"></script>
+<script defer src="astronomy.browser.min.js"></script>
+<script defer src="orbits.js"></script>
+<script defer src="orbit-render.js"></script>
+<script defer src="orbit-view.js"></script>
+<script defer src="moon-samples.js"></script>
+<script defer src="solar.js"></script>
+<script defer src="solar-view.js"></script>
+<script defer src="lunar.js?v=66"></script>
+<script defer src="lunar-plot.js"></script>
+<script defer src="lunar-view.js"></script>
+<script defer src="afs-tables.js"></script>
+<script defer src="afs-codec.js"></script>
+<script defer src="afs-rf.js"></script>
+<script defer src="afs-view.js"></script>
+<script defer src="afs-bench.js"></script>
+<script defer src="afs-bench-view.js"></script>
+<script defer src="afs-cable.js?v=61"></script>
+<script defer src="afs-fleet.js"></script>
+<script defer src="afs-reference.js"></script>
+<script defer src="afs-terrain-data.js"></script>
+<script defer src="afs-dem128.js"></script>
+<script defer src="afs-routes.js"></script>
+<script defer src="afs-nac-data.js"></script>
+<script defer src="afs-traverse.js"></script>
+<script defer src="afs-polar-index.js"></script>
+<script defer src="afs-polar.js"></script>
+<script defer src="afs-terrain.js"></script>
+<script defer src="afs-terrain-view.js"></script>
+<script defer src="afs-mission.js"></script>
+<script defer src="afs-mission-view.js"></script>
+<script defer src="afs-validation.js"></script>
+<script defer src="afs-holdover.js"></script>
+<script defer src="afs-holdover-view.js"></script>
+<script defer src="afs-stability.js"></script>
+<script defer src="afs-stability-view.js"></script>
+<script defer src="afs-validation-view.js"></script>
+<script defer src="afs-sync.js"></script>
+<script defer src="afs-region.js"></script>
+<script defer src="afs-impact.js"></script>
+<script defer src="afs-corridor.js"></script>
+<script defer src="afs-corridor-view.js"></script>
+<script defer src="raw-timing.js?v=61"></script>
+<script defer src="flight-lab.js?v=61"></script>
+<script defer src="precision.js?v=66"></script>
+<script defer src="error-study.js?v=66"></script>
+<script defer src="carrier.js"></script>
+<script defer src="carrier-view.js"></script>
+<script defer src="isolation.js"></script>
+<script defer src="isolation-view.js"></script>
+<script defer src="joint-filter.js?v=66"></script>
+<script defer src="joint-view.js?v=66"></script>
+<script defer src="error-view.js"></script>
+<script defer src="precision-view.js?v=66"></script>
+<script defer src="grail-survey.js?v=66"></script>
+<script defer src="survey-view.js?v=66"></script>
+<script defer src="flight-view.js?v=66"></script>
+<script defer src="afs-cable-view.js?v=61"></script>
+<script defer src="research-notebook.js"></script>
 <script defer src="lab-optics.js"></script>
 <script defer src="lab-tools.js"></script>
 <script defer src="sweep.js"></script>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="mark" aria-hidden="true">◎</span> Warp Drive Wind Tunnel</div><nav aria-label="Main"><a href="#tunnel">Simulator</a><a href="#metric-lab">Metric Lab</a><a href="#research-lab">Shell experiments</a><button id="open-help" type="button" aria-haspopup="dialog">Help</button></nav></header>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">◎</span> Gravitational Research Platform</div><nav aria-label="Main"><a href="#tunnel">Simulator</a><a href="#metric-lab">Metric Lab</a><a href="#research-lab">Shell experiments</a><button id="open-help" type="button" aria-haspopup="dialog">Help</button><button id="account-open" aria-haspopup="dialog">Sign in</button></nav></header>
+<dialog id="account" aria-labelledby="account-heading">
+  <div class="help-head"><h2 id="account-heading">Local account</h2><button id="account-close">Close</button></div>
+  <form id="account-form">
+    <p>Protect your notebook and draft on this browser. Guest notes stay separate. Export a backup before clearing browser data or changing devices. Lost passwords cannot be reset.</p>
+    <label>User ID<input id="user-id" autocomplete="username" required minlength="3" maxlength="40" pattern="[A-Za-z0-9._\-]{3,40}" title="3–40 letters, digits, dots, underscores or hyphens"></label>
+    <label>Password<input id="password" type="password" required autocomplete="current-password" minlength="14"></label>
+    <small>Use at least 14 characters.</small>
+    <label hidden id="confirm-label">Confirm password<input id="confirm-password" type="password" autocomplete="new-password"></label>
+    <div class="rn-actions"><button id="account-submit">Sign in</button><button type="button" id="account-switch">Create account</button></div>
+    <details id="account-restore">
+      <summary>Restore an encrypted backup</summary>
+      <p>Enter the original user ID and password above, select your backup, then sign in. Existing accounts cannot be overwritten.</p>
+      <input type="file" id="account-file" aria-label="Encrypted account backup" accept=".json,application/json">
+    </details>
+  </form>
+  <section id="account-info" hidden>
+    <p id="account-user"></p>
+    <p>Back up entries, drafts and applied equations together with your password protection. Notebook and lab exports are unencrypted. Sign out to lock this tab and reset the simulators.</p>
+    <div class="rn-actions"><button id="account-backup">Encrypted backup</button><button id="sign-out">Sign out</button></div>
+  </section>
+  <p id="account-status" role="alert"></p>
+</dialog>
+<dialog id="cloud-panel" aria-labelledby="cloud-heading">
+  <div class="help-head"><h2 id="cloud-heading">Research account</h2><button id="cloud-close">Close</button></div>
+  <div id="cloud-content"></div><p role="alert" id="cloud-message"></p>
+</dialog>
 <dialog id="sim-help" aria-labelledby="help-title">
   <form method="dialog" class="help-head">
     <h2 id="help-title">How the wind tunnel works</h2>
@@ -75,7 +176,10 @@
     <dt>Read the views</dt><dd>The <strong>2D slice</strong> maps the field across a plane. The <strong>3D view</strong> shows the reference-radius surface and photon paths rotated around the symmetry axis. Drag the view or focus it and use the arrow keys. Both comparison panels rotate together.</dd>
     <dt>Compare clocks</dt><dd>The <strong>Clock rate</strong> map shows proper time per unit of model coordinate time for clocks held in place in the model coordinates. Amber marks positions where that motion cannot be followed by a clock.</dd>
     <dt>Save and reproduce</dt><dd><strong>Experiment tools</strong> saves runs, exports samples, and tests numerical sensitivity. <strong>Guided labs</strong> loads examples to explore.</dd>
-    <dt>EHT observations</dt><dd>Compare real M87* visibility measurements with two adjustable emission models. Drag either 3D plot to rotate both. Use Research notebook to save questions and results from any workspace and reopen EHT and wind tunnel experiments.</dd>
+    <dt>Technology development</dt><dd>Choose a research path, adjust its parameters and compare x,y measurements to the prediction. Export the curve and residuals or cite a paper in the notebook.</dd>
+    <dt>Gravity wells</dt><dd>Rotate a planetary field or click the map to sample it. The well follows the selected latitude. Play Time change to see weekly Earth estimates or a simulated tidal cycle on other bodies.</dd>
+    <dt>Research notebook</dt><dd>Sign in for an encrypted notebook or use the guest notebook. Save an entry to capture the current simulator settings. Export a JSON backup before clearing browser data.</dd>
+    <dt>EHT observations</dt><dd>Compare real M87* visibility measurements with two adjustable emission models. Drag either 3D plot to rotate both.</dd>
     <dt>Spacetime media</dt><dd>Compare abrupt switches, photonic time crystals and moving optical horizons. Select a space-time point in 2D or drag either 3D surface to rotate both. Use Play to scan time and Index n to see the modulation.</dd>
     <dt>Transformation optics</dt><dd>Compare cloaking, concentration, focusing, signed refraction and an optical warp analog. Switch beam shape, inspect the material profile, or drag either 3D view to rotate both. The markers trace paths and do not measure time.</dd>
     <dt>Analog lab</dt><dd>Compare water waves, bottle resonances and metamaterial circuits. Choose a preset, play the slowed demonstration and open the bench instructions below each panel to test the prediction.</dd>
@@ -95,10 +199,11 @@
 </dialog>
 <dialog id="rn-dialog" aria-labelledby="rn-heading">
   <div class="help-head"><h2 id="rn-heading">Research notebook</h2><button id="rn-close">Close</button></div>
+  <div class="rn-actions"><button id="rn-account">Guest · Sign in</button><button id="rn-resume" hidden>Resume draft experiment</button></div>
   <p id="rn-context"></p>
   <div class="rn-layout">
     <section>
-      <form id="rn-form">
+      <form id="rn-form" autocomplete="off">
         <label>Entry title<input id="rn-title" maxlength="120" required></label>
         <label>Question or hypothesis<textarea id="rn-question" maxlength="3000" rows="2"></textarea></label>
         <label>Results and limitations<textarea id="rn-notes" maxlength="6000" rows="4"></textarea></label>
@@ -109,21 +214,30 @@
     </section>
     <section>
       <h3>Saved entries</h3>
+      <input type="search" id="rn-search" autocomplete="off" aria-label="Search saved entries" placeholder="Search notes, labs and references">
       <div id="rn-list"></div>
       <div class="rn-actions"><button id="rn-export">Export notebook</button><button id="rn-import">Import JSON</button></div>
       <input type="file" id="rn-file" accept=".json,application/json" hidden>
-      <p>Entries stay in this browser. Export a backup before changing devices or clearing site data. Imports add entries and preserve existing records.</p>
+      <p id="rn-policy">Guest entries and drafts stay in this browser. JSON exports contain unencrypted saved entries. Save your draft before exporting. Imports merge without replacing entries.</p>
     </section>
   </div>
 </dialog>
 <main>
 <section class="intro" id="tunnel">
   <div class="eyebrow"><span></span> GENERAL RELATIVITY LAB</div>
-  <h1>Warp Drive Wind Tunnel<span>.</span></h1>
-  <p>Explore warp spacetime models with photon paths, clocks, and matter-shell experiments.</p>
+  <h1>Gravitational Research Platform</h1>
+  <p>Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects</p>
 </section>
 <div class="view-controls lab-switch" id="observatory" aria-label="Simulator workspace">
-  <button id="tunnel-mode" aria-pressed="true">Wind tunnel</button>
+  <button id="tunnel-mode" aria-pressed="true">Warp Drive Wind Tunnel</button>
+  <button id="lun-mode" aria-pressed="false">Lunar time &amp; AFS</button>
+  <button id="rf-mode" aria-pressed="false">AFS RF &amp; decoder</button>
+  <button id="hil-mode" aria-pressed="false">SDR bench</button>
+  <button id="tx-mode" aria-pressed="false">Cabled TX</button>
+  <button id="sol-mode" aria-pressed="false">Solar system</button>
+  <button id="grav-mode" aria-pressed="false">Gravity wells</button>
+  <button id="orb-mode" aria-pressed="false">Earth · Moon · Sun</button>
+  <button id="dev-mode" aria-pressed="false">Technology development</button>
   <button id="rn-open" aria-haspopup="dialog">Research notebook</button>
   <button id="eht-mode" aria-pressed="false">EHT observations</button>
   <button id="strain-mode" aria-pressed="false">GW observations</button>
@@ -137,6 +251,1163 @@
   <button id="gw-mode" aria-pressed="false">Gravitational waves</button>
   <button id="wh-mode" aria-pressed="false">Wormholes</button>
   <button id="bh-mode" aria-pressed="false">Black holes</button>
+</div>
+<section id="tx-lab" hidden>
+ <div class="hb-row">
+  <div><span class="eyebrow">SDR BENCH · CONDUCTED TEST</span><h2>Cabled AFS playback</h2></div>
+  <div class="hb-actions"><button id="tx-back">SDR bench</button><button id="msn-open">Lunar mission</button><button id="fl-open">NASA / JPL · Flight data</button><button id="cr-all">Moonbase · Artemis atlas</button><button id="cr-open">Moonbase · Long traverses</button><button id="msn-polar">Moonbase · South pole &amp; Artemis</button><button id="msn-nac">Moonbase · Hazards &amp; power</button><button id="msn-plan">Moonbase · Plan rover routes</button><button id="msn-terrain">Moonbase · Terrain &amp; rovers</button><button id="msn-join">Moonbase · Joint AFS</button><button id="msn-spice">Compare SPICE missions</button><button id="msn-grail">NASA/JPL GRAIL replay</button><button id="tx-jump">Synchronized TX/RX</button><button id="stab-jump">Long-term stability</button><button id="tx-save">Save to notebook</button><button id="tx-share">Share study</button></div>
+ </div>
+ <section id="fl-panel" hidden aria-labelledby="fl-title">
+  <div class="hb-row"><div><small>NASA PDS &nbsp; / &nbsp; JPL NAIF</small><h2 id="fl-title">Flight data comparison</h2></div><button id="fl-close">Close</button></div>
+  <p>Predict a lunar orbit from an archived state. Test how much the Moon's uneven gravity changes the fit to tracking data and reconstructed trajectories.</p>
+  <div class="hb-actions"><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
+  <div id="gs-panel" hidden>
+   <form id="gs-form">
+    <div class="hb-row"><h3 id="gs-title">GRAIL mission search</h3><small>2012 · 197 science days</small></div>
+    <fieldset id="iso-options" hidden disabled>
+     <legend>Independent gravity test</legend>
+     <p>Estimate a separate phase offset for every continuous satellite lock. Compare the same channel budget before and after selecting satellites for clock sensitivity. The fit excludes precision time transfer and auxiliary orbit measurements.</p>
+     <div class="fl-fields">
+      <label>Maximum PDOP<input type="number" min="1" max="100" step="any" id="iso-pdop" required></label>
+      <label>Injected gravity scale<input type="number" min="0" max="2" step="any" id="iso-scale" required></label>
+      <label>Selected trials<input type="number" min="1" max="128" step="1" id="iso-trials" required></label>
+     </div>
+     <p>PDOP limits position uncertainty from geometry. Use scale 1 for the modeled signal or 0 for the null. The mission test pools one trial per eligible day. Repeated trials for a selected window remain separate.</p>
+    </fieldset>
+    <fieldset id="cp-options" hidden disabled>
+     <legend>AFS carrier phase · 2,492.028 MHz</legend>
+     <p>Compare four code ranges with all tracked code and carrier ranges. The 60 s replay uses simulated observations. The receiver starts with a well-spaced quartet, then adds the highest remaining satellites up to the channel limit.</p>
+     <div id="cp-inputs" class="fl-fields"></div>
+     <p id="cp-rate"></p>
+     <details><summary>Ambiguity and loss of lock</summary>
+      <div id="cp-extra" class="fl-fields"></div>
+      <p>Phase bias is a uniform error bounded by the selected number of cycles per pass. The receiver uses code until an integer passes the lock and uncertainty checks. Adjust the AFS code error under clock and tracking settings below.</p>
+     </details>
+    </fieldset>
+    <fieldset id="kf-options" hidden disabled>
+     <legend>Adaptive clock and orbit tracking</legend>
+     <p>Compare a calibrated receiver, a clock filter and two joint filters using the same simulated observations at 60 s intervals. Select an observing window below to replay the estimates.</p>
+     <div id="kf-inputs" class="fl-fields"></div>
+     <p>Tracking uncertainties are per spacecraft. The burst multiplies tracking noise for part of each replay. An optional tracking outage begins at the same time. The clock link remains available.</p>
+     <details><summary>Signal injection and adaptation</summary>
+      <div class="fl-fields" id="kf-extra"></div>
+      <p>Use 1 for the predicted gravity signal or 0 for a null experiment. The adaptation rate weights the latest tracking innovation. Set it to zero to reproduce fixed weighting. Trial count applies to the selected window.</p>
+     </details>
+    </fieldset>
+    <fieldset id="pc-form" hidden disabled>
+     <legend>Prospective clock and tracking experiment</legend>
+     <p>Keep the GRAIL trajectories and observing gaps. Replace the historical timing noise with two simulated clocks and a reciprocal time-transfer link.</p>
+     <div class="fl-fields">
+      <label>Clock benchmark<select id="pc-profile"></select></label>
+      <label>Allan deviation · 1 s<input type="number" id="pc-adev" min="1e-24" max="1e-9" step="any" required></label>
+      <label>One-way range · µm<input id="pc-range" type="number" min="0" max="10000000" step="any" required></label>
+      <label>Threshold<select id="pc-threshold"><option value="3">3 σ</option><option value="5">5 σ</option><option value="6">6 σ</option></select></label>
+      <label>Joint power<select id="pc-power"><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option><option value="99">99%</option></select></label>
+     </div>
+     <details><summary>Orbit uncertainty, AFS ranging and random seed</summary>
+      <div class="fl-fields">
+       <label>Speed · µm/s<input id="pc-velocity" type="number" min="0" max="10000000" step="any" required></label>
+       <label>Radial position · mm<input id="pc-radial" type="number" min="0" max="1000000" step="any" required></label>
+       <label>AFS range · mm<input id="pc-afs" type="number" min="0" max="100000" step="any" required></label>
+       <label>Random seed<input id="pc-seed" type="number" min="1" max="2147483647" required></label>
+      </div>
+      <p>Use one standard deviation per spacecraft or link at a 60 s cadence. AFS ranging affects the simulated receiver only. The clock experiment uses one-way intersatellite ranging.</p>
+     </details>
+     <fieldset id="es-options" hidden disabled>
+      <legend>Additional error sources</legend>
+      <p>These examples are hypothetical. Set an amplitude or uncertainty to zero to remove it. The clock and tracking settings above remain the white-noise reference.</p>
+      <div id="es-fields"></div>
+      <button type="button" id="es-reset">Restore error defaults</button>
+     </fieldset>
+    </fieldset>
+    <p id="gs-intro">Find intervals where the predicted gravity signal survives both clock drift and motion removal. Compare the remaining signal with S-band observations and simulate its effect on AFS fixes.</p>
+    <div class="fl-fields">
+     <label>Mission phase<select id="gs-phase"><option value="both">Both phases</option><option value="primary">Primary</option><option value="extended">Extended</option></select></label>
+     <label>Window length<select id="gs-hours"><option value="0">All lengths</option><option value="1">1 hour</option><option value="3">3 hours</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option></select></label>
+     <label>Min. coverage<select id="gs-coverage"><option value="80">80%</option><option value="95">95%</option><option value="100">100%</option></select></label>
+     <label>Max. tag age<select id="gs-age"><option value="1800">30 minutes</option><option value="7200">2 hours</option><option value="21600">6 hours</option><option value="0">No limit</option></select></label>
+     <label>Reported drift fit<select id="gs-drift"><option value="1">Linear</option><option value="2">Quadratic</option></select></label>
+    </div>
+    <details><summary>AFS station and constellation</summary><div class="fl-fields">
+     <label>Latitude · °N<input type="number" id="gs-lat" step="any" min="-90" max="90" required></label>
+     <label>Longitude · °E<input type="number" id="gs-lon" step="any" min="-180" max="180" required></label>
+     <label>Mask · °<input type="number" id="gs-mask" min="0" max="60" step="any" required></label>
+     <label>Satellites<select id="gs-count"><option>12</option><option>24</option><option>36</option></select></label>
+    </div></details>
+    <div class="hb-actions"><button id="gs-run">Search mission</button><button id="gs-stop" type="button" hidden>Stop</button><span id="gs-status" role="status"></span></div>
+   </form>
+   <div id="gs-results" hidden>
+    <div id="gs-verdict"><strong id="gs-finding"></strong><p id="gs-counts"></p><p id="gs-impact"></p></div>
+    <section id="pc-result" hidden aria-labelledby="pc-title">
+     <div class="hb-row"><div><small>Simulated performance</small><h3 id="pc-title"></h3></div><button id="pc-best">Best window</button></div>
+     <p id="pc-status" role="status"></p>
+     <div id="pc-body">
+      <div id="iso-report" hidden></div>
+      <div id="cp-report" hidden></div>
+      <details id="cp-reference" open><summary hidden>Joint filter reference · analytic ranging noise</summary>
+      <div id="kf-report" hidden></div>
+      </details>
+      <details id="kf-budget" open><summary hidden>Reference error budget · before filtering</summary><p id="kf-ref"></p>
+      <div id="es-report" hidden></div>
+      </details>
+      <details id="es-reference" open><summary hidden>White-noise reference only · requirements and clock comparison</summary>
+      <div id="pc-cards"></div>
+      <div class="pc-pair">
+       <div>
+        <h4>Clock and transfer trade-off</h4>
+        <canvas id="pc-frontier" aria-label="Allowed one-way range error in micrometres by fractional clock instability. Numeric limits are listed alongside."></canvas>
+        <p id="pc-range-note"></p>
+       </div>
+       <div>
+        <h4>Precision required in this window</h4>
+        <div class="fl-scroll"><table><thead><tr><th>Parameter</th><th>Limit alone</th><th>Joint design</th></tr></thead><tbody id="pc-limits"></tbody></table></div>
+        <p>Limit alone varies one setting with the other inputs held fixed. Joint design gives one set that works together. Smaller values are better. The simulation button uses a 1% margin below the joint limits.</p>
+        <button id="pc-apply">Simulate joint design</button>
+       </div>
+      </div>
+      <h4>Atomic and optical clock comparison</h4>
+      <div class="fl-scroll"><table><thead><tr><th>Clock</th><th>σy (1 s)</th><th>Weaker SNR</th><th>Target</th><th>Windows met</th><th>Before · mm</th><th>After · mm</th><th>After · ps</th></tr></thead><tbody id="pc-compare"></tbody></table></div>
+      <p id="pc-afsnote"></p>
+      <p id="pc-trials"></p>
+      <div class="hb-actions"><button id="pc-csv">Comparison CSV</button><button id="pc-curve">Trade-off CSV</button></div></details>
+      <div class="hb-actions"><button id="es-csv" hidden>Error budget CSV</button><button id="pc-save">Save experiment</button><button id="pc-windows">Browse windows</button></div>
+     </div>
+     <details><summary>White reference assumptions, detection criteria and references</summary>
+      <p>Two independent clocks follow white frequency noise with σy(τ) = σy(1 s)/√τ for τ in seconds. The one-minute variance of differential clock time is 120 σy(1 s)² in seconds squared. Independent one-way range errors give differential timing uncertainty σrange/(√2 c). Independent speed and radial errors add step variance from v δv/c² and g δr/c² using representative values 1,650 m/s and 1.6 m/s².</p>
+      <p>Within each arc we difference the observations and account for the resulting noise covariance. Generalized least squares removes linear or quadratic drift per arc and fits a free velocity coefficient across arcs. The reported signal-to-noise ratio (SNR) is the smaller expected gravity scale divided by its standard error across both fits. The power target is the minimum probability of exceeding a positive threshold in both fits when the gravity scale is 1. Each fit gets half the allowed miss probability. This criterion applies per window.</p>
+      <p>The joint design gives equal single-epoch variance to time transfer and accumulated noise over one minute. The clock, velocity and radial components split the latter equally. Curves hold the two orbit uncertainties fixed. A blocked limit means the other sources already exceed the budget.</p>
+      <p>AFS errors combine the differential clock pair on transmitters 1 and 2 with independent ranging errors on all visible links. Before and after refer to applying the full gravitational correction. Simulated receiver errors are expected RMS over valid fixes. The experiment assumes ideal initial synchronization per arc and known clock and orbit noise statistics.</p>
+      <p>The white reference excludes correlated orbit and gravity-model errors, hardware biases, flicker floors, dead time and unmodeled thermal effects. The benchmarks use published short-term laboratory results extrapolated as white noise. Flight qualification and absolute clock accuracy require separate evidence.</p>
+      <p><a href="https://www.ptb.de/cms/fileadmin/internet/fachabteilungen/abteilung_4/4.4_zeit_und_frequenz/pdf/2010_Gerginov_-_Metrologia_47_CSF2_Evaluation.pdf" target="_blank" rel="noopener">PTB cesium fountain</a> · <a href="https://doi.org/10.1088/1681-7575/aeb809" target="_blank" rel="noopener">Ytterbium lattice clock</a> · <a href="https://doi.org/10.1038/s41566-019-0493-4" target="_blank" rel="noopener">Strontium lattice clocks</a> · <a href="https://www.nist.gov/programs-projects/optical-two-way-time-frequency-transfer" target="_blank" rel="noopener">NIST optical time transfer</a></p>
+     </details>
+    </section>
+    <div class="fl-plot">
+     <div class="hb-row"><h3>Observing windows</h3><label>Rank by<select id="gs-sort"><option value="score">Signal relative to code</option><option value="gravity_ps">Separable gravity</option><option value="afs_independent_mm">Separable AFS shift</option><option value="afs_gravity_mm">Full AFS shift</option></select></label></div>
+     <canvas id="gs-map" aria-label="Best eligible window by mission day and UTC start hour. Use the day menu and results table to select windows."></canvas>
+     <div class="hb-row"><span id="gs-hover">Select a cell to inspect a window.</span><span>Low <i id="gs-gradient"></i> High · Grey = unavailable</span></div>
+     <div class="hb-row"><label>Filter day<select id="gs-date"></select></label><div class="hb-actions"><button id="gs-prev">Previous</button><span id="gs-page"></span><button id="gs-next">Next</button></div></div>
+     <div class="fl-scroll"><table><thead><tr id="gs-head"><th>Start · UTC</th><th>Hours</th><th>Score × 10⁶</th><th>Gravity · ps</th><th>Code · ps</th><th>AFS · mm</th><th>Fixes</th></tr></thead><tbody id="gs-list"></tbody></table></div>
+     <p id="gs-explain">Gravity and code are RMS after removing drift and motion. AFS shows the full modeled gravity shift in simulated position. Select a start time to inspect it.</p>
+    </div>
+    <div id="gs-detail">
+     <div class="hb-row"><h3 id="gs-when"></h3><button id="pc-up" hidden>View precision</button><button id="gs-replay">Verify with raw packets</button></div>
+     <div id="gs-stats"></div>
+     <p id="gs-clock"></p><p id="gs-nav"></p>
+     <div class="hb-actions"><button id="gs-trace">Selected epochs CSV</button></div>
+    </div>
+    <div class="hb-actions"><button id="gs-save">Save search</button><button id="gs-share">Share</button><button id="gs-csv">All eligible windows CSV</button><button id="gs-json">Search JSON</button></div>
+    <p id="gs-message"></p>
+   </div>
+   <details><summary>Search method, uncertainty and sources</summary>
+    <p>We use 280,129 matched one-minute epochs derived from 1,379 files in the NASA PDS <a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-2-edr-v1/grail_0001/level_0/" target="_blank" rel="noopener">Level 0</a>, <a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1a/" target="_blank" rel="noopener">Level 1A</a> and <a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/" target="_blank" rel="noopener">Level 1B</a> archives. The search checks 1, 3, 6, 12 and 24 hour windows on the hour within each UTC day. The mission break is omitted. We discard ambiguous orbit epochs and arcs shorter than six samples. Tag age measures distance to a CLK1A time correlation.</p>
+    <p>We integrate potential and velocity terms along GNV1B orbits using degree 90 GRGM1200A. In each continuous arc we remove an offset and linear or quadratic drift from both predictions and the reciprocal S-band clock measurement. We then project out a freely scaled velocity term. Higher scores mean more predicted gravity relative to remaining code variation. The score takes the smaller RMS ratio across both drift fits. The reported fit controls the individual values.</p>
+    <p>For each drift model the free gravity scale must be positive by more than five standard errors and within five standard errors of 1. Standard errors allow serial correlation through ten samples within arcs using Bartlett weights. This exploratory test cannot establish a detection. Windows overlap and errors from oscillator stability, thermal delays, orbit reconstruction, gravity truncation and time alignment remain. Confirm candidates with independent data.</p>
+    <p>Simulated AFS uses 78° orbits near 4,800 km and a common phase origin at TDB 383832000 s past J2000. Transmitters 1 and 2 receive opposite halves of the differential clock change. All other clocks are ideal. We include all fixes with at least four links and PDOP ≤ 100. A hidden pair contributes zero shift. A dash means no solution. The replay compares the same code observations before and after applying modeled gravity with motion fixed. GRAIL did not measure AFS performance here.</p>
+    <p>Search JSON includes settings, source hashes and per-day coverage. Reopening a saved search verifies the mission index. Raw verification retrieves the original seven files and checks the daily fingerprint.</p>
+   </details>
+  </div>
+  <div id="gs-single">
+  <form id="fl-form">
+   <div class="fl-fields">
+    <label>Mission<select id="fl-mission"><option value="raw">GRAIL raw</option><option value="grail">GRAIL A + B</option><option value="lro">LRO</option></select></label>
+    <label>UTC date<input type="date" id="fl-day" required></label>
+    <label>Start hour · UTC<input id="fl-hour" type="number" min="0" max="23" required></label>
+    <label>Duration · h<input id="fl-hours" type="number" min="1" max="24" required></label>
+    <label>Forecast · min<select id="fl-lead"><option>1</option><option>5</option><option>15</option></select></label>
+    <label>Gravity degree<select id="fl-degree"><option>30</option><option>90</option><option>180</option></select></label>
+   </div>
+   <fieldset id="fl-raw" hidden disabled><legend>Clock separation &amp; simulated AFS receiver</legend>
+    <div class="fl-fields">
+     <label>Orbit phase<select id="fl-phaseClock"><option value="0">From window</option><option value="1">From mission</option></select></label>
+     <label>Clock drift<select id="fl-drift"><option value="1">Linear</option><option value="2">Quadratic</option></select></label>
+     <label>Latitude · °N<input type="number" id="fl-lat" step="any" min="-90" max="90" required></label>
+     <label>Longitude · °E<input type="number" id="fl-lon" step="any" min="-180" max="180" required></label>
+     <label>Elevation mask · °<input type="number" id="fl-mask" min="0" max="60" step="any" required></label>
+     <label>AFS satellites<select id="fl-count"><option>12</option><option>24</option><option>36</option></select></label>
+    </div>
+   </fieldset>
+   <p id="fl-help"></p>
+   <div class="hb-actions"><button id="fl-run" type="submit">Retrieve &amp; compare</button><button id="fl-fresh" type="button">Refresh archive data</button><button id="fl-stop" type="button" hidden>Stop</button></div>
+   <p id="fl-status" role="status"></p>
+  </form>
+  <div id="fl-results" hidden>
+   <div id="fl-cards"></div>
+   <div id="fl-detection" hidden>
+    <strong id="fl-verdict"></strong><p id="fl-fit"></p><p id="fl-fixes"></p>
+    <details><summary>How the clock and positioning tests work</summary>
+     <p id="fl-scales"></p>
+     <p>We decode the two Level 0 APID 73 science streams, check packet lengths and CRCs, and recover S-band code ranges, phase and signal strength. LTB00 and CLK1A place the measurements on the GNV1B timeline. We interpolate code over continuous 10 s intervals. The clock estimate uses half the reciprocal range difference divided by c with a first-order light-time asymmetry correction. Neither CLK1B nor DEL1A supplies the clock difference.</p>
+     <p>We remove the same polynomial from each clock and modeled term on each continuous arc. With kinetic time dilation fixed to the reconstructed motion, we regress the remaining clock data on the predicted gravity term. A scale of 1 matches the weak-field prediction and 0 omits gravity. The approximate 95% interval allows correlated noise through 10 minutes. It excludes systematic errors from oscillators, temperature, antenna delays, epoch alignment and shared orbit models.</p>
+     <p>The independent test also fits the motion scale. When both terms follow nearly the same curve, little independent gravity information remains. The independent test measures sensitivity to this overlap. Short arcs can make uncertainty estimates unreliable.</p>
+     <p>AFS scenarios use synthetic 78° orbits near 4,800 km altitude (±9%). Transmitters 1 and 2 receive opposite halves of the differential clock shift. All others are ideal. Each epoch uses an unweighted linear position and clock solve with at least four visible links and PDOP ≤ 100. With both affected transmitters below the mask the imposed error is zero. Missing fixes are excluded. These are simulated AFS errors.</p>
+     <a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-2-edr-v1/grail_0001/document/gpa_td_d_71987_reve.pdf" target="_blank" rel="noopener">Telemetry specification</a> · <a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-2-edr-v1/grail_0001/document/blackjackdlp.txt" target="_blank" rel="noopener">Packet framing</a>
+    </details>
+   </div>
+   <div class="fl-plot">
+    <div class="hb-row"><label>Compare<select id="fl-plot"></select></label><strong id="fl-utc"></strong></div>
+    <div id="fl-values"></div>
+    <canvas id="fl-chart" aria-label="Time series. Use the epoch slider below to inspect each sample."></canvas>
+    <input id="fl-time" type="range" min="0" aria-label="Inspect epoch">
+    <p id="fl-note"></p>
+   </div>
+   <div class="hb-actions"><button id="fl-save">Save study</button><button id="fl-share">Share</button><button id="fl-stream" hidden>Decoded S-band CSV</button><button id="fl-csv">Epochs CSV</button><button id="fl-json">Full JSON</button></div>
+   <p>Saving or sharing stores the settings and a source fingerprint for replay. Export JSON to keep the numerical results independently of archive availability.</p>
+   <details open><summary>Residual statistics</summary>
+    <div class="fl-scroll"><table><thead><tr><th>Quantity</th><th>Samples</th><th>Mean</th><th>RMS</th><th>Peak |x|</th></tr></thead><tbody id="fl-rows"></tbody></table></div>
+    <p id="fl-method"></p>
+   </details>
+   <details><summary>Sources, quality flags &amp; reproducibility</summary><div id="fl-sources"></div></details>
+  </div>
+  </div>
+  <details><summary>What can these measurements tell us?</summary>
+   <p>Each forecast starts from the same GRAIL A or LRO state. A spherical Moon and the <a href="https://pgda.gsfc.nasa.gov/products/50" target="_blank" rel="noopener">GRGM1200A gravity field</a> share linearized Earth and Sun tides. We integrate in a Moon-centered inertial frame with 10 s Runge–Kutta steps and rotate harmonics using DE421. Maneuvers, radiation pressure and omitted harmonics can also affect residuals. Gravity solutions and reconstructed orbits can share tracking data.</p>
+   <p>GRAIL's Ka-band instrument measured changes in separation. We add light-time and antenna corrections to KBR1C, omit optional temperature adjustments and compare against geometry from GNV1B. The acceleration test uses both spacecraft at the observed epoch. We exclude flagged samples, interpolate only within clean arcs and reset after gaps.</p>
+   <p>CLK1B contains processed clock corrections. JPL's fit already includes relativity. We compare clock A minus B with the integral of [ΦA − ΦB + (vB² − vA²)/2] / c² along the reconstructed trajectories. Oscillator drift, reference time conventions and processing errors can dominate. Removing offset and linear drift also removes any constant rate signal. This checks consistency and cannot isolate gravitational redshift.</p>
+   <p>LRO supplies reconstructed navigation states only. Light-time equivalents use distance divided by c. Neither mission provides observed AFS fixes here. Use these comparisons for research, outside operational navigation.</p>
+   <p><a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/document/dpsis.pdf" target="_blank" rel="noopener">GRAIL product formats</a> · <a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/document/atbd.pdf" target="_blank" rel="noopener">JPL processing algorithms</a></p>
+  </details>
+ </section>
+ <section id="cr-panel" hidden>
+  <div class="hb-row"><div><span class="eyebrow">MOONBASE · LONG TRAVERSES</span><h2>Rover route planner</h2></div><button id="cr-hide">Collapse</button></div>
+  <form id="cr-form">
+   <div class="cr-fields">
+    <label>Study area<select id="cr-region"><option value="2">All Artemis regions · 80–90° S</option><option value="0">Mons Mouton / Nobile Rim 1</option><option value="1">South pole / Connecting Ridge</option></select></label>
+    <label>Depart from<select id="cr-start"></select></label><label>Arrive at<select id="cr-end"></select></label>
+    <label>Route priority<select id="cr-priority"><option value="balanced">Balanced</option><option value="distance">Shortest distance</option><option value="coverage">AFS availability</option></select></label>
+   </div>
+   <div id="cr-cap" hidden>
+    <div class="cr-cap-body">
+     <canvas id="cr-globe" width="608" height="608" aria-label="South pole overview with numbered candidate landing regions. Use coordinate fields for precise endpoints."></canvas>
+     <div>
+      <h3>South polar atlas · 80–90° S</h3>
+      <p>Choose a region above, enter coordinates or place a point on the map. Numbered markers represent <a href="https://www.nasa.gov/mission/artemis-iv/">NASA's nine candidate regions</a>. Each region has multiple possible landing sites.</p>
+      <div id="cr-legend"></div>
+      <div class="cr-fields" id="cr-coordinates">
+       <label>Start · °S<input id="cr-startlat" type="number" step="any" min="80" max="90"></label>
+       <label>Start · °E<input id="cr-startlon" type="number" step="any" min="-180" max="180"></label>
+       <label>Finish · °S<input id="cr-endlat" type="number" step="any" min="80" max="90"></label>
+       <label>Finish · °E<input id="cr-endlon" type="number" step="any" min="-180" max="180"></label>
+      </div>
+      <div class="hb-actions"><span>Place on map</span><button type="button" id="cr-set-start" aria-pressed="true">Start</button><button type="button" id="cr-set-end" aria-pressed="false">Finish</button></div>
+      <p id="cr-span"></p>
+      <p>Native data · <a href="https://data.lroc.im-ldi.com/lroc/view_rdr/WAC_ROI_SOUTH_SUMMER">100 m LROC WAC</a> and <a href="https://pgda.gsfc.nasa.gov/products/90">80 m LOLA</a>. Longitude is east-positive. Grid Y points toward 0°E. The view uses a south polar stereographic projection.</p>
+     </div>
+    </div>
+   </div>
+   <details id="cr-settings"><summary>Orbit, departure, terrain and power settings</summary>
+    <div class="cr-fields">
+     <label>Departure · UTC<input id="cr-utc" type="datetime-local" required step="60"></label>
+     <label>Orbital geometry<select id="cr-flight"><option value="1">LRO replay + simulated fleet</option><option value="0">Simulated fleet only</option><option value="2">LRO archive + simulated fleet</option></select></label>
+     <label>Satellites including LRO if used<input id="cr-count" type="number" min="6" max="30" required></label>
+     <label>Simulated orbit · km above datum<input id="cr-alt" type="number" min="1000" max="10000" required></label>
+     <label>Elevation mask · °<input id="cr-mask" type="number" step="any" min="0" max="45" required></label>
+     <label>Max slope · °<input id="cr-slope" type="number" step="any" min="1" max="45" required></label>
+     <label>Max roughness · m<input id="cr-rough" type="number" step="any" min=".1" max="10" required></label>
+     <label>Speed · km/h<input id="cr-speed" type="number" step="any" min=".3" max="5" required></label>
+     <label>Battery · Wh<input id="cr-capacity" type="number" step="any" min="100" max="30000" required></label>
+     <label>Peak solar · W<input id="cr-solar" type="number" step="any" min="0" max="2000" required></label>
+    </div>
+    <p>Use April 1–7, 2012 UTC for the bundled LRO replay. The online LRO archive supports up to seven days between 2 January 2010 and 13 September 2026, subject to kernel availability. Choose simulated orbits for other dates in 2009–2049. Future times assume no new leap seconds. The pole to Connecting Ridge has no continuous path at 18°. A 25° study illustrates the tradeoff. Use limits appropriate to your rover.</p>
+   </details>
+   <div class="hb-actions"><button id="cr-run" type="submit">Plan traverse</button><button type="button" id="cr-reverse">Reverse</button><button type="button" id="cr-cancel" hidden>Stop</button><span id="cr-status" role="status"></span></div>
+  </form>
+  <div id="cr-results" hidden>
+   <div id="cr-metrics"></div>
+   <div class="cr-layout">
+    <div>
+     <div class="hb-row"><h3>Stitched terrain</h3><div class="hb-actions"><select id="cr-tool" aria-label="Map action"><option value="inspect">Inspect image</option><option value="start">Set departure</option><option value="end">Set arrival</option></select>
+      <select id="cr-layer" aria-label="Map layer"><option value="signal">AFS availability</option><option value="gravity">Local gravity</option><option value="light">Daylight</option><option value="image">Imagery only</option></select></div></div>
+     <canvas id="cr-map" aria-label="Mosaic of the selected corridor and route"></canvas>
+     <p id="cr-key"></p>
+     <p id="cr-offset"></p>
+    </div>
+    <div>
+     <div class="hb-row"><h3 id="cr-imagery">1 m imagery</h3><span id="cr-across">300 m across</span></div>
+     <canvas width="300" height="300" id="cr-close" aria-label="Full-resolution orbital imagery at the crosshair"></canvas>
+     <p id="cr-location"></p>
+     <button id="cr-fine" hidden>Compare 10 m LOLA height</button><p id="cr-resolution" role="status"></p>
+     <p id="cr-cache"></p>
+     <label class="cr-auto"><input type="checkbox" id="cr-auto" checked> Automatically cache 1 m route images</label>
+     <div class="hb-actions"><button id="cr-pin">Cache full corridor</button></div>
+     <span id="cr-storage" role="status"></span>
+    </div>
+   </div>
+   <div id="cr-analysis" hidden>
+    <div class="hb-row"><h3>Traverse profile</h3><div class="hb-actions"><select id="cr-route" aria-label="Compare paths"></select><select id="cr-plot" aria-label="Plot variable"></select></div></div>
+    <div id="cr-chartkey"></div><canvas id="cr-chart" aria-label="Selected measurements along the traverse"></canvas>
+    <input id="cr-time" type="range" min="0" step="1" value="0" aria-label="Rover waypoint">
+    <div class="hb-row"><strong id="cr-stamp"></strong><button id="cr-risk" hidden>Inspect grade flag</button><button id="cr-gap">Inspect weakest fix</button></div>
+    <div id="cr-measures"></div>
+    <details><summary>Satellite links at this waypoint</summary><div class="cr-scroll"><table id="cr-signals"></table></div></details>
+    <div class="hb-actions"><button id="cr-save">Save to notebook</button><button id="cr-share">Share study</button><button id="cr-csv">Route CSV</button><button id="cr-links">Satellite CSV</button><button id="cr-json">Study JSON</button></div>
+    <p id="cr-notes"></p>
+    <section id="cr-science">
+     <span class="eyebrow">MISSION ANALYSIS</span><h3>What changes if the rover uses the departure clock model?</h3>
+     <p id="cr-impact"></p>
+     <p id="cr-correlation"></p>
+     <details><summary>Compare a receiver or mission log</summary>
+      <p>Import up to 600 ordered UTC measurements on the same trajectory, clock reference and epoch. Use <code>utc,time_error_ns,position_m</code> with ISO UTC ending in Z, or an SDR bench ENU log. The comparison interpolates between valid simulated fixes. It skips gaps and times outside the selected route. Confirm the coordinate frame and time scale before interpreting differences.</p>
+      <div class="hb-actions"><input type="file" id="cr-observe" accept=".csv,text/csv"><button id="cr-example">CSV template</button><button id="cr-difference" disabled>Residuals CSV</button><button id="cr-detach">Remove log</button></div>
+      <p id="cr-fit" role="status"></p><p>Imported values stay in this browser until you save, share or export the study. Those actions include the observations.</p>
+     </details>
+     <details id="cr-connections"><summary>Gravity wells, black holes, wormholes and warp metrics</summary>
+      <p id="cr-invariant"></p>
+      <div class="cr-papers">
+       <article><h4>Gravity wells</h4><p>The gravitational clock rate depends on potential difference. Acceleration measures its spatial gradient. Compare equal-height sites or reverse the route to separate geography from elapsed time.</p><a href="https://www.nist.gov/publications/relativistic-framework-establish-coordinate-time-moon-and-beyond">Ashby &amp; Patla · lunar time</a><button data-lab="grav">Gravity wells</button></article>
+       <article><h4>Black holes</h4><p>The same proper-time principle applies. Near a compact object, gravitational redshift and the path of light require a strong-field model. The S2 star provides an observational comparison at much higher orbital speed.</p><a href="https://arxiv.org/abs/1807.09409">GRAVITY · S2 redshift</a><button data-lab="bh">Black holes</button></article>
+       <article><h4>Wormholes</h4><p>In a hypothetical static wormhole, a redshift function relates separated clocks. Compare clock ratios and tidal gradients. Lunar observations cannot establish a throat or its required stresses.</p><a href="https://doi.org/10.1119/1.15620">Morris &amp; Thorne · traversability</a><button data-lab="wh">Wormholes</button></article>
+       <article><h4>Warp metrics</h4><p>Compare the proper times along two specified paths and their light travel times. Alcubierre's spacetime has a different geometry. A lunar clock signal gives no evidence for a warp bubble or a way to create one.</p><a href="https://arxiv.org/abs/gr-qc/0009013">Alcubierre · warp metric</a><button data-lab="tunnel">Warp Drive Wind Tunnel</button></article>
+      </div>
+     </details>
+    </section>
+   </div>
+  </div>
+  <details><summary>Data, assumptions and limits</summary>
+   <p>The regional atlas uses example points from <a href="https://ntrs.nasa.gov/citations/20250002845">M2M-30044</a> and <a href="https://www.preprints.org/manuscript/202511.1488">Table 4 of the 2025 polar study</a>. Coordinates are research references, not assigned landing targets. The regional search uses an 80 m grid for endpoint spans up to 110 km on each axis and a 320 m overview for wider searches or a wider detour if the local grid is disconnected. Native heights are checked along each proposed segment. A grade flag means the result is a timing projection through terrain that exceeded the slope limit. Heights and signal horizons along the paths use 80 m samples. Horizons truncate at data boundaries. Regional screening uses slope and roughness only. Dark imagery may indicate shadow. Small hazards cannot be resolved.</p>
+   <p>The two close-up corridors use <a href="https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_POLE_SOUTH_CM_MAX">1 m LROC NAC imagery</a> and <a href="https://pgda.gsfc.nasa.gov/products/90">10 m LOLA heights</a>. Select a named area or pick cells within a corridor. Grid coordinates use south polar stereographic metres in MOON_ME. Satellite calculations use MOON_PA_DE421. Images combine different lighting conditions.</p>
+   <p>Named points use nearby connected cells within 900 m of each center in close-ups or about 1.5 km in the atlas. Other points use the containing grid cell. In close-ups A* excludes image gaps, compact contrast anomalies, candidate depressions, steep slopes and rough terrain. It compares the shortest path with a slope-weighted alternative when available. Balanced ranking considers length, fix availability, RMS errors and charge. Coverage ranking emphasizes time with a fix. Both penalize charge below 15%. No route is certified for operations.</p>
+   <p>Each waypoint uses <a href="https://pgda.gsfc.nasa.gov/products/50">GRAIL GRGM1200A</a> through degree 180 at the rover and LRO, degree 12 for simulated orbits, and Earth and Sun tides. Surface gravity excludes rotation. The gravity clock comparison integrates potential relative to a stationary clock at departure. AFS uses a 2 m receiver mast, terrain horizons to 5 km, a 1 m range noise model and four or more usable links with PDOP ≤ 1,000. Corrections include gravity, velocity and Shapiro delay. The gravity-off comparison removes only gravitational clock correction. ID 1 uses <a href="https://naif.jpl.nasa.gov/pub/naif/pds/data/lro-l-spice-6-v1.0/lrosp_1000/data/spk/">LRO SPICE</a> during replay. All transmissions are hypothetical.</p>
+   <p>Coverage and errors are time weighted. RMS errors use available fixes. Power starts at 90% with a 12 W base load and 32 W drive load plus uphill demand. An exhausted rover's remaining route is a projection. Device cache entries may be evicted. The notebook stores settings and a data fingerprint for replay.</p>
+  </details>
+ </section>
+ <section id="msn-panel" hidden>
+  <div class="hb-row"><div><span class="eyebrow">AFS · MISSION SIMULATOR</span><h2>Moving lunar constellation</h2></div><button id="msn-hide">Collapse</button></div>
+     <section id="msn-polar-panel" hidden>
+    <div class="hb-row"><h3>South polar archive</h3><span>1 m LROC imagery · 10 m LOLA elevations</span></div>
+    <div id="msn-picker">
+     <label>Study area<select id="msn-area"></select></label>
+     <label>Latitude · °S<input id="msn-south" type="number" min="84.05" max="90" step="any"></label>
+     <label>Longitude · °E<input id="msn-eastlon" type="number" min="-180" max="180" step="any"></label>
+     <label>Route window<select id="msn-window-size"><option value="960">960 m square</option><option value="1920">1.92 km square</option></select></label>
+     <button id="msn-fetch-polar">Load area</button>
+    </div>
+    <p id="msn-fetching" role="status"></p>
+    <div id="msn-polar-preview" hidden>
+     <canvas id="msn-overview" width="582" height="582" aria-label="Polar map. Grid Y increases up. Coral marks excluded terrain and gray indicates unavailable imagery."></canvas>
+     <div><strong id="msn-area-name"></strong><p id="msn-area-info"></p>
+      <p>Choose a start and finish in the rover settings. Grid offsets use metres. Up follows +Y toward longitude 0°, right follows +X toward 90°E. Gray cells lack usable imagery. Coral marks other exclusions.</p>
+      <div class="hb-actions"><button id="msn-area-edit">Edit endpoints</button><button id="msn-cellcsv">Terrain cells CSV</button></div>
+     </div>
+    </div>
+    <details><summary>Coverage, sources and limitations</summary>
+     <p>Choose a preset to retrieve NASA tiles automatically, or enter a center and load the area. A new area starts a fresh example. Save changes before switching. To cover an adjacent area, change the center and load again. The archive uses lunar mean Earth coordinates, while AFS results report DE421 principal axes.</p>
+     <p>Locations are research centers within or near <a href="https://www.nasa.gov/news-release/nasa-provides-update-on-artemis-iii-moon-landing-regions/" target="_blank" rel="noopener">historical Artemis candidate regions</a> and other polar landmarks. See <a href="https://ntrs.nasa.gov/citations/20250002845" target="_blank" rel="noopener">NASA's Lunar Surface Data Book, Table A2.1-1</a> and <a href="https://www.preprints.org/manuscript/202511.1488" target="_blank" rel="noopener">additional study coordinates</a>. No landing selection or suitability is implied.</p>
+     <p>The <a href="https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_POLE_SOUTH_CM_MAX" target="_blank" rel="noopener">LROC maximum-brightness mosaic</a> extends to 84°S. Control weakens north of 85°S. Images combine multiple exposures, so a bright patch beside dark pixels is weak evidence for a rock. <a href="https://pgda.gsfc.nasa.gov/products/90" target="_blank" rel="noopener">Adjusted LOLA heights</a> include interpolation. The horizon extends 5 km. Distant terrain and small hazards can be missed. Use only for simulation.</p>
+    </details>
+   </section>
+   <div id="msn-columns">
+   <form id="msn-form">
+    <h3>Mission settings</h3>
+    <label>Orbit source<select id="msn-source"><option value="synthetic">Simulated constellation</option><option value="spice-fleet">Moonbase · Joint AFS</option><option value="spice-all">Compare LRO and GRAIL</option><option value="spice-lro">SPICE · LRO</option><option value="spice-grailA">SPICE · GRAIL A</option><option value="spice-grailB">SPICE · GRAIL B</option><option value="grail">JPL GRAIL A/B + simulated</option></select></label>
+    <div id="msn-fleet" hidden>
+     <h3>Shared flight window</h3>
+     <div class="hb-actions"><button type="button" id="msn-first">Artemis I</button><button type="button" id="msn-second">Artemis II</button><button type="button" id="msn-early">GRAIL</button></div>
+     <div id="msn-members"></div>
+     <p id="msn-mapping"></p>
+     <div class="hb-actions"><button type="button" id="msn-only">Archived only</button><button type="button" id="msn-support">Add 5 relays</button></div>
+     <h3>Moonbase receivers</h3>
+      <label class="check"><input id="msn-network" type="checkbox"><span>Compare stations &amp; rovers</span></label>
+      <fieldset id="msn-routes" hidden disabled>
+       <p>Choose up to six receivers. Enter offsets from each map center. East and north are positive. Rovers start at mission time zero and park at the finish.</p>
+       <label>Terrain grid<select id="msn-resolution"><option value="polar-v1" disabled>Polar · 10 m LOLA</option><option value="nac-v1" disabled>LROC · 2 m stereo</option><option value="lola-pa128-v1">250 m · 128 pixels/°</option><option value="lola-pa64-v1">500 m · legacy</option></select></label>
+       <button type="button" id="msn-switch"></button>
+       <label class="check"><input type="checkbox" id="msn-auto"><span>Plan all rover routes</span></label>
+       <fieldset id="msn-rules" hidden disabled>
+        <label>Priority<select id="msn-priority"><option value="balanced">Balanced AFS</option><option value="coverage">Fix coverage</option><option value="timing">Timing accuracy</option><option value="position">Position accuracy</option></select></label>
+        <div class="hb-pair"><label>Max slope · °<input id="msn-slope" type="number" min="1" max="45" step="any" required></label><label>Roughness · m<input id="msn-rough" type="number" min="1" max="250" step="any" required></label></div>
+        <label>Max extra distance · %<input id="msn-detour" type="number" min="0" max="100" step="any" required></label>
+        <label id="msn-margin">Extra clearance · m<input type="number" min="0" max="6" step="1" required id="msn-clearance"></label>
+        <label class="check"><input type="checkbox" id="msn-budget">Include solar &amp; battery</label>
+        <fieldset id="msn-energy" hidden disabled><div id="msn-watts" class="hb-pair"></div>
+         <p>Each rover gets its own battery. Routes must maintain the reserve through mission end, including time parked.</p>
+        </fieldset>
+        <p>Expand a rover to pick endpoints. Coral cells exceed your limits. The example limits are adjustable research assumptions. Regional data cannot certify a drive as safe.</p>
+       </fieldset>
+       <div id="msn-list"></div>
+       <div class="hb-actions"><button type="button" id="msn-addbase">+ Station</button><button type="button" id="msn-addrover">+ Rover</button></div>
+       <label>Detailed sky &amp; orbit results<select id="msn-focus"></select></label>
+       <label>Range noise σ · m<input id="msn-sigma" type="number" min="0" max="100" step="any" required></label>
+       <p>Each receiver uses the same clock test and range noise sequence. Set σ to zero to isolate clock and correction errors.</p>
+       <button id="msn-analyze">Compare receivers</button>
+      </fieldset>
+     <div id="msn-station" class="hb-pair"></div>
+     <div class="hb-actions"><button type="button" id="msn-pole">South pole site</button><button type="button" id="msn-landing">Example site</button></div>
+     <p>Hypothetical surface station. Edit coordinates, height and elevation mask. Shorter output intervals resolve brief passes.</p>
+    </div>
+    <label>Start · UTC<input type="datetime-local" id="msn-utc" step="1" required></label>
+    <div id="msn-archive" hidden>
+     <p id="msn-dates"></p>
+     <label>End · UTC<input type="datetime-local" id="msn-end" step="1"></label>
+     <div class="hb-actions"><button type="button" id="msn-week">7 days</button><button type="button" id="msn-long">30 days</button><button type="button" id="msn-max">60 days</button></div>
+     <p>Run mission loads matching NASA/JPL data. Extended SPICE runs may transfer hundreds of MB.</p>
+    </div>
+    <p id="msn-window" hidden>IDs 1 and 2 follow NASA/JPL reconstructed orbits. Other IDs are simulated. Select 1 April 2012 between 00:00 and 23:56 UTC.</p>
+    <button id="msn-preset" type="button">Load 6 h GRAIL replay</button>
+    <div class="hb-pair" id="msn-duration"></div>
+    <p>Up to 60 days and 12,000 regular intervals. Use 450 s or longer for 60 days.</p>
+    <button type="button" id="msn-month">Try 30 days · daily outages</button>
+    <details><summary>Station &amp; orbits</summary>
+     <div class="hb-pair" id="msn-orbits"></div>
+     <button type="button" id="msn-site">Copy station from cable study</button>
+     <p>Altitude sets the semimajor axis above the lunar radius. Use ID 0 to keep all links healthy.</p>
+    </details>
+    <details open><summary>Gravity &amp; corrections</summary>
+     <div id="msn-forces"></div>
+     <label>Gravity solution<select id="msn-field"><option value="legacy">GRGM900C · original</option><option value="grgm900c">GRGM900C · degree 90</option><option value="grgm1200a">GRGM1200A · degree 180</option></select></label>
+     <p>Selected degree at the station and along archived tracks. Simulated orbits use degree 12, or degree 2 in the original model.</p>
+     <p>Apply receiver corrections</p><div id="msn-corrections"></div>
+    </details>
+    <details open><summary>Holdover &amp; timing limits</summary>
+     <label>Clock location<select id="msn-role"><option value="transmitter">One transmitter</option><option value="shared">All transmitters</option><option value="receiver">Receiver</option></select></label>
+     <div id="msn-profile"><label>Clock model<select id="msn-clock"></select></label>
+      <div class="hb-pair" id="msn-outages"></div>
+      <p>Zero repeat means one outage. Zero duration disables clock error.</p>
+      <details><summary>Oscillator assumptions</summary><div id="msn-osc" class="hb-pair"></div></details>
+     </div>
+     <div id="msn-log" hidden><p id="msn-origin"></p><button type="button" id="msn-detach">Use simulated clock</button></div>
+     <div class="hb-pair" id="msn-limits"></div>
+    </details>
+    <div class="hb-actions"><button id="msn-run">Run mission</button><button type="button" id="msn-default">Reset settings</button></div>
+   </form>
+   <div id="msn-instrument">
+    <details id="msn-import"><summary>Compare with receiver measurements</summary>
+     <p>Import 1–600 UTC observations from one receiver at the modeled station. Use signed receiver time minus reference time in ns and the magnitude of the 3D position error in meters. Use independent truth in the same frame and time scale.</p>
+     <code>utc,time_error_ns,position_m</code>
+     <p>Or use the SDR bench format below. Set mission start before importing. Elapsed seconds are converted to UTC at millisecond resolution and the three components to a 3D magnitude.</p>
+     <code>elapsed_s,east_m,north_m,up_m,time_error_ns</code>
+     <div class="hb-actions"><button id="msn-template">CSV template</button><button id="msn-attach">Import receiver CSV</button><input type="file" accept=".csv,text/csv" id="msn-file" hidden><button id="msn-drop" hidden>Remove observations</button></div>
+     <p id="msn-fileinfo"></p>
+     <p>Set the start and duration to cover the observations, then run. Each observation adds a solution at its exact timestamp. Saved and shared studies include the imported rows.</p>
+    </details>
+    <p role="status" id="msn-status"></p>
+    <div class="hb-actions"><progress id="msn-progress" value="0" max="1" hidden></progress><button id="msn-cancel" hidden>Cancel</button></div>
+    <div id="msn-output" hidden>
+     <div class="hb-row"><h3 id="msn-label"></h3><span id="msn-clockinfo"></span></div>
+     <div id="msn-metrics"></div>
+     <p id="msn-provenance"></p>
+     <section id="msn-plans" hidden>
+      <div class="hb-row"><h3>Rover route comparison</h3><button id="msn-waypoints">Waypoints CSV</button></div>
+      <p id="msn-policy"></p>
+      <div id="msn-nac-info" hidden>
+       <p><span id="msn-photo-kind">0.5 m LROC orthophoto · 2 m stereo terrain · 194 m across.</span> Gold squares mark possible boulders. Blue rings mark possible craters. Coral shows excluded cells including slope, roughness and clearance. Select a feature on the map to inspect it.</p>
+       <div class="hb-actions"><button id="msn-features">Hazards CSV</button><label class="check"><input type="checkbox" id="msn-overlay" checked>Show hazards</label></div>
+      </div>
+      <div id="msn-paths"></div>
+      <details id="msn-evidence" hidden><summary>Imagery, screening and uncertainty</summary>
+       <p id="msn-photo-credit">NASA / GSFC / Arizona State University · LROC NAC <a href="https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_DTM_APOLLO15" target="_blank" rel="noopener">Hadley M111571816</a> and <a href="https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_DTM_APOLLO11" target="_blank" rel="noopener">Tranquillitatis M150361817</a>. Contrast is stretched for display. Light and shadow in these archived images belong to their original exposures.</p>
+       <p>The image screen finds compact bright patches beside dark pixels. The elevation screen finds local depressions with higher surrounding rims. Bright ejecta and albedo changes can resemble rocks. Small or poorly illuminated features may be missed. All detections are unverified candidates. The routes are for simulation only.</p>
+      </details>
+      <details id="msn-balance" hidden><summary>Sunlight and battery assumptions</summary>
+       <p>Sun direction changes with UTC. Terrain screens a panel 1 m above ground, parallel to the local slope. The model multiplies rated panel output by the positive incidence cosine when lit. Base load continues while parked. Drive load increases uphill by three times positive grade. The battery is capped at capacity.</p>
+       <p>Energy totals and minimum charge cover the whole mission. AFS comparisons use the common travel window. Direct-route AFS assumes power remains available even if the reference battery falls below reserve. Thermal effects, storage losses, eclipses, dust and shadows cast by individual rocks are omitted.</p>
+      </details>
+      <details><summary>How routes are selected</summary>
+       <p>The planner excludes cells where the steepest grade to any of eight neighbors or local roughness exceeds the stated limit. Roughness is the largest absolute offset from the mean of two opposing neighbors. Diagonal paths cannot cut across excluded corners.</p>
+       <p>A* searches the local grid for short, gentle and AFS-aware paths. It estimates satellite geometry near the predicted arrival time. Feasible candidates are replayed at up to 1,024 samples, scoring lost fixes, timing and position RMS relative to your limits, and extra distance. The winning path is the best candidate tested. With power enabled, the planner also tests solar access, rejects paths below reserve and penalizes lower minimum charge. Other routes may perform better.</p>
+       <p>The comparison replays both paths at the mission output interval through the maximum allowed travel time or mission end, whichever is earlier. A rover that arrives early stays parked. The direct line is a reference, even when it crosses excluded cells. Full-mission results follow below. Regional grids cannot resolve individual boulders.</p>
+      </details>
+     </section>
+     <section id="msn-regional" hidden>
+      <div class="hb-row"><h3>Surface coverage</h3><span id="msn-map-time"></span></div>
+      <div id="msn-maps"></div>
+      <div class="hb-table" id="msn-regions"></div>
+      <div class="hb-actions"><button id="msn-regcsv">Regional CSV</button><button id="msn-routecsv">Receiver tracks CSV</button><button id="msn-block">First blocked link</button></div>
+      <details><summary>Terrain model and comparison method</summary>
+       <p id="msn-polar-note" hidden>Polar maps use the south polar stereographic grid, with 10 m elevation samples and horizons through 5 km. See the archive panel for sources and uncertainty.</p>
+       <p id="msn-nac-note" hidden>These elevation maps span 384 m. The horizon calculation uses NAC heights to 95 m and regional LOLA from 250 m to 23 km. Intermediate obstacles may be missed.</p>
+       <p id="msn-lola-note">Each map spans 72 km. Coordinates follow the receiver in MOON_PA_DE421. Elevations use the 1,737.4 km reference sphere. <a href="https://pgda.gsfc.nasa.gov/products/95" target="_blank" rel="noopener">NASA GSFC LOLA</a> is resampled onto the <span id="msn-reslabel"></span> grid. Colors stretch from low to high within each map.</p>
+       <p>Terrain screens healthy links above the elevation mask along curved lunar profiles out to 23 km. Open sky keeps the same location, elevation, motion, clock and noise with local obstructions removed. Blocked time counts intervals with at least one screened link. Coverage requires a valid four-unknown fix. RMS uses valid fixes in each case. Compare identical epochs in Receiver tracks CSV.</p>
+       <p>These simulated AFS errors use a linearized navigation solution. Rovers follow the selected path at constant map speed. Direct tracks can cross steep slopes. Small obstacles, distant ridges, multipath, diffraction and vehicle dynamics are omitted. Shorten the output interval for fast rovers.</p>
+      </details>
+     </section>
+     <div id="msn-comparisons"></div>
+     <div class="hb-row"><select id="msn-plot" aria-label="Mission timeline"></select><span id="msn-span"></span></div>
+     <canvas id="msn-graph" aria-label="Mission timeline. Click a time or use the time slider below."></canvas>
+     <div class="hb-actions" id="msn-legend"></div>
+     <div id="msn-playback"><button id="msn-play">Play</button><input id="msn-slider" type="range" min="0" step="1" value="0" aria-label="Mission observation"><button id="msn-peak">Peak 3D</button></div>
+     <div class="hb-row"><strong id="msn-time"></strong><span id="msn-phase"></span></div>
+     <div id="msn-live" hidden></div>
+     <div id="msn-detail">
+      <div><canvas id="msn-sky" aria-label="Local sky, looking up. North is up and east is right."></canvas><p>Zenith at center · dashed mask<br>Mint used · gray excluded · gold ring tracked</p></div>
+      <div id="msn-reading"></div>
+     </div>
+     <p id="msn-coverage"></p>
+     <details><summary>All satellites at selected epoch</summary><div class="hb-table" id="msn-table"></div></details>
+     <div class="hb-actions"><button id="msn-csv">Timeline CSV</button><button id="msn-epoch">Satellite CSV</button><button id="msn-json">Mission JSON</button><button id="msn-pairs" hidden>Comparison CSV</button><button id="msn-save">Save study</button><button id="msn-share">Share study</button><button id="msn-clear">Detach mission</button></div>
+     <p>Notebook and shared studies retain the last completed settings and regenerate the timeline on replay. Mission JSON includes the epoch results.</p>
+    </div>
+   </div>
+  </div>
+  <details><summary>Mission model, assumptions &amp; references</summary>
+   <h3>Moonbase and simultaneous AFS</h3>
+   <p>Moonbase is an editable surface receiver, with example sites chosen for overlapping visibility. Fixed body coordinates use north latitude and east longitude in degrees. The examples are hypothetical, with no claim of landing suitability. Each selected trajectory takes one transmitter ID in list order. The remaining slots follow the chosen synthetic orbit settings. Increase the total satellite count to add more relays.</p>
+   <p>The combined fit uses all healthy links above the mask at the same UTC instant. The archived-only fit excludes simulated relays. Each single-orbit comparison keeps just that spacecraft in its slot, reverting the other slots to their simulated trajectories. The baseline is entirely synthetic. RMS excludes gaps, so compare coverage and check the matched times before interpreting differences. The same transmitter ID receives a modeled outage in every trial. Select a receiver or common clock to test shared timing errors.</p>
+   <p>The two Orion missions and the ARTEMIS P1/P2 science orbiters are distinct spacecraft. <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">NASA/JPL Horizons</a> supplies stored Moon-centered ICRF state vectors sampled every 1 to 4 minutes for CAPSTONE (−1176), Orion I (−1023), THEMIS-B / ARTEMIS P1 (−192) and THEMIS-C / ARTEMIS P2 (−193). The archive retains closely spaced points around rapid changes. Cubic Hermite interpolation estimates intermediate states. The source intervals are 60 s for Orion I, 120 s for P1 and P2, and 120 or 240 s for CAPSTONE. The 2026 science-orbiter series includes operational trajectory estimates. Accuracy can degrade near maneuvers or trajectory updates.</p>
+   <p><a href="https://naif.jpl.nasa.gov/pub/naif/ARTEMIS/kernels/spk/aareadme.txt" target="_blank" rel="noopener">Artemis II Orion</a> uses JSC reconstructed SPK Rev F (−24) and the official interpolated gap-fill file, translated to the Moon using DE440s Earth states. Flight windows cover the selected lunar encounters. Distant links use differential Earth and Sun gravity when tides are enabled. All AFS transmissions, clock settings and receiver fixes are simulated.</p>
+   <h3>Automatic SPICE retrieval</h3>
+   <p>Choose an orbit source, UTC start and duration. Runs use the <a href="https://naif.jpl.nasa.gov/pub/naif/pds/data/lro-l-spice-6-v1.0/lrosp_1000/data/spk/spkinfo.txt" target="_blank" rel="noopener">NAIF LRO reconstructed kernels</a> or <a href="https://naif.jpl.nasa.gov/pub/naif/pds/data/grail-l-spice-6-v1.0/grlsp_1000/data/spk/spkinfo.txt" target="_blank" rel="noopener">GRAIL navigation kernels</a> from a versioned catalog. LRO uses type 13 Hermite interpolation. GRAIL uses type 1 modified difference arrays. The simulator retrieves the LRO files and selected blocks of the larger GRAIL files. Missing coverage stops the run.</p>
+   <p>In the original comparison mode each scenario assigns one spacecraft trajectory to ID 1 as a hypothetical AFS transmitter. All other links, station, clock settings and corrections stay identical. The baseline uses simulated orbits for every link. In a joint run the sky, detailed telemetry, receiver comparison and top metrics follow LRO. The timeline and results table compare all three spacecraft. Visibility is the fraction of elapsed time when ID 1 was used. Daily summaries cover consecutive 24-hour intervals from the start. Short intervals give better visibility estimates.</p>
+   <p>Times use the <a href="https://naif.jpl.nasa.gov/pub/naif/generic_kernels/lsk/naif0012.tls" target="_blank" rel="noopener">NAIF leap-second table</a> and TDB conversion. Geometric Moon-centered J2000 positions and inertial velocities are rotated using <a href="https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/moon_pa_de421_1900-2050.bpc" target="_blank" rel="noopener">DE421 lunar orientation</a>. The simulation retains uniform rotation for the modeled station and 86,400 s UTC days without a separate 23:59:60 sample. Proper-time integration uses steps of 30 s or less. AFS links are simulated independently of the GRAIL CLK1B replay.</p>
+   <p>If NASA is unreachable, the interval from 1 April 2012 00:00 through 8 April 00:00 UTC can use a labeled, bundled CSPICE extract sampled at 30 s with Hermite interpolation. Replayed studies keep their original source mode. JSON exports identify the kernels.</p>
+   <h3>NASA/JPL orbit and clock replay</h3>
+   <p>The 1 April 2012 offline archive contains <a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/2012_04_01/" target="_blank" rel="noopener">JPL GRAIL Level 1B solutions</a>. GNV1B gives 60 s lunar body-fixed states in DE421 axes. Eight-point interpolation supplies positions and inertial velocity components. A uniform rotation approximates the frame change. TDB is approximated by UTC + 66.18566 s for this day. The integration of proper time along each track uses trapezoidal steps of at most 30 s. Only IDs 1 and 2 use the archived trajectories.</p>
+   <p>GRAIL collected tracking and clock data. Both positioning solutions are simulations. The reference case replaces the test clock with the change in the A minus B clock reading since start, assigned to A alone. CLK1B supplies the 10 s time correlations. Each tag includes its own correction to TDB. This raw differential includes relative oscillator drift. No steering or trend removal is assumed.</p>
+   <p>The reference case also projects a coarser four-point, 120 s orbit for A against the full reconstructed trajectory along the line of sight. This tests degraded ephemerides. It does not measure spacecraft position uncertainty. The paired statistics include only fixes using A. A and B alone cannot provide a 3D fix.</p>
+   <p>Imported comparisons use only matched fixes. Differences are simulated minus observed, with 3D errors compared by magnitude. Paired RMS, mean difference and root mean square difference weight each pair equally. Verify data quality, station, time standard and corrections before interpreting a mismatch.</p>
+   <p><a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/document/dpsis.pdf" target="_blank" rel="noopener">GRAIL product specification</a> · <a href="https://pgda.gsfc.nasa.gov/products/50" target="_blank" rel="noopener">NASA gravity solutions</a> · <a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1/grail_1001/shadr/" target="_blank" rel="noopener">PDS harmonic coefficients</a></p>
+   <h3>Simulated links</h3>
+   <p>The synthetic navigation satellites are independent of the eight RF codes. The simulation rotates a fixed lunar station and integrates inclined, eccentric orbits in a Moon-centered frame using fourth-order Runge–Kutta. The original model uses GRGM900C degree 2 on simulated orbits and degree 64 at the station. Higher resolutions use GRGM900C through 90 or GRGM1200A through 180 on archived tracks and at the station, with degree 12 on simulated orbits. All models support quadrupole Earth and Sun tides from interpolated ephemerides. The epoch sets the external tide geometry. The initial constellation is defined relative to the Moon at that epoch.</p>
+   <p>Clocks start aligned at the epoch. Relative proper time integrates the potential difference and second-order velocity term. The link model accounts for satellite motion during flight, first-order Doppler and lunar Shapiro delay. Receiver switches remove modeled range biases. The comparison curves use the same holdover error with all or none of those corrections. An equal-weight range fit estimates local position and receiver time. Gaps mark fewer than four healthy links above the mask, a singular fit or PDOP above 1,000.</p>
+   <p>Simulated outages use editable rate, aging and noise assumptions, then exponential recovery with residual error carried to the next outage. Check the mission start against the capture time, especially for CSVs without timestamps. A selected laboratory record uses linear interpolation of its saved, reduced trace and stops at the record boundary. No radio is operated. One faulty transmitter contributes only while visible. A common clock offset is absorbed by the time estimate.</p>
+   <p>Coverage and RMS use elapsed intervals starting at each observation. RMS excludes periods without a fix. Peaks and visibility are sampled, so shorter output intervals resolve brief events better. The model omits terrain, receiver tracking errors, maneuvers, radiation pressure and higher-order orbital perturbations. Use for sensitivity studies only.</p>
+   <p><a href="https://ntrs.nasa.gov/citations/20240000536" target="_blank" rel="noopener">NASA lunar orbit assessment</a> · <a href="https://arxiv.org/abs/2509.08871" target="_blank" rel="noopener">Relativistic time modeling for lunar PNT</a> · <a href="https://science.nasa.gov/mission/grail/" target="_blank" rel="noopener">GRAIL</a> · <a href="https://ntrs.nasa.gov/citations/20250009447" target="_blank" rel="noopener">AFS demonstration</a></p>
+  </details>
+ </section>
+ <div class="hb-row hb-switch">
+  <div class="hb-actions" id="tx-cases"><button data-case="reference">Full relativity</button><button data-case="null">No relativity</button><button data-case="gravity">Gravity only</button><button data-case="motion">Motion only</button><button data-case="fly">Moving pass</button></div>
+  <span id="tx-badge">Offline plan · no radio access</span>
+ </div>
+ <div class="hb-layout">
+  <aside class="controls">
+   <h3>Transmitted signal</h3>
+   <form id="tx-controls">
+    <label>Source<select id="tx-source"><option value="0">All visible transmitters</option></select></label>
+    <label>Signal duration<select id="tx-seconds"><option value="0.1">100 ms · acquisition</option><option value="1">1 s · tracking</option><option value="12">12 s · complete FID 0</option></select></label>
+    <label>Hardware sample rate<select id="tx-rate"></select></label>
+    <div id="tx-physics"></div>
+    <details open><summary>Station &amp; lunar pass</summary><div class="hb-pair" id="tx-site"></div><div id="tx-harmonics"></div></details>
+    <details><summary>Clock &amp; navigation message</summary><div class="hb-pair" id="tx-clock"></div></details>
+   </form>
+   <p id="tx-warning" role="alert"></p>
+   <button id="tx-reset">Reset study</button>
+   <p>Start from an existing run with <strong>Cabled TX</strong> in the AFS receiver or SDR bench. These switches change the emitted waveform. Receiver correction settings stay separate.</p>
+  </aside>
+  <section class="instrument">
+   <div class="hb-row"><h3>Signal at the receiver</h3><span id="tx-info"></span></div>
+   <div id="tx-metrics"></div>
+   <div class="hb-row"><select id="tx-variable" aria-label="Playback preview quantity"><option value="rel_ns">Relativistic delay · ns</option><option value="doppler_Hz">Carrier offset · Hz</option><option value="rel_Hz">Relativistic offset · Hz</option><option value="range_m">Geometric range · km</option><option value="path_ns">Shapiro delay · ps</option></select><span id="tx-time"></span></div>
+   <canvas id="tx-graph" aria-label="Predicted signal during the burst"></canvas>
+   <div id="tx-legend" class="hb-row"></div>
+   <div id="tx-channels"></div>
+   <p id="tx-position"></p>
+   <section id="tx-downloads">
+    <div class="hb-row"><h3>Local playback</h3><span id="tx-tag"></span></div>
+    <p id="tx-size"></p>
+    <div class="hb-actions"><button id="tx-download">Download plan</button><a href="afs-cable.py" download="afs-cable.py">Download Python player</a><button id="tx-csv">Truth CSV</button></div>
+    <p>Put both files in the same directory. With Python 3.10+ and NumPy installed, render the waveform for offline inspection.</p>
+    <pre id="tx-render"></pre>
+    <p>Open the resulting SigMF pair in <button id="tx-analyze">Recorded I/Q</button> to test acquisition and decoding. Hardware output requires a separate local confirmation.</p>
+    <details id="tx-hardware"><summary>Cable setup, power limits and one-shot transmission</summary>
+     <p>Use an authorized, shielded fixture with no antennas. Terminate unused RF ports. Install a rated fixed attenuator and appropriate DC protection between the TX port and receiver. Verify the level into a suitable load or power meter first. Never connect a transmitter directly to the receiver.</p>
+     <div class="tx-chain"><b>SDR TX</b><span>Attenuator &amp; DC protection</span><b>Receiver</b></div>
+     <p>Use the worst measured or specified output including transients. Include all cable and attenuator tolerances. Use the lower of the receiver’s linear test ceiling and input rating. The player requires 10 dB of additional headroom. This is a software check and cannot sense the cable.</p>
+     <div id="tx-budget"></div>
+     <p id="tx-margin" role="status"></p>
+     <p>Install the local SoapySDR Python bindings and radio driver. Use <code>SoapySDRUtil --find</code> to identify one transmitter. Replace DRIVER and SERIAL in the command. Hardware output uses the minimum reported gain. Check the port, rate, level and physical disconnect before confirming at the instrument.</p>
+     <pre id="tx-command"></pre>
+     <p>Only one bounded burst is submitted. Ctrl+C requests a stop. Keep a physical RF cutoff accessible. No browser command can arm a radio.</p>
+     <a href="https://www.keysight.com/us/en/assets/7018-01845/technical-overviews/5989-8785.pdf" target="_blank" rel="noopener">RF input protection guidance</a>
+    </details>
+   </section>
+   <section id="tx-sync">
+    <div class="hb-row"><h3>Synchronized TX/RX</h3><span id="tx-phase">Disconnected</span></div>
+    <p>Compare the received code timing of <strong id="tx-track"></strong> with the selected relativity model. The monitor reads results from a local computer. Only its terminal can start a transmission.</p>
+    <div class="tx-chain"><b>TX clock</b><span>Common 10 MHz + 1 PPS</span><b>RX clock</b></div>
+    <p id="tx-clockstate"></p>
+    <div class="hb-row" id="qa-bar"><button id="qa-guide" aria-expanded="false" aria-controls="qa-lab">Guided hardware validation</button><button id="stab-link">Compare SDRs &amp; clocks</button><span id="qa-summary">10 MHz + PPS · calibration · stability</span></div>
+    <section id="qa-lab" hidden>
+     <div class="hb-row"><h3>Hardware validation</h3><span id="qa-step"></span></div>
+     <nav class="hb-actions" aria-label="Hardware validation steps"><button>1 · Fixture</button><button>2 · Limits</button><button>3 · Run</button><button>4 · Report</button></nav>
+     <div id="qa-fixture">
+      <h4>Prepare a shielded, conducted test</h4>
+      <p>Use two distinct local SoapyUHD radios on channel 0. Choose a 12 s signal and a supported rate. Both device clocks will reset. Close other clients and keep a physical disconnect available.</p>
+      <div class="hb-actions"><button id="qa-duration">Use 12 seconds</button><button id="qa-budget">Check cable and power limits</button></div>
+      <p id="qa-ready"></p>
+      <label><input type="checkbox"> I verified the isolated cable, rated attenuation, DC protection and terminations. No antennas are connected.</label>
+      <label><input type="checkbox"> I verified external 10 MHz and synchronous 1 PPS distribution to both radios, including levels, impedance and pulse polarity.</label>
+      <label><input type="checkbox"> I have an independent end-to-end delay measurement for this radio pair, rate, gain and cable path.</label>
+      <p>Record the power bounds in Cable setup above. Confirm the lower of the receiver rating and linear limit. Keep at least 10 dB of headroom.</p>
+     </div>
+     <div id="qa-limits">
+      <h4>Set the acceptance limits before testing</h4>
+      <p>Identify the pair with a lab alias. Use a calibrated instrument or independent reference record for the signed path delay, including fixed radio latency and skew. A cable specification alone cannot establish it.</p>
+      <div id="qa-inputs"></div>
+      <p>These starting limits are editable examples. Use your lab’s specifications. Guarded error equals the absolute difference between the probe median and the reference delay, plus the reference uncertainty bound.</p>
+     </div>
+     <div id="qa-run">
+      <h4>Run one monitored test</h4>
+      <p>Save all three files together. Use Python 3.10+, NumPy and SoapySDR with UHD. The validation plan includes your limits. Check the fixture and the limits printed in the terminal before authorizing the two bursts.</p>
+      <div class="hb-actions"><button id="qa-download">Download validation plan</button><a href="afs-cable.py" download="afs-cable.py">Python player</a><a href="afs-sync.py" download="afs-sync.py">Timing helper</a></div>
+      <p>Replace both serial numbers and the fixed gain in dB. Use the exact downloaded filename. Paste the temporary key into Connect monitor below. Follow the terminal prompts. Ctrl+C requests a stop. Queued samples may still play.</p>
+      <pre id="qa-command" hidden></pre>
+      <ol>
+       <li>Verify both external sources for at least 5 s. Check lock, shared epoch and consecutive hardware PPS readings.</li>
+       <li>Measure 17 probe windows. At least 14 must track. Excess error or scatter stops the test before the measurement burst.</li>
+       <li>Measure 600 epochs over 12 s. Compare residual RMS, standard deviation, drift and tracking against the plan.</li>
+      </ol>
+      <button id="qa-monitor">Go to monitor</button>
+     </div>
+     <div id="qa-results">
+      <div class="hb-row"><h4 id="qa-title">Acceptance report</h4><strong id="qa-verdict" role="status"></strong></div>
+      <p id="qa-advice"></p>
+      <p id="qa-meta"></p>
+      <div id="qa-table"></div>
+      <div id="qa-files" class="hb-actions"><button id="qa-json">Report JSON</button><button id="qa-csv">Checks CSV</button><button id="qa-save">Save study</button><button id="stab-short">Analyze short trace</button></div>
+      <p>Open the matching plan and import the timing or report JSON below. Saved results use the limits recorded at acquisition. Reports are unsigned. Confirm provenance before relying on imported data.</p>
+     </div>
+     <p id="qa-hint" role="status"></p>
+     <div class="hb-row"><button id="qa-back">Back</button><button id="qa-next">Continue</button></div>
+     <details><summary>How to interpret the checks</summary>
+      <p>The reference check samples both lock sensors and verifies the radio time registers against an integer-second grid within 100 ns. It cannot measure physical PPS cable skew or establish UTC traceability. Each burst requires TX acknowledgement and timestamp continuity at RX.</p>
+      <p>Timing error is observed minus predicted. Residual σ is the population standard deviation about the mean. Drift is the least-squares slope using elapsed seconds. Missing epochs lower coverage. The short capture characterizes this run only. See <a href="https://files.ettus.com/manual/page_sync.html" target="_blank" rel="noopener">Ettus synchronization</a> and the <a href="https://www.nist.gov/publications/handbook-frequency-stability-analysis" target="_blank" rel="noopener">NIST Handbook of Frequency Stability Analysis</a>.</p>
+     </details>
+    </section>
+    <details id="tx-setup"><summary>Set up synchronization or run a software demo</summary>
+     <p>Download the plan and Python player above, then put <a href="afs-sync.py" download="afs-sync.py">afs-sync.py</a> in the same folder. Start with a software demo using Python 3.10+ and NumPy. It simulates one noisy link with 217.4 ns of fixture delay, drift and a periodic disturbance.</p>
+     <pre id="tx-demo"></pre>
+     <p>For hardware, connect two local SoapyUHD radios to the same reference and synchronous pulse distribution. Verify each input level, impedance, pulse polarity and cable delay against the instrument manuals. Use channel 0 on both radios. This resets both device clocks. Disconnect other clients.</p>
+     <p>Complete <button id="tx-limits">Cable setup and power limits</button> first. Select a supported rate on both devices. Confirm fixed RX gain and both serial numbers locally. The helper checks external lock, sets a shared relative epoch on PPS, then schedules a 160 ms calibration and one test burst on later edges.</p>
+     <pre id="tx-pair" hidden></pre>
+     <p>After starting the helper, paste its temporary key below, allow loopback access and press Enter in the terminal. Hardware also requires two typed confirmations. Keep a physical disconnect available. Disconnecting this monitor leaves the local run active. Use Ctrl+C locally to request a stop. Queued samples may still play.</p>
+     <p>See <a href="https://files.ettus.com/manual/page_sync.html" target="_blank" rel="noopener">Ettus synchronization</a> and <a href="https://files.ettus.com/manual/page_timedcmds.html" target="_blank" rel="noopener">timed commands</a>. The helper requires external sources, ref_locked, PPS readback, timed streams, RX timestamps and TX completion status.</p>
+    </details>
+    <div class="hb-actions"><input type="password" id="tx-key" aria-label="Temporary monitor key" placeholder="Temporary monitor key" autocomplete="off" maxlength="64"><button id="tx-connect">Connect monitor</button><button id="tx-import">Import timing JSON</button><input type="file" id="tx-report" hidden accept=".json"></div>
+    <p id="tx-note" role="status"></p>
+    <div id="tx-readings" hidden>
+     <div id="tx-stats"></div>
+     <div class="hb-row"><div id="tx-lines"></div><select id="tx-plot" aria-label="Timing chart"><option value="both">Timing error · ns</option><option value="residual">Residual · ns</option></select></div>
+     <canvas id="tx-trace" aria-label="Predicted and observed timing errors over elapsed seconds"></canvas>
+     <p id="tx-latest"></p>
+     <div class="hb-actions"><button id="tx-timingcsv">Timing CSV</button><span id="tx-epochs"></span></div>
+    </div>
+    <details><summary>Calibration and timing conventions</summary>
+     <p>A single-PRN probe with zero injected delay estimates fixed clock, radio and cable skew. At least 14 of 17 correlations must pass with scatter below 0.4 samples. The monitor tracks the first PRN every 20 ms, searching ±256 samples around its expected arrival. Weak or ambiguous peaks leave gaps.</p>
+     <p>Observed error is the received code delay minus the calibration median, geometric light time and modeled bias contribution. Prediction includes the selected relativistic terms. Positive residuals mean late arrival. Times are relative to scheduled TX, without UTC traceability. Calibration removes constant offsets only. Sample spacing, multipath, PPS distribution, receiver filtering and noise limit precision.</p>
+     <p>The terminal writes a timing JSON report. Open the matching plan before importing it. Save or export a study to retain the trace and calibration. Live updates use a read-only connection to 127.0.0.1:48674. Keys are discarded on disconnect.</p>
+    </details>
+   </section>
+   <section id="stab-lab">
+    <div class="hb-row"><h3>Long-term timing stability</h3><span id="stab-count"></span></div>
+    <div id="hc-home">
+     <div class="hb-row"><h3>Clock holdover &amp; AFS accuracy</h3><button id="hc-demo">Compare four clocks</button></div>
+     <p>Test a GPS-disciplined oscillator (GPSDO), rubidium or cesium clock through loss and return of its steering reference. Compare four simulated clocks or import a measured run.</p>
+     <details id="hc-simulation"><summary>Design a holdover simulation</summary>
+      <div class="stab-fields">
+       <label>Clock type<select id="hc-type"></select></label>
+       <label>Outage · seconds<input id="hc-length" type="number" min="60" max="604800" value="21600"></label>
+       <label>Initial rate error · ppb<input id="hc-rate" type="number" step="any"></label>
+       <label>Frequency drift · ppb/day<input id="hc-aging" type="number" step="any"></label>
+       <label>Time noise σ · ns<input id="hc-jitter" type="number" min="0" step="any"></label>
+       <label>Recovery constant · s<input id="hc-recovery" type="number" min="1" step="any"></label>
+      </div>
+      <p>Examples use adjustable assumptions, not equipment specifications. Each run has 600 s of baseline and 3,600 s of recovery at 1 Hz. Offset grows from the specified frequency error and drift, then decays exponentially after steering returns. Seeded Gaussian time noise is added throughout. There is no simulated lock indication.</p>
+      <div class="hb-actions"><button id="hc-add">Add simulated clock</button><button id="hc-reset">Load example values</button></div>
+      <p>Compare four clocks uses each example’s values and the selected outage duration. It replaces the current comparison. Use Undo replacement to go back.</p>
+     </details>
+     <details id="hc-procedure"><summary>Measure an actual clock through holdover</summary>
+      <ol>
+       <li>Use a dedicated lab clock. Verify normal steering, warm-up and lock in its status display. Connect the clock’s 10 MHz output to the SDR. Use a separate stable PPS or tone for measurement.</li>
+       <li>Choose the clock type, check Mark holdover in the recorder setup and start the receive-only command. Collect a stable baseline. Keep the SDR locked to the clock output throughout.</li>
+       <li>Use the clock’s documented test mode to suspend steering. Enter H in the terminal when holdover is confirmed, R when steering is restored and L only when the clock reports lock again. Record the recovery. Operator markers reflect observation time, including reaction delay.</li>
+       <li>Import the CSV below. For an instrument log, append a <code>state</code> column using <code>locked</code>, <code>holdover</code>, <code>recovery</code>, then <code>locked</code>. Include at least eight baseline and eight outage samples. Use a separate file for each outage. A free-running atomic standard without external steering supports a normal stability run.</li>
+      </ol>
+      <button id="hc-setup">Go to recorder setup</button>
+     </details>
+     <p id="hc-note" role="status"></p>
+     <div id="hc-results" hidden>
+      <div class="stab-fields">
+       <label>Clock location<select id="hc-role"><option value="transmitter">One AFS transmitter</option><option value="receiver">Receiver</option><option value="shared">All transmitters together</option></select></label>
+       <label>Transmitter<select id="hc-prn"><option value="0">First healthy PRN</option></select></label>
+       <label>Clock limit · ns<input type="number" id="hc-time" min="0" step="any"></label>
+       <label>3D error limit · m<input type="number" id="hc-position" min="0" step="any"></label>
+      </div>
+      <div class="hb-actions"><button id="hc-model">Use current cable geometry</button><button id="msn-use">Run moving mission with selected trace</button><button id="hc-report">Fixed-frame CSV</button><button id="hc-save">Save study</button></div>
+      <p id="hc-geometry"></p>
+      <div class="hb-row"><h4>Clock error · ns</h4><select id="hc-focus" aria-label="Clock trace"></select></div>
+      <canvas id="hc-chart" aria-label="Time error in nanoseconds with holdover interval shaded"></canvas>
+      <p id="hc-detail"></p>
+      <div class="hb-row"><h4>Clock contribution to AFS error</h4><select id="hc-view" aria-label="Clock comparison"><option value="impact">Timing &amp; positioning</option><option value="events">Holdover &amp; recovery</option></select></div>
+      <div id="hc-grid" tabindex="0" aria-label="Clock comparison results"></div>
+      <p id="hc-summary"></p>
+      <details><summary>Model, uncertainty and sources</summary>
+       <p>Holdover error is relative to the last locked sample. The signed excess subtracts the pre-outage linear trend. Unmarked logs use change since the first sample and cannot verify holdover. PPS time error is device minus reference. For an independent CW input, the received phase sign is reversed to estimate the local clock error. Reference noise and timestamp quantization remain in the result.</p>
+       <p>Clock limits apply to peak absolute input error. Position limits apply to peak 3D error. Peaks and RMS use all samples in the selected interval. The first breach is bracketed using maxima from up to 96 blocks. The trace is reduced for display. Relock is an instrument or operator observation. “Within by” is the first recovery block after the last breach, provided at least ten observations remain in limits through the end of the log. It uses up to 40 blocks and is measured from reference return. A flat zero trace is unresolved.</p>
+       <p>Each nanosecond contributes 0.299792458 m of one-way range error. The model fits east, north, up and receiver time from equal-weight pseudoranges at one saved lunar frame. It uses all healthy links above the mask, independent of the playback PRN. The geometry stays fixed throughout the outage. A common bias is absorbed by the fitted clock. All other errors, including modeled relativity, are assumed corrected. These are incremental projections, not measured navigation fixes.</p>
+       <p>Read <a href="https://tf.nist.gov/general/pdf/3140.pdf" target="_blank" rel="noopener">NIST TN 2189</a>, <a href="https://tf.nist.gov/general/pdf/2868.pdf" target="_blank" rel="noopener">NIST holdover measurements</a>, <a href="https://gssc.esa.int/navipedia/index.php/Code_Based_Positioning_(SPS)" target="_blank" rel="noopener">ESA code positioning</a> and <a href="https://ntrs.nasa.gov/citations/20250009447" target="_blank" rel="noopener">NASA AFS demonstration and PVT accuracy</a>.</p>
+      </details>
+     </div>
+    </div>
+    <p>Compare up to six SDR and clock configurations against the same independent standard. Keep the radio fixed to compare clocks, or keep the clock fixed to compare radios.</p>
+    <div class="hb-actions"><button id="stab-add">Import capture CSV</button><button id="stab-example">Try 24 h example</button><button id="stab-open">Open comparison</button><button id="stab-undo" hidden>Undo replacement</button></div>
+    <input id="stab-csv" type="file" accept=".csv" multiple hidden>
+    <input id="stab-file" type="file" accept=".json" hidden>
+    <details id="stab-setup"><summary>1 · Record PPS or carrier phase on the bench</summary>
+     <p>Use a dedicated UHD radio with an external 10 MHz input. Download the <a href="afs-stability.py" download="afs-stability.py">receive-only recorder</a> and install Python 3.10+, NumPy and SoapySDR with UHD. It checks lock, logs to CSV and leaves the device time counter running. No transmitter is required on the SDR.</p>
+     <div class="stab-fields">
+      <label>SDR alias<input id="stab-radio" maxlength="40" placeholder="SDR A"></label>
+      <label>10 MHz clock alias<input id="stab-clock" maxlength="40" placeholder="OCXO 1"></label>
+      <label>Reference clock type<select id="hc-hardware"></select></label>
+      <label>Independent standard<input id="stab-standard" maxlength="40" placeholder="Lab standard 1"></label>
+      <label>Measurement<select id="stab-kind"><option value="pps">PPS time error</option><option value="cw">CW phase</option></select></label>
+      <label>Duration · seconds<input id="stab-seconds" type="number" value="86400" min="1" step="1"></label>
+      <label>Carrier · Hz<input id="stab-hz" type="number" min="1" value="10000000"></label>
+      <label id="stab-ratebox" hidden>CW phase samples / s<select id="stab-rate"><option>1000</option><option>100</option><option>10</option><option>1</option></select></label>
+     </div>
+     <label class="check"><input type="checkbox" id="hc-mark"> Mark holdover in the terminal · H / R / L</label>
+     <p id="stab-instructions"></p>
+     <pre id="stab-command"></pre>
+     <p>Replace SERIAL and any GAIN_DB placeholder locally. Choose a new file for each run. Keep the host awake and retain the original CSV. A lock loss, missed PPS or timestamp gap stops recording. A partial file cannot qualify. For a software trial, replace <code>--serial SERIAL</code> with <code>--demo</code>.</p>
+    </details>
+    <details id="stab-format"><summary>2 · Import a capture or an instrument log</summary>
+     <p>Recorder files include their own labels. For an external log, fill in the SDR, clock, standard and carrier above and import one configuration at a time. Use <code>elapsed_s,time_error_ns</code> for time error or <code>elapsed_s,phase_rad</code> for unwrapped carrier phase. Use decimal seconds starting at zero and uniform sampling. Each file must have 128 to 1,500,000 observations and fit within 64 MB.</p>
+     <p>Use the same independent PPS or tone source, gain, cabling, warm-up, duration and sampling for every comparison. A common source can hide correlated errors. Record setup and environment details in the notebook. A 12 s AFS code trace is a short diagnostic only.</p>
+    </details>
+    <p id="stab-status" role="status"></p>
+    <div id="stab-work" hidden>
+     <div class="hb-row"><select id="stab-plot" aria-label="Stability plot"><option value="adev">Overlapping Allan deviation</option><option value="noise">Phase noise · dBc/Hz</option><option value="trend">Time error · ns</option></select><button id="stab-reset">Clear comparison</button></div>
+     <div class="hb-actions" id="stab-legend"></div>
+     <canvas id="stab-chart" aria-label="Stability curves for the selected configurations"></canvas>
+     <p id="stab-axis"></p>
+     <div class="stab-fields">
+      <label>Baseline<select id="stab-base"></select></label>
+      <label>Averaging time τ<select id="stab-tau"></select></label>
+      <label>Offset frequency<select id="stab-offset"></select></label>
+     </div>
+     <p id="stab-insight"></p>
+     <div id="stab-grid" tabindex="0" aria-label="Configuration results"></div>
+     <p id="stab-quality"></p>
+     <details id="stab-criteria"><summary>3 · Set long-term acceptance limits</summary>
+      <p>Editable example limits apply to this comparison. Select the averaging time and offset above. Leave the noise limit blank to omit it. Changing a limit recomputes the verdict and leaves the original 12 s validation unchanged.</p>
+      <div class="stab-fields" id="stab-thresholds"></div><div class="hb-actions"><button id="stab-apply">Apply limits</button></div>
+     </details>
+     <div class="hb-actions"><button id="stab-download">Comparison JSON</button><button id="stab-table">Metrics CSV</button><button id="stab-curves">Curves CSV</button><button id="stab-save">Save study</button><button id="stab-share">Share study</button></div>
+     <p>Reports and studies store the analysis, limits, spectra and a reduced trend. Keep the original logs for reanalysis. Imports are unsigned.</p>
+    </div>
+    <details><summary>Methods, noise bandwidth and interpretation</summary>
+     <p>Overlapping Allan deviation uses all second differences of time error for each averaging interval up to one quarter of the record. It retains deterministic drift. Counts are overlapping terms, not independent degrees of freedom. A zero result can indicate quantization and is left off logarithmic plots.</p>
+     <p>The time slope is the least-squares change in ns/s, numerically equal to fractional frequency offset in ppb. Frequency drift in ppb/day comes from a quadratic fit to the full time record. A short fit can exaggerate a daily rate. The trend shows interval means relative to the first sample.</p>
+     <p>Carrier phase uses a periodic Hann window, 50% overlap and a linear detrend per segment. Single-sideband L(f) is half the one-sided phase PSD expressed in dBc/Hz. The first two bins and Nyquist are omitted. PPS results are equivalent phase noise at the stated frequency and include timestamp quantization. CW results include the tone source, receiver and clock. Neither isolates the oscillator. The recorder averages unwrapped phase in rectangular blocks. Bandwidth loss and aliasing can affect the spectrum, especially near Nyquist. Check for cycle slips before interpretation.</p>
+     <p>See <a href="https://www.nist.gov/publications/handbook-frequency-stability-analysis" target="_blank" rel="noopener">NIST SP 1065</a>, <a href="https://tf.nist.gov/general/tn1337/Tn190.pdf" target="_blank" rel="noopener">NIST phase noise measurements</a> and <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.welch.html" target="_blank" rel="noopener">Welch spectral estimation</a>.</p>
+    </details>
+   </section>
+   <h3>Receiver results</h3>
+   <div class="hb-actions"><button id="tx-receipt">Attach player receipt</button><button id="tx-log">Import receiver errors</button><button id="tx-export">Study JSON</button><button id="tx-load">Open plan or study</button><button id="tx-previous" hidden>Restore previous results</button></div>
+   <input type="file" id="tx-file" hidden accept=".csv,.json">
+   <p id="tx-status" role="status"></p>
+   <div id="tx-evidence"></div>
+   <p>Use CSV columns <code>elapsed_s,east_m,north_m,up_m,time_error_ns</code> for residuals against independently calibrated truth. A player receipt records software or driver status only. Save the study before changing the waveform to retain attached results.</p>
+  </section>
+ </div>
+ <details id="tx-method"><summary>Waveform, receiver compatibility and limits</summary>
+  <p>Simultaneous AFS-I and tiered AFS-Q use <a href="https://www.nasa.gov/wp-content/uploads/2025/02/lunanet-signal-in-space-recommended-standard-augmented-forward-signal-vol-a.pdf?emrc=0f6993" target="_blank" rel="noopener">NASA LSIS Volume A v1</a> codes and framing with the platform’s GRP1 research payload. A receiver can test acquisition, tracking and FID 0 decoding. Position fixes from these fields require a GRP1-compatible decoder. This is a synthetic laboratory source.</p>
+  <p>Each channel uses the same continuous delay for carrier phase, chip timing and navigation symbols. The total includes geometric light time, the selected gravitational and motion clock offsets, transmitter bias and optional lunar Shapiro delay. The receiver clock, cable losses, hardware latency and receiver noise belong to the bench. No modeled receiver noise or ADC distortion is added by the player.</p>
+  <p>Static geometry isolates clock evolution at selected rates. In motion, PRN 1 follows the integrated pass with cubic range interpolation. Companion spacecraft follow short circular arcs. Relative delay is sampled every 20 ms. Clock age preceding the pass is extrapolated. A single start-epoch message covers the frame. The mask and relative powers use starting geometry. An individual PRN can be forced below the mask.</p>
+  <p>The first frame leaves at sample time 20 ms. A 40 ms tail accommodates propagation. The Python player interpolates filtered spreading codes and limits the combined peak to 0.1 of digital full scale. Absolute power requires calibration. A common clock and trigger or a measured offset are required for absolute time comparisons. The standalone player uses software triggering. Synchronized TX/RX uses hardware time and a separate calibration burst.</p>
+ </details>
+</section>
+<section id="hil-lab" hidden>
+ <div class="hb-row">
+  <div><span class="eyebrow">AFS · HARDWARE IN THE LOOP</span><h2>SDR receiver bench</h2></div>
+  <div class="hb-actions"><button id="tx-frombench">Cabled TX</button><button id="hil-model">Edit RF reference</button><button id="hil-save">Save to notebook</button><button id="hil-share">Share report</button></div>
+ </div>
+ <div class="hb-row hb-switch"><div class="hb-actions"><button id="hil-recording" aria-pressed="true">Recorded I/Q</button><button id="hil-radio" aria-pressed="false">Live SDR</button><button id="hil-test" aria-pressed="false">Software loopback</button></div><span id="hil-ref"></span></div>
+ <div class="hb-layout">
+  <aside class="controls">
+   <div id="hil-upload"><h3>Recorded samples</h3>
+    <label class="hb-drop">Select data or a SigMF pair<input id="hil-files" type="file" multiple></label>
+    <p>SigMF, interleaved raw I/Q, stereo WAV or CSV with i,q or sample,i,q. Choose both SigMF files together.</p>
+    <div id="hil-fileinfo"></div>
+   </div>
+   <div id="hil-live" hidden><h3>Local radio</h3>
+    <p>Run the <a href="afs-sdr.py" download="afs-sdr.py">receive-only Python bridge</a> on the radio computer. Pairing stays in this tab.</p>
+    <label>Session key<input id="hil-key" type="password" autocomplete="off" spellcheck="false"></label>
+    <div class="hb-actions"><button id="hil-unpair">Forget key</button><button id="hil-guide">Setup instructions</button></div>
+    <p>Each acquisition reads a fresh 2–100 ms burst. Rate and center come from the device.</p>
+   </div>
+   <div id="hil-loop" hidden><h3>Software loopback</h3>
+    <p>Generate a second simulated receiver capture with 6 dB more loss, a 75 Hz oscillator change and independent noise, limited to the model ranges. No radio is needed.</p>
+   </div>
+   <form id="hil-form">
+    <div id="hil-manual"><label>Encoding<select id="hil-format">
+     <option value="cf32_le">Complex float32 · LE</option><option value="ci16_le">Signed 16-bit · LE</option><option value="ci8">Signed 8-bit</option><option value="cu8">Unsigned 8-bit</option><option value="cf32_be">Complex float32 · BE</option><option value="ci16_be">Signed 16-bit · BE</option>
+    </select></label>
+    <label>Sample rate · samples/s<input id="hil-rate" type="number" min="1000000" max="80000000" step="any" required></label>
+    <label>Center frequency · Hz<input id="hil-center" type="number" step="any" required></label>
+    <label>Start · complex sample<input id="hil-offset" type="number" min="0" max="1000000000000" required></label>
+    <label class="check"><input type="checkbox" id="hil-swap">Swap I and Q</label></div>
+    <div class="hb-pair">
+     <label>Window · ms<input id="hil-duration" type="number" min="2" max="24000" required></label>
+     <label>AFS PRN<input id="hil-prn" type="number" min="1" max="8" required></label>
+    </div>
+    <details open><summary>Acquisition</summary>
+     <label>Search half-width<select id="hil-span"><option value="500">±500 Hz</option><option value="2000">±2 kHz</option><option value="10000">±10 kHz</option><option value="20000">±20 kHz</option></select></label>
+     <div id="hil-aid"><label>Doppler / LO hint · Hz<input id="hil-hint" type="number" step="any" min="-1000000" max="1000000" required></label>
+     <label>Subtract chain delay · ns<input id="hil-cal" type="number" step="any" min="-1000000" max="1000000" required></label></div>
+    </details>
+    <button id="hil-run" type="submit">Analyze capture</button><button id="hil-cancel" type="button" hidden>Cancel</button>
+   </form>
+   <p>All I/Q processing runs on this device. Saved and shared reports include reduced spectra, derived measurements and any decoded message bits. Raw samples and keys stay out of reports.</p>
+  </aside>
+  <section class="instrument">
+   <div id="hil-status" role="status"></div>
+   <progress hidden id="hil-progress" aria-label="Processing samples"></progress>
+   <div class="hb-row"><h3 id="hil-heading">Reference spectrum</h3><select id="hil-view" aria-label="Measurement plot"><option value="psd">Spectrum · dB/Hz</option><option value="frequency_Hz">Carrier offset · Hz</option><option value="delay_ns">Code phase · ns</option></select></div>
+   <div id="hil-metrics"></div>
+   <canvas id="hil-graph" aria-label="Input compared with simulation"></canvas>
+   <div class="hb-row hb-legend"><span id="hil-input-key"></span><span>━ Simulated reference</span></div>
+   <p id="hil-caption"></p>
+   <div id="hil-intro">
+    <h3>Compare against your AFS model</h3><p>Load an observation or run a software test. The same pilot search and tracking algorithm processes both signals. To change the reference, open the RF receiver, run a study and choose SDR bench.</p>
+    <button id="hil-quick">Try a 40 ms software test</button>
+   </div>
+   <div id="hil-results" hidden>
+    <div id="hil-comparison"></div>
+    <div id="hil-message"></div>
+    <div id="hil-solutions"></div>
+    <div class="hb-actions"><button id="hil-log">Import receiver errors</button><button id="hil-template">CSV template</button><button id="hil-remove" hidden>Remove log</button><input type="file" hidden accept=".csv" id="hil-pvt"></div>
+    <p>Supply east, north, up and clock residuals against independent truth for the same test. A single pilot provides relative timing only.</p>
+    <div class="hb-actions"><button id="hil-report">Comparison JSON</button><button id="hil-table">Metrics CSV</button><button id="hil-series">Tracking CSV</button></div>
+   </div>
+   <div class="hb-actions"><button id="hil-load">Open report</button><input type="file" hidden id="hil-json" accept=".json"><button id="hil-data">Reference I/Q</button><button id="hil-meta">Reference metadata</button></div>
+   <div class="hb-actions" id="hil-retain" hidden><button id="hil-rxdata">Captured I/Q</button><button id="hil-rxmeta">Capture metadata</button></div>
+   <p id="hil-note" role="status"></p>
+  </section>
+ </div>
+ <details id="hil-setup"><summary>Connecting an SDR and recording a full frame</summary>
+  <p>Use a receiver and antenna or cabled input covering 2492.028 MHz. Install the matching SoapySDR driver, Python bindings and NumPy. Download <a href="afs-sdr.py" download="afs-sdr.py">afs-sdr.py</a>. Replace the sample driver, gain and rate with settings supported by your hardware.</p>
+  <pre>SoapySDRUtil --find
+python afs-sdr.py --device driver=uhd --rate 20460000 --frequency 2492028000 --gain 25</pre>
+  <p>Open Live SDR on that computer, paste the temporary key, then capture. Allow loopback access if prompted. The helper binds only to 127.0.0.1:48673. It reads one contiguous burst per request and rejects stream errors. Use Ctrl+C to stop it. The bridge can be checked with <code>python afs-sdr.py --demo</code>, which generates a 125 kHz tone with no AFS signal.</p>
+  <p>For long captures or browsers that block loopback, record to disk and import the resulting pair. At 20.46 MS/s, a 24-second float32 recording uses about 3.93 GB. Monitor device overruns and disk speed.</p>
+  <pre>python afs-sdr.py --device driver=uhd --record trial01 --seconds 24</pre>
+  <p>For cabled receiver tests, download both reference files and use the pair in your bench playback equipment. The stimulus is a short, normalized, post-ADC complex recording with geometric Doppler already removed. The live capture bridge stays receive-only. Use Cabled TX for the separate local player.</p>
+ </details>
+ <details id="hil-method"><summary>Measurement definitions, limits and references</summary>
+  <p>Samples are complex I first, Q second. The reader supports single-channel contiguous SigMF, little-endian stereo WAV (PCM8/16 or float32) and raw captures at 1–80 MS/s. Use at least 15.944 MS/s with adequate front-end bandwidth for the nominal AFS band. Narrow captures lose information. Rate conversion uses linear interpolation without additional anti-alias filtering.</p>
+  <p>Acquisition searches a full 2 ms PRN period in 250 Hz steps near the specified carrier hint. The receiver correlates the primary Q code on 32,768 points per epoch. A peak-to-mean power ratio of 20 is required. The carrier loop resolves phase modulo π. Neighboring correlations track the code. A prompt ratio of 5 and phase innovation below 1.22 rad mark a good epoch. At least 70% must pass for tracking. The C/N₀ proxy assumes equal I and Q power. Front-end gain, interpolation, noise bandwidth and code interference affect it. Values are relative to unit complex amplitude, without antenna calibration.</p>
+  <p>Carrier offsets are relative to 2492.028 MHz. Code phase is relative to the first selected sample, modulo 2 ms. Subtract measured cable and receiver delay. Absolute time needs a common epoch, hardware timestamps and a calibrated chain. Comparisons assume synchronized captures. Large laboratory delays or drift can require manual alignment.</p>
+  <p>Only full epochs are processed for tracking. Shorter clips support spectrum and power checks. Select up to 24,000 ms to search for a complete 6,000-symbol FID 0 message. The simulator reference covers up to 100 ms. Position comparison uses the selected model’s preview fix and a receiver log with known truth. Raw samples are never required to reopen the reduced report.</p>
+  <p><a href="https://sigmf.org/sigmf-spec.pdf" target="_blank" rel="noopener">SigMF specification</a> · <a href="https://github.com/pothosware/SoapySDR/wiki/PythonSupport" target="_blank" rel="noopener">SoapySDR Python support</a> · <a href="https://www.nasa.gov/wp-content/uploads/2025/02/lunanet-signal-in-space-recommended-standard-augmented-forward-signal-vol-a.pdf?emrc=0f6993" target="_blank" rel="noopener">NASA AFS Volume A</a></p>
+ </details>
+</section>
+<section id="rf-lab" hidden>
+  <div class="rf-row">
+    <div><span class="eyebrow">LUNANET · S-BAND</span><h2>AFS receiver &amp; navigation</h2></div>
+    <div class="rn-actions"><button id="tx-fromrf">Cabled TX</button><button id="hil-link">SDR bench</button><button id="rf-save">Save to notebook</button><button id="rf-share">Share results</button></div>
+  </div>
+  <div class="rf-row rf-bar">
+    <label>Experiment <select id="rf-example"><option value="custom">Custom study</option><option value="normal">Reference link</option><option value="clock">Gravity correction off</option><option value="speed">Motion correction off</option><option value="weak">Weak reception</option><option value="echo">Surface reflection</option><option value="burst">Frame erasures</option><option value="terrain">Limited visibility</option></select></label>
+    <div class="rn-actions"><button id="rf-fast">Run preview</button><button id="rf-full">Run full RF</button><button hidden id="rf-cancel">Cancel</button></div>
+  </div>
+  <p id="rf-status" role="status"></p>
+  <progress hidden id="rf-progress" max="6000" aria-label="Frame processing"></progress>
+  <div class="rf-layout">
+    <aside class="controls"><h3>Receiver settings</h3>
+      <form id="rf-settings"></form>
+      <p>Preview samples the first 2 ms on each link. Full RF samples all 6,000 symbols on PRN 1. Full RF on every visible link also samples the companions. The paired comparison repeats the run without relativistic effects.</p>
+      <button id="rf-back">Open pass simulator</button>
+    </aside>
+    <div class="instrument">
+      <div id="rf-wait">Select a study or run a simulation to inspect the received signal.</div>
+      <div id="rf-results" hidden>
+       <div class="rf-row"><h3 id="rf-title">Reception</h3><span id="rf-quality"></span></div>
+       <div id="rf-stats"></div>
+       <div class="rf-row"><label>Signal view <select id="rf-plot">
+        <option value="spectrum">Received spectrum</option><option value="rf">S-band carrier</option><option value="adc">Digitized I/Q</option><option value="search">Pilot acquisition</option><option value="loop">Carrier tracking</option><option value="phase">Phase error</option><option value="soft">Soft decisions</option><option value="errors">Symbol errors</option>
+       </select></label><span id="rf-unit"></span></div>
+       <canvas id="rf-graph" aria-label="PRN 1 signal plot"></canvas><p id="rf-caption"></p>
+       <div id="rf-budget"></div>
+       <div class="rf-row"><h3>Navigation message</h3><label>Source <select id="rf-node"></select></label></div>
+       <p id="rf-summary"></p><div id="rf-blocks"></div>
+       <details><summary>Inspect decoded payload bits</summary><pre id="rf-bits"></pre></details>
+       <div id="rf-position"></div>
+       <div id="rf-links"></div>
+       <div class="rn-actions" id="rf-files"><button id="rf-export">Results JSON</button><button id="rf-iq">I/Q CSV</button><button id="rf-trace">Symbols CSV</button><button id="rf-soft">Soft symbols</button><button id="rf-csv">Position CSV</button></div>
+      </div>
+      <div class="rn-actions"><button id="rf-open">Open results</button><button id="rf-decode">Decode symbol file</button>
+       <input hidden type="file" id="rf-file" accept=".txt,.csv,.json"></div>
+      <p id="rf-feedback" role="status"></p>
+      <p>Import 6,000–12,000 binary digits or signed soft values separated by spaces or commas. Positive means zero. The decoder searches for the strongest complete frame, including inverted polarity.</p>
+      <div id="rf-external" hidden><h3>Imported frame</h3><div id="rf-inspect"></div><button id="rf-download">Export decoded JSON</button></div>
+    </div>
+  </div>
+  <details id="rf-method"><summary>Signal model, message layout &amp; limitations</summary>
+    <p>PRN 1 follows the selected lunar pass. The orbit integrates the rotating GRGM900C gravity field with a central reference orbit. Pass sample 48 is near mid-pass. Other spacecraft occupy synthetic circular orbits at the selected instant. Relative clock rate is (Φtx − Φrx + (v²rx − v²tx)/2)/c². The reference clock age extends the sampled rate beyond the modeled pass. Path correction uses the lunar monopole Shapiro delay.</p>
+    <p>The paired control sets both relativistic clock terms and path delay to zero at the source and receiver. The receiver uses a complex envelope equivalent to a 2492.028 MHz carrier, an equal I/Q power split, rectangular chips, a 15.944 MHz transmit FIR and selectable receive filter. The PRN 1–8 primary and tertiary sequences come from Annex 3. We pair like-numbered sequences with S0 and zero tertiary phase for this study. Received power uses free-space loss and lumped antenna losses. Noise uses k[Tantenna + 290(F − 1)]. A single reflection has an independent phase. The ADC uses fixed gain per link with 3.6σ headroom.</p>
+    <p>We freeze geometry for one 12 s frame, remove geometric Doppler with ideal assistance and provide a coarse delay rounded to 32 samples. The pilot search spans ±20 samples. A second-order phase loop tracks residual frequency. Adjacent correlations interpolate the range. Lock requires a normalized peak above 7 and more than 70% of phase errors below one radian. Simulated links are isolated. Mutual interference, hardware nonlinearities beyond clipping, and long-term tracking dynamics are omitted.</p>
+    <p>Preview uses projected AWGN and quantization noise for subsequent symbols with independent correlator errors. Full RF processes 245,520,000 complex samples for PRN 1. I/Q export retains the first 4,096 samples. Both modes simulate the complete FID 0 message and use the same decoder. A masked link may still be inspected but is excluded from the solution.</p>
+    <p>LSIS v1 framing uses a 68-symbol sync word, BCH header, 60 × 98 interleaver and rate-½ LDPC with 24-bit CRCs. A normalized min-sum decoder checks parity and CRC. The simulator-specific GRP1 layout stores WN, ITOW, a 32-bit tag, ID, health, Moon-centered position, clock components and clock age in SB2. SB3/4 use test type and ID fields. TOI labels the next frame. Unrecognized payloads remain raw bits. This is a research model with no operational provider certification.</p>
+    <p>The solution uses the decoded positions and clock fields, pilot delay measurements and a linearized equal-weight fit near the known station. Four independent healthy links with valid SB2 are required. Comparison rows reuse the same observations. Orbit and group-delay settings stay fixed. Timing error is the fitted receiver offset minus its injected bias.</p>
+  </details>
+  <div class="rf-row"><h3>Research references</h3><button id="rf-cite">Cite sources in notebook</button></div>
+  <p><a href="https://www.nasa.gov/wp-content/uploads/2025/02/lunanet-signal-in-space-recommended-standard-augmented-forward-signal-vol-a.pdf?emrc=0f6993" target="_blank" rel="noopener">NASA LSIS Volume A v1 · §§2.3–2.5 and attached Annexes 1–3</a> · <a href="https://ntrs.nasa.gov/citations/20250009447" target="_blank" rel="noopener">Lunar navigation interoperability</a> · <a href="https://doi.org/10.1002/2014GL060027" target="_blank" rel="noopener">GRGM900C lunar gravity model</a></p>
+</section>
+<div id="lun-lab" hidden>
+  <div class="lun-top">
+    <div><span class="eyebrow">LUNAR RESEARCH</span><h2>Time, navigation &amp; AFS</h2></div>
+    <div class="rn-actions"><button id="lun-save">Save to notebook</button><button id="lun-share">Share results</button></div>
+  </div>
+  <div id="lun-tabs" aria-label="Lunar laboratories"></div>
+  <div id="lun-preset"><label>Scenario<select id="lun-scenario"><option value="custom">Custom study</option></select></label><p id="lun-purpose"></p><button id="lun-reset">Reset</button></div>
+  <div class="lun-layout">
+    <aside class="controls">
+      <h3>Experiment settings</h3>
+      <div id="lun-settings"></div>
+      <div id="lun-imports" hidden>
+        <h3>Measurement file</h3>
+        <p>CSV header</p><code>elapsed_s,observed_ns,sigma_ns</code>
+        <p>Enter increasing times and positive uncertainties. Up to 1,000 rows.</p>
+        <input id="lun-file" type="file" aria-label="Upload measurements CSV" accept=".csv,text/csv">
+        <button id="lun-sample">Example CSV</button><button id="lun-clear">Use demo</button>
+        <p id="lun-source"></p>
+      </div>
+      <p id="lun-error" role="alert"></p>
+    </aside>
+    <section class="instrument">
+      <div class="lun-head"><h3 id="lun-title"></h3><span id="lun-type"></span></div>
+      <button id="rf-pass" hidden>Run this pass in the RF receiver</button>
+      <div id="lun-metrics"></div>
+      <div id="lun-maparea">
+        <canvas id="lun-map" aria-label="Lunar field"></canvas>
+        <div id="lun-scale"></div>
+      </div>
+      <p id="lun-guide"></p>
+      <div id="lun-player">
+        <button id="lun-play">Play</button>
+        <input type="range" id="lun-frame" min="0" max="96" aria-label="Time sample">
+        <output id="lun-instant"></output>
+      </div>
+      <div id="lun-current"></div>
+      <div id="lun-trend">
+        <div class="lun-head"><h3 id="lun-axis"></h3><select id="lun-series" aria-label="Plotted quantity"></select></div>
+        <canvas id="lun-chart" aria-label="Model time series"></canvas>
+        <div id="lun-legend"></div>
+      </div>
+      <div id="lun-tables"></div>
+      <div class="rn-actions" id="lun-files">
+        <button id="lun-csv">Time series CSV</button><button id="lun-extra"></button>
+        <button id="lun-json">Full results JSON</button><button id="lun-load">Open results</button>
+        <input id="lun-result-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="lun-status" role="status"></p>
+      <details id="lun-method"><summary>Equations, assumptions &amp; limits</summary><div id="lun-notes"></div></details>
+    </section>
+  </div>
+  <section id="lun-library"><h3>Research references</h3><div id="lun-papers"></div></section>
+</div>
+<div class="lab" id="sol-lab" hidden>
+  <aside class="controls">
+    <div class="sol-head"><h2>Gravity sources</h2><output id="sol-count"></output></div>
+    <button id="sol-return">Back to field</button>
+    <div class="rn-actions"><button id="sol-all">All</button><button id="sol-planets">Sun + planets</button><button id="sol-only">Pair only</button></div>
+    <p>Every checked body contributes to the combined field.</p>
+    <div id="sol-list"></div>
+    <p id="sol-warn" role="status"></p>
+  </aside>
+  <section class="instrument">
+    <div class="instrument-head"><div><span class="eyebrow">ORBITAL GRAVITY</span><h2>Solar system &amp; Lagrange points</h2></div><button id="sol-choose">Choose sources</button><button id="sol-log">Record in notebook</button></div>
+    <div class="sol-band">
+      <label>UTC date<input type="date" id="sol-date" min="1900-01-01" max="2100-12-31" required></label>
+      <label>UTC time<input type="time" id="sol-time" step="1" required></label>
+      <label>Step<select id="sol-step"><option value="60">1 minute</option><option value="3600">1 hour</option><option value="21600">6 hours</option><option value="86400">1 day</option><option value="604800">7 days</option><option value="2592000">30 days</option></select></label>
+      <button id="sol-now">Now</button><button id="sol-back">Back</button><button id="sol-play">Play orbits</button><button id="sol-next">Next</button>
+    </div>
+    <div class="sol-band" id="sol-pair">
+      <label>Primary<select id="sol-a"></select></label><label>Secondary<select id="sol-b"></select></label>
+      <label class="check"><input type="checkbox" id="sol-show"> Show L1–L5</label>
+      <button id="sol-include">Include pair</button>
+    </div>
+    <div class="sol-band">
+      <select id="sol-scope" aria-label="Field of view"><option value="pair">Pair orbit</option><option value="secondary">L1 &amp; L2 close-up</option><option value="inner">Inner planets</option><option value="outer">Solar system</option><option value="probe">Around probe</option></select>
+      <button id="sol-well">Wells</button><button id="sol-map">Map</button><label class="check"><input type="checkbox" id="sol-free">Free fall with primary</label><output id="sol-utc"></output>
+    </div>
+    <canvas id="sol-scene" aria-label="Combined gravitational potential. Click a location or enter coordinates below."></canvas>
+    <p id="sol-caption"></p><div id="sol-results"></div>
+    <section class="sol-detail">
+      <h3>Measurement point</h3>
+      <div class="sol-band"><label>Follow<select id="sol-follow"><option value="0">XYZ offsets</option></select></label>
+        <label>Origin<select id="sol-origin"></select></label>
+        <label>X · km<input id="sol-x" type="number" step="any"></label><label>Y · km<input id="sol-y" type="number" step="any"></label><label>Z · km<input id="sol-z" type="number" step="any"></label></div>
+      <p id="sol-location"></p><p id="sol-error" role="alert"></p>
+    </section>
+    <section class="sol-detail" id="sol-points">
+      <h3 id="sol-pair-title"></h3>
+      <p>Track a point in the circular two-body approximation at the current separation. Measurements include every checked source. Gravity at these rotating equilibrium points generally remains nonzero.</p>
+      <div class="sol-scroll"><table><thead><tr><th>Track</th><th>Primary · km</th><th>Secondary · km</th><th>X · km</th><th>Y · km</th><th>Z · km</th></tr></thead><tbody id="sol-lrows"></tbody></table></div>
+    </section>
+    <details class="sol-detail"><summary id="sol-contributions">Individual contributions</summary>
+      <div class="sol-scroll"><table><thead><tr><th>Source</th><th>Distance · km</th><th>gₓ · m/s²</th><th>gᵧ · m/s²</th><th>g_z · m/s²</th><th>Φ · J/kg</th></tr></thead><tbody id="sol-rows"></tbody></table></div>
+    </details>
+    <div class="sol-band sol-detail"><button id="sol-json">Observation JSON</button><button id="sol-csv">Time series CSV</button><button id="sol-lcsv">L1–L5 CSV</button><button id="sol-original">Earth–Moon cross-section</button></div>
+    <details class="sol-detail"><summary>Methods, accuracy and references</summary>
+      <p><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a> supplies planetary positions, the Moon and the four Galilean satellites. Other moons use <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons</a> vectors spaced about 30.6 days apart. We propagate ellipses from both ends and blend the results. Errors can reach thousands of kilometers. Use Horizons directly for precise work.</p>
+      <p>All XYZ coordinates use J2000 ecliptic axes. The Lagrange table uses the primary as origin. Source selection leaves the prescribed motion unchanged. Symbols are enlarged projections. The pair views sample the orbital plane. Wider views use the ecliptic, and Around probe uses a parallel slice through the probe.</p>
+      <p>Each exterior contributes −GM/r. Interiors use uniform density. Total acceleration sums the inertial vectors. Plots compress potential using an adaptive inverse hyperbolic sine scale. Compare magnitudes using the readings.</p>
+      <p>See <a href="https://science.nasa.gov/resource/what-is-a-lagrange-point/" target="_blank" rel="noopener">NASA’s guide to Lagrange points</a>. We solve the circular restricted three-body equations for L1–L3 and use equilateral triangles for L4 and L5. Relative velocity sets the leading direction. Use a bound pair for physical interpretation.</p>
+      <p>Sources include <a href="https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc" target="_blank" rel="noopener">JPL mass parameters</a>, <a href="https://ssd.jpl.nasa.gov/sats/phys_par/" target="_blank" rel="noopener">satellite properties</a> and <a href="https://ssd.jpl.nasa.gov/sats/elem/" target="_blank" rel="noopener">orbital elements</a>. Nereid’s mass is illustrative, using a 170 km radius and assumed 1,500 kg/m³ density. Pluto is included as a dwarf planet.</p>
+      <button id="sol-cite">Cite in notebook</button>
+    </details>
+  </section>
+</div>
+<div class="lab" id="orb-lab" hidden>
+  <aside class="controls" aria-label="Orbital gravity settings">
+    <section>
+      <h2>Observation time</h2>
+      <label for="orb-date">Date · UTC</label>
+      <input id="orb-date" type="date" min="1900-01-01" max="2100-12-31" required>
+      <label for="orb-time">Time · UTC</label>
+      <input id="orb-time" type="time" step="1" required>
+      <div class="rn-actions"><button id="orb-now">Now</button><button id="orb-eclipse">2024 eclipse</button></div>
+      <label for="orb-step">Time per step</label>
+      <select id="orb-step"><option value="60">1 minute</option><option value="3600">1 hour</option><option value="21600">6 hours</option><option value="86400">1 day</option><option value="604800">7 days</option></select>
+    </section>
+    <section>
+      <h2>Measurement point</h2>
+      <label for="orb-origin">Follow</label>
+      <select id="orb-origin"><option value="0">Earth · XYZ</option><option value="1">Moon · XYZ</option><option value="2">Sun · XYZ</option><option value="3">Earth · latitude / longitude</option><option value="4">Earth–Moon midpoint</option><option value="5">Earth–Moon line</option></select>
+      <div id="orb-line-control" hidden><label for="orb-fraction">From Earth <output id="orb-percentage"></output></label>
+      <input id="orb-fraction" type="range" min="-15" max="115" step="0.1" value="50"></div>
+      <div id="orb-inputs">
+        <label for="orb-x"></label><input id="orb-x" type="number" step="any" required>
+        <label for="orb-y"></label><input id="orb-y" type="number" step="any" required>
+        <label for="orb-z"></label><input id="orb-z" type="number" step="any" required>
+      </div>
+      <p id="orb-frame"></p>
+      <p id="orb-error" role="alert"></p>
+      <button id="orb-reset">Reset observation</button>
+    </section>
+  </aside>
+  <section class="instrument">
+    <div class="instrument-head"><div><span class="eyebrow">ORBITAL GRAVITY</span><h2>Earth, Moon &amp; Sun</h2></div><button id="sol-expand">Choose bodies &amp; Lagrange points</button><button id="orb-log">Record in notebook</button></div>
+    <div class="orb-bar"><button id="orb-prev" aria-label="Previous step">Back</button><button id="orb-play">Play orbits</button><button id="orb-next" aria-label="Next step">Next</button><output id="orb-utc"></output></div>
+    <div class="view-controls">
+      <button id="orb-relative">Earth free fall</button><button id="orb-total">Total potential</button><button id="orb-tide">Moon + Sun tides</button>
+      <button id="orb-well">Wells</button><button id="orb-map">Map</button>
+    </div>
+    <div id="orb-views">
+      <figure><figcaption><label for="orb-focus">Local view</label>
+        <select id="orb-focus"><option value="pair">Earth–Moon</option><option value="earth">Near Earth</option><option value="moon">Near Moon</option><option value="probe">Near probe</option></select></figcaption>
+        <canvas id="orb-local" aria-label="Local potential at the probe height. Click to measure or enter coordinates."></canvas>
+      </figure>
+      <figure><figcaption>Solar orbit · total potential</figcaption><canvas id="orb-solar" aria-label="Total potential on the solar scale. Click to position a Sun-relative probe."></canvas>
+        <div id="orb-distances"></div>
+      </figure>
+    </div>
+    <p id="orb-caption"></p>
+    <section id="orb-section">
+      <h3>Through both centers · Earth free fall</h3>
+      <canvas id="orb-profile" aria-label="Cross-section of the Earth-relative potential along the Earth to Moon line"></canvas>
+      <p>Potential in MJ/kg on a logarithmic scale. Click the curve to follow a point on this line as it moves.</p>
+    </section>
+    <div id="orb-readings"></div>
+    <p id="orb-location"></p>
+    <div id="orb-table"><table><caption>Gravity at the probe · J2000 ecliptic axes</caption>
+      <thead><tr><th>Source</th><th>Distance · km</th><th>gₓ · m/s²</th><th>gᵧ · m/s²</th><th>g𝓏 · m/s²</th><th>|g| · m/s²</th><th>Φ · J/kg</th></tr></thead>
+      <tbody id="orb-data"></tbody>
+    </table></div>
+    <section id="orb-history">
+      <div class="orb-bar"><h3>Probe over time</h3><select id="orb-metric" aria-label="Time series quantity"><option value="g">Combined pull · m/s²</option><option value="relative">Earth-relative pull · m/s²</option><option value="tide">Tidal pull · m/s²</option><option value="phi">Total potential · J/kg</option></select></div>
+      <canvas id="orb-chart" aria-label="Time series at the measurement point"></canvas>
+      <div id="orb-range"></div>
+      <input type="range" id="orb-scrub" min="0" max="120" aria-label="Select sample time">
+      <p>Each sample advances one time step. The probe follows your chosen reference. Select a sample to inspect its field.</p>
+    </section>
+    <div class="orb-bar"><button id="orb-json">Observation JSON</button><button id="orb-csv">Time series CSV</button><button id="orb-field">Local field CSV</button></div>
+    <details id="orb-method"><summary>Model, coordinates and references</summary>
+      <p>Geometric positions come from <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine 2.1.19</a>. UTC input spans 1900–2100. Check precision-sensitive results with <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons</a>. Use geometric vectors, Earth center, ecliptic of J2000 and UT. Ephemerides set the motion. The display does not integrate trajectories.</p>
+      <p>All XYZ axes are parallel to the J2000 ecliptic frame. X points toward the equinox, Z toward ecliptic north. Maps use X right and Y up. Earth latitude is geocentric on a rotating sphere of radius 6,371 km. Longitude is positive east. Polar motion, terrain and precise Earth orientation are omitted.</p>
+      <p>For each external point, Φ = −Σ GMᵢ/dᵢ and g = Σ GMᵢ (rᵢ − r)/dᵢ³, using <a href="https://ssd.jpl.nasa.gov/astro_par.html" target="_blank" rel="noopener">JPL gravitational parameters</a>. Inside a body we approximate a uniform sphere with linear acceleration and continuous potential. The radii are 6,371 km, 1,737.4 km and 695,700 km. The model omits rotation forces, other planets, higher harmonics and relativistic corrections.</p>
+      <p>Earth free fall subtracts the Moon and Sun’s acceleration at Earth’s center from the total vector. Its potential removes their constant and linear terms there. Tides also omit Earth’s own field. The tidal reading is differential acceleration across the baseline from Earth’s center to the probe. It does not predict ocean height.</p>
+      <p>Both panels sample the probe’s Z plane. Symbols and recent paths are projections, with enlarged markers. Earth and Moon overlap at solar scale. Each panel uses inverse hyperbolic sine compression with adaptive limits. Compare magnitudes using the table and fixed-scale cross-section. The solar panel always uses total potential. The white vector shows the projected direction of acceleration for the displayed layer.</p>
+      <button id="orb-cite">Cite model in notebook</button>
+    </details>
+  </section>
+</div>
+<div class="lab" id="grav-lab" hidden>
+  <aside class="controls" aria-label="Gravity field controls">
+    <h2>Field settings</h2>
+    <label for="grav-body">Planet or moon</label>
+    <select id="grav-body"></select>
+    <p id="grav-source"></p>
+    <button id="lun-link">Open Lunar Time Atlas</button>
+    <button id="sol-link">Solar system &amp; Lagrange points</button><button id="orb-link">Explore Earth, Moon &amp; Sun</button>
+    <div class="parameters">
+      <div><label for="grav-height">Altitude <output id="grav-height-val"></output></label><input id="grav-height" type="range" min="0" max="500"></div>
+      <div><label for="grav-degree">Static degree <output id="grav-degree-val"></output></label><input id="grav-degree" type="range" min="3" max="64"></div>
+      <div><label for="grav-gain">Well relief <output id="grav-gain-val"></output></label><input id="grav-gain" type="range" min="0" max="100"></div>
+    </div>
+    <h3>Probe location</h3>
+    <div class="parameters">
+      <div><label for="grav-lat">Latitude <output id="grav-lat-val"></output></label><input id="grav-lat" type="range" min="-90" max="90"></div>
+      <div><label for="grav-lon">Longitude <output id="grav-lon-val"></output></label><input id="grav-lon" type="range" min="-180" max="180"></div>
+    </div>
+    <div class="rn-actions"><button id="grav-center">Center probe</button><button id="grav-reset">Reset body</button></div>
+    <h3>Explore</h3>
+    <div id="grav-examples"><button data-gravity="moon">Moon · Crisium basin</button><button data-gravity="earth">Earth · weekly changes</button><button data-gravity="mars">Mars · Olympus Mons</button><button data-gravity="titan">Titan · Saturn tide</button></div>
+  </aside>
+  <section class="instrument">
+    <div class="instrument-head"><div><span class="eyebrow">PLANETARY GEODESY</span><h2 id="grav-title"></h2></div><button id="grav-log">Record in notebook</button></div>
+    <div class="view-controls"><button id="grav-regional">Regional detail</button><button id="grav-full">Full departures</button><button id="grav-time">Time change</button>
+      <button id="grav-globe">Globe</button><button id="grav-map">Flat map</button></div>
+    <p class="grav-note" id="grav-description"></p>
+    <div id="grav-scene">
+      <figure><figcaption id="grav-left">Radial gravity</figcaption>
+        <canvas id="grav-field" width="800" height="636" tabindex="0" aria-label="Gravity globe. Drag to rotate, click to probe, or use the arrow keys."></canvas>
+      </figure>
+      <figure><figcaption id="grav-right">Potential well</figcaption>
+        <canvas id="grav-well" width="800" height="636" tabindex="0" aria-label="Potential by radius and longitude. Drag to rotate the well or use arrow keys."></canvas>
+      </figure>
+    </div>
+    <div id="grav-legend"><span id="grav-low"></span><div><span>Weaker</span><span>0</span><span>Stronger</span></div><span id="grav-high"></span></div>
+    <p class="grav-note" id="grav-guide"></p>
+    <div id="grav-readings"></div>
+    <section id="grav-clock">
+      <div class="rn-actions"><h3 id="grav-kind"></h3><output id="grav-epoch"></output></div>
+      <div class="view-controls"><button id="grav-probe">At probe</button><button id="grav-global">Global RMS</button></div>
+      <canvas id="grav-series" width="1200" height="155" aria-label="Time variation in inward gravity at the probe"></canvas>
+      <div id="grav-range"><span id="grav-start"></span><span id="grav-end"></span></div>
+      <div class="rn-actions"><button id="grav-play">Play changes</button><input type="range" aria-label="Time step" id="grav-frame" min="0" max="119"><button id="grav-back" aria-label="Previous time step">Previous</button><button id="grav-next">Next</button></div>
+      <p id="grav-limit"></p>
+    </section>
+    <div class="rn-actions grav-actions"><button id="grav-export">Field CSV</button><button id="grav-trace">Time series CSV</button><button id="grav-json">Analysis JSON</button></div>
+    <details id="grav-method"><summary>Equations, units and limitations</summary>
+      <p>Static potential Φ = −GM/r [1 + Σ (R/r)ⁿ Hₙ]. Inward radial gravity is ∂Φ/∂r. Each harmonic degree n contributes a factor (n + 1) to the radial sum. Hₙ uses fully normalized real harmonics, body-fixed east longitude and geocentric latitude.</p>
+      <p>Altitude is measured from the model reference sphere R. The map omits rotation, local terrain corrections and horizontal acceleration. Static values use all degrees through the selected cutoff. Regional detail removes degree two, including much of the flattening. It is not a Bouguer correction. Colors saturate at the legend limits.</p>
+      <p>The well plots radius versus longitude at the probe latitude from r₀ = R + altitude to 4r₀. The central opening excludes the interior. Height is the spherical −GM/r well plus the indicated multiple of the selected potential departure. Set relief to zero for the sphere. The colored spokes follow inward gravity departures, which need not peak at the same place as potential.</p>
+      <p>The chart shows change from the time average. At probe gives the signed change at one site. Global RMS gives the root mean square of that change over the entire sphere at the chosen altitude. A pattern can travel while its global RMS stays constant.</p>
+      <p>1 mGal = 10⁻⁵ m/s² and 1 µGal = 10⁻⁸ m/s². Static colors saturate at the 98th percentile of absolute grid values. Playback uses the largest absolute value sampled on a 10° grid across all frames. Exports retain the unclipped values.</p>
+      <p id="grav-model"></p>
+    </details>
+    <section id="grav-library"><h3>Further study</h3><div id="grav-papers"></div></section>
+  </section>
+</div>
+<div class="lab" id="dev-lab" hidden>
+  <aside class="controls">
+    <h2>Experiment design</h2>
+    <label for="dev-track">Research path</label><select id="dev-track"></select>
+    <form id="dev-inputs" autocomplete="off"></form>
+    <button id="dev-reset">Reset parameters</button>
+    <h3>Compare data</h3>
+    <p id="dev-hint"></p>
+    <label for="dev-data">Observed or simulated pairs</label>
+    <textarea rows="4" autocomplete="off" spellcheck="false" id="dev-data" maxlength="16000" placeholder="x,y"></textarea>
+    <div class="rn-actions"><button id="dev-load">Load CSV</button><button id="dev-clear">Clear pairs</button></div>
+    <input id="dev-file" type="file" accept=".csv,text/csv" hidden>
+    <p id="dev-error" role="alert"></p>
+  </aside>
+  <section class="instrument">
+    <div class="instrument-head"><div><span class="eyebrow" id="dev-kind"></span><h2 id="dev-title"></h2></div><button id="dev-log">Record in notebook</button></div>
+    <p id="dev-aim"></p>
+    <div id="dev-stats"></div>
+    <div id="dev-chart"></div>
+    <div class="rn-actions"><button id="dev-csv">Export CSV</button><button id="dev-json">Analysis JSON</button><button id="dev-link"></button><button id="dev-gravity" data-gravity="earth">Earth gravity field</button></div>
+    <h3>Development plan</h3><ol id="dev-plan"></ol>
+    <p id="dev-limit"></p>
+    <h3>Research papers</h3>
+    <div class="rn-actions"><input type="search" aria-label="Search papers" placeholder="Search author, topic or arXiv ID" id="dev-search"><select id="dev-filter" aria-label="Paper collection"><option value="path">This research path</option><option value="all">All papers</option></select></div>
+    <div id="dev-papers"></div>
+    <p>Dates refer to arXiv submissions. These projects study measurement and modelling techniques. No demonstrated method for building a warp engine is known.</p>
+  </section>
 </div>
 <div class="lab" id="net-lab" hidden>
   <aside class="controls" aria-label="Detector network controls">
@@ -382,7 +1653,7 @@
       <h3>What the comparison tests</h3>
       <p id="al-summary" role="status"></p>
       <p>These analogs reproduce aspects of wave propagation in a medium. They provide no evidence for spacetime curvature, negative mass or propulsion. The 3D apparatus drawings are schematic.</p>
-      <p>Readings stay in this tab for each panel and setting until reload. Export before leaving to keep all trials. Residual is the measured mean minus the prediction. SD is the sample standard deviation.</p>
+      <p>The notebook saves readings for the current two settings. Export before leaving to keep all trials. Residual is the measured mean minus the prediction. SD is the sample standard deviation.</p>
     </div>
   </section>
 </div>
@@ -515,6 +1786,7 @@
     <label class="check"><input type="checkbox" id="sky-grid" checked> Angular guides</label>
     <label class="check"><input type="checkbox" id="sky-stars" checked> Background stars</label>
     <button class="reset" id="sky-reset">Reset observatory</button>
+    <button class="reset" data-gravity="earth">Planetary gravity wells</button>
   </aside>
   <section class="instrument" aria-label="Observatory">
     <div class="instrument-head"><div><span class="eyebrow">VIRTUAL OBSERVATORY</span><h2 id="sky-title">Observer’s sky</h2></div><button id="sky-save">Export JSON</button></div>
@@ -628,7 +1900,7 @@
 <section class="notebook editor" id="equation-editor" aria-labelledby="editor-title">
   <h2 id="editor-title">Equation editor</h2>
   <p>Edit a radial function within a metric family. The tunnel recomputes field maps and photon paths from the applied functions.</p>
-  <form id="equation-form">
+  <form id="equation-form" autocomplete="off">
     <label for="equation-family">Metric family</label>
     <select id="equation-family">
       <option value="alcubierre">Axial shift · Alcubierre</option>
@@ -722,6 +1994,7 @@
       <label for="physical-radius">Midpoint radius in meters</label>
       <input id="physical-radius" type="number" min=".000001" max="1e12" step="any" value="10">
       <p id="scale-results" role="status"></p>
+      <button data-gravity="moon">Explore lunar gravity</button>
       <p>Rescales the same dimensionless geometry. These are gravitational benchmarks at fixed compactness.</p>
     </section>
     <section aria-labelledby="optics-title">
@@ -787,6 +2060,6 @@
   <div id="papers"></div>
 </section>
 </main>
-<footer>Warp Drive Wind Tunnel <span>Classical general relativity · literature reviewed November 2026</span></footer>
+<footer>Gravitational Research Platform <span>Classical general relativity · literature reviewed November 2026</span></footer>
 </body>
 </html>

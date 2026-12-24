@@ -1,0 +1,82 @@
+{
+  "clk1b_2012_04_01_a_04.asc": {
+    "id": "aba355c5c43f61e281c70c91b75190626d7ef1f0ac22d0b2b8c1b29031faffe7",
+    "size": 584060
+  },
+  "clk1b_2012_04_01_b_04.asc": {
+    "id": "c64ea46f24271a27625f40eac59a102a21b3b5a07dec900afa275a058ce59883",
+    "size": 589879
+  },
+  "clk1b_2012_10_01_a_04.asc": {
+    "id": "d4ebbf7ec746e8bb41bd58822c302c1e90fac53c39273b0c310abf103f464c73",
+    "size": 583778
+  },
+  "clk1b_2012_10_01_b_04.asc": {
+    "id": "f341b87b8999c2a6814b3c623a3c142d07904a072a80d561bd44beec38ecdadd",
+    "size": 589752
+  },
+  "gnv1b_2012_04_01_a_04.asc": {
+    "id": "5cf6bc315a142363ac0d3d4fa4b852a8cbec0a5741ce95e714808f455c0ce729",
+    "size": 204955
+  },
+  "gnv1b_2012_04_01_b_04.asc": {
+    "id": "2dcc903c74eca3abc1b0b80b5886a4704ce191069741bba68e808df84fb75b7e",
+    "size": 204978
+  },
+  "gnv1b_2012_10_01_a_04.asc": {
+    "id": "58a38c62e9080e62b2eff62dc0118da14fde39a0bb19d0680b64512f4e76c26a",
+    "size": 205439
+  },
+  "gnv1b_2012_10_01_b_04.asc": {
+    "id": "3c93d24dd0396479ff9feaa13f70eea7c13c42207b0becc7153a1eef8c2d5ad8",
+    "size": 205451
+  },
+  "kbr1c_2012_04_01_x_04.asc": {
+    "id": "7f60df4b14c9c3c3c4c8af382f07cbc6370beb2f284e9f7f8c2c9fb95ee733a7",
+    "size": 5365577
+  },
+  "kbr1c_2012_10_01_x_04.asc": {
+    "id": "72daab520573e94da9d3cfdce0e2af32432b9aac85638a282c2bcdfd303d1bc8",
+    "size": 13306756
+  },
+  "ltb00_2012_04_01_x_04.asc": {
+    "id": "374612faf806425af6827ca4c433ac45a45abadc33af70370f4cf2426e7df1cd",
+    "size": 84
+  },
+  "clk1a_2012_04_01_a_04.asc": {
+    "id": "290ada49db58ebba78f28d84fee8f03ec43bbcd7435eca2622902c9fd59423af",
+    "size": 4129
+  },
+  "clk1a_2012_04_01_b_04.asc": {
+    "id": "c768406cb7b218ec2ad778b86319b825e4b441c414ddfbce17453644381b9d49",
+    "size": 4130
+  },
+  "s7300_2012_04_01_a_04.dat": {
+    "id": "1a625c716bf6f7294e804e382d006fadbf97aea877639daed393f13d3885f763",
+    "size": 6794026
+  },
+  "s7300_2012_04_01_b_04.dat": {
+    "id": "ae6ac52d70c89e8d38067c8cb561eebccc69c8ea8f063eea84d349851533c6b0",
+    "size": 6798010
+  },
+  "ltb00_2012_10_01_x_04.asc": {
+    "id": "374612faf806425af6827ca4c433ac45a45abadc33af70370f4cf2426e7df1cd",
+    "size": 84
+  },
+  "clk1a_2012_10_01_a_04.asc": {
+    "id": "43266213e4bfa4bfa4de9af646e56d58d9e8c21a8202716b02a38fd3acdbdaf4",
+    "size": 9950
+  },
+  "clk1a_2012_10_01_b_04.asc": {
+    "id": "155acc0c368e0510c391aa45660983a542c006230ff4b5f9abb4b52c3f80b3cf",
+    "size": 10151
+  },
+  "s7300_2012_10_01_a_04.dat": {
+    "id": "146827b8d1c86547eb7d80c358c2a73555ea69415141890bd540c5741691833d",
+    "size": 6839312
+  },
+  "s7300_2012_10_01_b_04.dat": {
+    "id": "04ba7532099e3ddc8221358012ae0aa54138c41c47200a7d4f7a1ade46148b82",
+    "size": 6833546
+  }
+}

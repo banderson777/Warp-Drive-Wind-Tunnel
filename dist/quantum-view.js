@@ -256,4 +256,5 @@
   new ResizeObserver(schedule).observe($('plots'));
   $('reset').click();
   if(location.hash==='#quantum')$('lab').scrollIntoView();
+  LabReplay.register('q',camera,()=>({spatial}),r=>{spatial=r.spatial;schedule();});
 })();

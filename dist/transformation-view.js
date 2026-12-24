@@ -301,4 +301,5 @@
   new ResizeObserver(schedule).observe($('plots'));
   $('reset').click();
   if(location.hash==='#optics')$('lab').scrollIntoView();
+  LabReplay.register('to',camera,()=>({spatial}),r=>{stop();views(r.spatial);sample();});
 })();

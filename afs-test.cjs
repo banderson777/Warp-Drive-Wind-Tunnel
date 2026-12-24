@@ -1,0 +1,50 @@
+'use strict';
+const assert=require('node:assert/strict'),M=require('./dist/afs-rf'),A=require('./dist/afs-codec'),L=require('./dist/lunar');
+// NASA LSIS v1 Figure 8, Table 12, Annex 3 vs the independently generated primary codes.
+assert.equal(A.hex(A.sb1(69)),'229F61DBB84A0');
+assert.equal(A.hex(A.sync),'CC63F74536F49E04A');
+for(const [i,c] of ['I','Q'].entries())assert.deepEqual(A.codes(1)[i],L.code(c).map(b=>1-2*b));
+assert.equal(A.crc([...Buffer.from('123456789')].flatMap(x=>x.toString(2).padStart(8,'0').split('').map(Number))),0xcde703);
+const msg={week:8191,interval:503,toi:69,id:7,healthy:true,xyz:[1500000.256,-1001.321,24.24],tx_ns:-3.812,gravity_ns:8,motion_ns:-150.554,age_s:1800};
+const tx=A.frame(msg),rx=tx.map(x=>x?10:-10);
+assert.equal(tx.length,6000);
+for(let i=0;i<120;i++)rx[120+i*779%5880]*=-1;
+rx[74]*=-1;
+const v=A.read([10,-10,10,...rx]);
+assert.equal(v.start,3);assert.equal(v.polarity,-1);assert.equal(v.headerErrors,1);
+assert.ok(v.blocks.every(b=>b.valid&&b.iterations>1));
+assert.deepEqual(v.message,{...msg,next_node_s:8191*604800+503*1200+69*12});
+assert.ok(!A.read(Array(6000).fill(1)).locked);
+assert.equal(A.read(tx.map((x,i)=>i<120?12-24*x:i%3===0?-12:12)).message,null);
+assert.throws(()=>A.read([0,1,0]));
+assert.throws(()=>M.validate({...M.defaults,frame:100}));
+assert.throws(()=>M.validate({...M.defaults,age:NaN}));
+(async()=>{
+ const s=M.defaults,r=await M.run(s);
+ assert.ok(r.selected.position_m<2&&Math.abs(r.selected.time_error_ns)<3);
+ assert.ok(r.noGravity.position_m>10&&r.noMotion.position_m>3);
+ assert.ok(r.links[0].frame.blocks.every(b=>b.valid));
+ assert.ok(r.geometry.links[0].shapiro_ns>0);
+ assert.equal(r.trace.length,6000);
+ assert.equal(r.capture.adc.length,4096);
+ assert.equal(r.capture.spectrum.length,1024);
+ assert.deepEqual(A.read(r.trace.map(v=>v.soft)).message,r.links[0].frame.message);
+ assert.deepEqual((await M.run({...s})).selected,r.selected);
+ const zero=M.geometry({...s,age:0}).links[0];
+ assert.ok(Math.abs(zero.msg.gravity_ns)<1e-9&&Math.abs(zero.msg.motion_ns)<1e-9);
+ const paired=await M.run({...s,pair:true,gravity:false});
+ assert.ok(paired.selected.position_m>10&&paired.control.selected.position_m<3);
+ assert.equal(paired.control.geometry.links[0].shapiro_ns,0);
+ const weak=await M.run({...s,eirp:-45,count:1});
+ assert.equal(weak.links[0].status,'No lock');assert.equal(weak.selected,null);
+ const lost=await M.run({...s,count:4,eirp:17,unhealthy:1});
+ assert.equal(lost.links[0].status,'Unhealthy');assert.equal(lost.selected,null);
+ assert.equal((await M.run({...s,count:1,burst:3500})).links[0].status,'SB2 rejected');
+ assert.equal((await M.run({...s,mask:90,count:1})).links[0].status,'Masked');
+ if(process.env.FULL){
+  const f=await M.run({...s,count:4,eirp:17,all:true,full:true});
+  assert.ok(f.links.every(x=>x.sampled_symbols===6000&&x.frame.blocks.every(b=>b.valid)));
+  assert.ok(f.selected.position_m<2);
+ }
+ console.log('AFS framing, LDPC, CRC, RF, clock, geometry and rejection checks passed.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

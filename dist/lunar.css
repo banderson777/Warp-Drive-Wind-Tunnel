@@ -1,0 +1,82 @@
+#lun-lab{margin:22px 0 36px;scroll-margin-top:16px}
+#lun-lab :is(h2,h3,h4){margin:0;letter-spacing:-.025em}
+#lun-lab p{color:var(--muted);font-size:.87rem;margin:8px 0}
+#lun-lab :is(.lun-top,.lun-head,#lun-preset,#lun-player){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#lun-lab .lun-top{margin-bottom:16px}
+#lun-lab h2{font-size:clamp(1.55rem,3vw,2rem)}
+#lun-lab h3{font-size:1.07rem}
+#lun-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#lun-tabs button{font-weight:600;background:#0f1727;padding:11px 5px}
+#lun-tabs button:hover{border-color:var(--mint)}
+#lun-tabs button[aria-pressed=true],#lun-save{background:#193a40;border-color:#589e9b;color:#94f7e8}
+#lun-preset{margin:10px 0 17px}
+#lun-preset p{flex:1;min-width:220px}
+#lun-preset label{font-size:.82rem;color:var(--muted);display:flex;gap:10px;align-items:center;max-width:100%}
+#lun-lab :is(input:not([type=range],[type=checkbox]),select){display:block;min-width:0;max-width:100%;margin:0;padding:8px 6px;border-radius:6px;border:1px solid #364966;background:#0a1221;color:var(--white);font-size:.81rem}
+#lun-lab .lun-layout{display:grid;grid-template-columns:295px minmax(0,1fr);gap:16px;align-items:start}
+#lun-lab :is(.controls,.instrument){min-width:0;padding:17px}
+#lun-lab :is(summary,h4){font-size:.9rem}
+#lun-lab details{border-top:1px solid var(--line);margin-top:12px;padding-top:11px}
+#lun-lab summary{cursor:pointer;color:#b0dde2}
+#lun-lab .lun-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+#lun-lab .lun-grid label{font-size:.78rem;min-width:0;flex-direction:column;color:#bac9de;gap:4px}
+#lun-lab .lun-grid input:not([type=checkbox]){width:100%}
+#lun-lab .wide{grid-column:1/-1}
+#lun-lab .lun-grid label.check{margin:0;flex-direction:row;gap:7px}
+#lun-imports{margin-top:18px}
+#lun-imports code{font-size:.77rem;overflow-wrap:anywhere}
+#lun-imports button{margin:8px 6px 0 0}
+#lun-lab #lun-error{color:#ffb584}
+#lun-lab #lun-status{color:var(--mint)}
+#lun-lab p:empty{display:none}
+#lun-type{font-size:.77rem;color:#c7b7ff}
+#lun-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:8px;border:1px solid var(--line);background:#0a1221;margin:12px 0}
+#lun-metrics>div{padding:10px 12px;font-size:.79rem;color:var(--muted);overflow-wrap:anywhere}
+#lun-metrics>div+div{border-left:1px solid var(--line)}
+#lun-metrics strong{display:block;font:600 clamp(.95rem,1.5vw,1.16rem)/1.6 var(--mono);color:var(--mint)}
+#lun-lab canvas{aspect-ratio:auto;width:100%;height:auto;display:block;border-radius:7px}
+#lun-chart,#lun-map{cursor:crosshair}
+#lun-scale,#lun-legend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font: .75rem/1.45 var(--mono);color:#c9d7e7;margin:8px 0}
+#lun-scale:before{content:"";width:100%;height:5px;border-radius:4px;background:linear-gradient(90deg,#2a3f91,#198bc0,#53d3da,#f7e8a8,#fb8f4e,#af3957)}
+#lun-scale.sky:before{display:none}
+#lun-player{margin:12px 0}
+#lun-frame{min-width:80px;flex:1;margin:0}
+#lun-instant,#lun-current{font:.8rem/1.6 var(--mono);color:#d0dbed}
+#lun-current{color:#ffce91}
+#lun-trend,#lun-tables section,#lun-files{margin-top:18px}
+#lun-trend .lun-head{margin-bottom:8px}
+#lun-legend{justify-content:center;gap:5px 16px}
+#lun-legend span:before{content:"━ ";font-weight:bold}
+#lun-legend .color0{color:#7de9d9}
+#lun-legend .color1{color:#ffc06e}
+#lun-legend .color2{color:#bd9aff}
+#lun-legend .color3{color:#75bfff}
+#lun-tables section>div{overflow-x:auto;margin-top:7px}
+#lun-tables table{width:100%;border-collapse:collapse;white-space:nowrap;font:.79rem/1.5 var(--mono)}
+#lun-tables :is(td,th){text-align:right;padding:7px 9px;border-bottom:1px solid var(--line)}
+#lun-tables :is(td,th):first-child{text-align:left}
+#lun-tables th{color:#b8c7de;background:#0b1220;font:500 .79rem var(--sans)}
+#lun-library{margin:25px 0}
+#lun-papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+#lun-papers article{padding:16px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;background:var(--panel)}
+#lun-papers a{font-weight:600;font-size:.93rem}
+#lun-papers p{flex:1}
+#lun-papers button{align-self:start}
+@media(max-width:980px){
+ #lun-tabs{grid-template-columns:repeat(3,1fr)}
+ #lun-papers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lun-lab .lun-layout{grid-template-columns:265px minmax(0,1fr);gap:10px}
+ #lun-lab :is(.controls,.instrument){padding:11px}
+ #lun-metrics>div{padding:7px}
+}
+@media(max-width:760px){
+ #lun-lab .lun-layout,#lun-papers{grid-template-columns:minmax(0,1fr)}
+ #lun-lab .controls{grid-row:1}
+ #lun-lab .instrument{grid-row:2}
+ #lun-tabs button{font-size:.76rem}
+ #lun-metrics>div{padding:7px 5px;font-size:.71rem}
+ #lun-metrics strong{font-size:.84rem}
+ #lun-player output{width:100%}
+ #lun-preset label{width:100%}
+ #lun-preset select{flex:1}
+}

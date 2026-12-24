@@ -154,7 +154,12 @@
       });
       return {id,...current,trials};
     }
-    return {draw,set,record};
+    function readings(values){
+      const current=update();
+      if(values){current.values=values.slice();book.set(key,current.values);show();}
+      return current.values;
+    }
+    return {draw,set,record,readings};
   }
   function paint(canvas,{p,kind,result:r},t){
     const w=Math.max(560,Math.round(canvas.clientWidth*1.7)),h=Math.round(w/1.65);
@@ -309,4 +314,5 @@
   new ResizeObserver(schedule).observe($('plots'));
   $('reset').click();
   if(location.hash==='#analog')$('lab').scrollIntoView();
+  LabReplay.register('al',camera,()=>({spatial,readings:panels.map(p=>p.readings())}),r=>{stop();spatial=r.spatial;panels.forEach((p,i)=>p.readings(r.readings[i]));schedule();});
 })();

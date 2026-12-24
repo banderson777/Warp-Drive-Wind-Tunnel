@@ -1,0 +1,51 @@
+#orb-lab{grid-template-columns:minmax(230px,258px) minmax(0,1fr)}
+#orb-lab :is(.instrument,.controls,figure,section){min-width:0}
+#orb-lab :is(button,select,label,summary){font-size:.9rem}
+#orb-lab :is(input:not([type=range]),select){width:100%;min-width:0;margin:5px 0 10px;background:#090f1a;color:var(--white);border:1px solid #394764;border-radius:7px;padding:8px;font-size:.95rem}
+#orb-lab .controls .rn-actions{margin:0 0 14px}
+#orb-lab .controls section+section{border-top:1px solid var(--line);margin-top:8px;padding-top:18px}
+#orb-lab .controls h2{margin-bottom:10px}
+#orb-lab p{font-size:.9rem;color:#b4c4dc;line-height:1.55}
+#orb-lab #orb-error{color:#ffc874}
+#orb-reset,#orb-link{margin-top:12px}
+#orb-play,#orb-link,#orb-log{color:var(--mint);background:#112e35;border-color:#32716e}
+#orb-lab .instrument-head{flex-wrap:wrap}
+.orb-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 18px 16px}
+#orb-utc{font:500 1rem var(--mono);margin-left:auto}
+#orb-well{margin-left:auto}
+#orb-views{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);background:radial-gradient(ellipse at 25% 44%,#112848,transparent 50%),#060e1d;border-block:1px solid var(--line)}
+#orb-views figure{margin:0}
+#orb-views figure+figure{border-left:1px solid var(--line)}
+#orb-views figcaption{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 6px 0;font-size:.94rem;height:52px;font-weight:600}
+#orb-views #orb-focus,#orb-history #orb-metric{width:auto;margin:0;max-width:100%;font-size:.89rem}
+#orb-lab canvas{aspect-ratio:auto;cursor:crosshair}
+#orb-distances{padding:4px 16px 14px}
+#orb-distances div,#orb-range{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:.88rem;color:var(--muted);padding:5px 0}
+#orb-distances strong{font:500 .88rem var(--mono);color:var(--white)}
+#orb-caption,#orb-location,#orb-method{padding:14px 18px;overflow-wrap:anywhere}
+#orb-readings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+#orb-readings>div{padding:12px;background:#091525;font-size:.88rem;color:#b3c6d9}
+#orb-readings strong{display:block;color:var(--mint);font:600 clamp(.91rem,1.23vw,1.13rem) var(--mono);margin:6px 0}
+#orb-table{overflow-x:auto;padding:0 18px 14px}
+#orb-table table{border-collapse:collapse;font-size:.875rem;white-space:nowrap;width:100%;text-align:right}
+#orb-table caption{text-align:left;font-weight:600;margin-bottom:8px}
+#orb-table :is(td,th){padding:7px;border-bottom:1px solid var(--line)}
+#orb-table th:first-child{text-align:left}
+#orb-table td{font-family:var(--mono);color:#c3d4e9}
+#orb-table tr:nth-child(4)>*{color:var(--mint);background:#102932}
+#orb-history,#orb-section{padding:12px 18px;border-block:1px solid var(--line)}
+#orb-section h3{margin:0;font-size:1rem}
+#orb-section{background:#0a1323}
+#orb-profile{height:155px;margin:8px 0}
+#orb-lab .controls{grid-row:1}
+@media(max-width:990px){#orb-lab .instrument{grid-row:2}}
+#orb-history .orb-bar{padding:0 0 12px;justify-content:space-between}
+#orb-history h3{margin:0;font-size:1rem}
+#orb-chart{height:110px;background:#08101e;border-radius:8px}
+#orb-scrub{margin:4px 0 9px}
+#orb-method{border-top:1px solid var(--line)}
+#orb-method summary{cursor:pointer}
+#orb-method p{margin:12px 0}
+@media(max-width:1160px){#orb-readings{grid-template-columns:repeat(2,1fr)}#orb-well{margin-left:0}}
+@media(max-width:990px){#orb-lab{grid-template-columns:minmax(0,1fr)}#orb-lab .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}#orb-lab .controls section+section{border:0;margin:0;padding:0}}
+@media(max-width:710px){#orb-views{grid-template-columns:1fr}#orb-views figure+figure{border-left:0;border-top:1px solid var(--line)}#orb-solar{max-width:360px;margin:auto}#orb-utc{margin:0}#orb-range{font-size:.8rem}#orb-lab .controls{padding:12px;gap:10px}#orb-lab .controls h2{font-size:.99rem}#orb-lab .controls :is(input:not([type=range]),select){font-size:.865rem;padding:6px 2px}#orb-lab .controls p{font-size:.825rem}#orb-readings>div{padding:8px}}

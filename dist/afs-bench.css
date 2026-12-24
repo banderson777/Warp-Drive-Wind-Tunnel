@@ -1,0 +1,44 @@
+:is(#hil-lab,#tx-lab){margin:22px 0 34px;scroll-margin-top:12px}
+:is(#hil-lab,#tx-lab) :is(h2,h3,h4){margin:0;letter-spacing:-.025em}
+:is(#hil-lab,#tx-lab) h2{font-size:clamp(1.5rem,3vw,2rem)}
+:is(#hil-lab,#tx-lab) h3{font-size:1.09rem}
+:is(#hil-lab,#tx-lab) p{color:#b3c3da;margin:10px 0;font-size:1rem}
+:is(#hil-lab,#tx-lab) .controls p,:is(#hil-lab,#tx-lab) #hil-caption,#hil-ref,#hil-fileinfo,#hil-note{font-size:.89rem}
+:is(#hil-lab,#tx-lab) :is(.hb-row,.hb-actions){display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+:is(#hil-lab,#tx-lab) .hb-row{justify-content:space-between;margin:13px 0}
+:is(#hil-lab,#tx-lab) .hb-actions{margin:8px 0}
+:is(#hil-lab,#tx-lab) .hb-switch{border-block:1px solid var(--line);padding:4px 0}
+:is(#hil-lab,#tx-lab) button,:is(#hil-lab,#tx-lab) summary,:is(#hil-lab,#tx-lab) label{font-size:.9rem}
+:is(#hil-lab,#tx-lab) button[aria-pressed=true],#hil-run,#hil-link,#hil-quick{border-color:#4c9698;background:#153b41;color:#92f8eb}
+:is(#hil-lab,#tx-lab) .hb-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+:is(#hil-lab,#tx-lab) :is(.controls,.instrument){min-width:0;padding:17px}
+:is(#hil-lab,#tx-lab) .controls label:not(.check){display:flex;flex-direction:column;margin:10px 0 0;min-width:0;color:#c4d1e5;gap:4px}
+:is(#hil-lab,#tx-lab) :is(input:not([type=checkbox]),select){display:block;width:100%;min-width:0;color:var(--white);background:#0a1322;border:1px solid #384b69;border-radius:6px;padding:8px;margin:0;font-size:.9rem}
+:is(#hil-lab,#tx-lab) select{appearance:none;padding-right:27px;background-image:linear-gradient(45deg,transparent 50%,#b7c8de 50%),linear-gradient(135deg,#b7c8de 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+:is(#hil-lab,#tx-lab) #hil-view{width:auto;max-width:100%}
+:is(#hil-lab,#tx-lab) .hb-pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+:is(#hil-lab,#tx-lab) .hb-drop{border:1px dashed #478682;background:#101f2e;border-radius:9px;padding:10px}
+:is(#hil-lab,#tx-lab) input[type=file]:not([hidden]){border:0;padding:5px 0;background:transparent;font-size:.8rem}
+:is(#hil-lab,#tx-lab) ::file-selector-button{border-radius:5px;border:1px solid #537281;color:var(--mint);background:#132c39;padding:6px;cursor:pointer}
+#hil-run{width:100%;font-weight:600;padding:11px}
+:is(#hil-lab,#tx-lab) details{margin:14px 0;border-top:1px solid var(--line);padding-top:12px}
+:is(#hil-lab,#tx-lab) summary{color:#b2e1ed;cursor:pointer}
+:is(#hil-lab,#tx-lab) pre{overflow:auto;background:#0b1424;padding:12px;color:#c3efe7;border-radius:8px}
+:is(#hil-lab,#tx-lab) :is(#hil-note,#hil-fileinfo,#hil-status){overflow-wrap:anywhere;color:var(--mint)}
+#hil-status,#hil-note{font-size:.93rem}
+:is(#hil-lab,#tx-lab) .warn{color:#ffc18b!important}
+#hil-progress{width:100%;accent-color:var(--mint)}
+#hil-graph{width:100%;height:270px;aspect-ratio:auto;background:#080f1d;border-radius:9px}
+:is(#hil-lab,#tx-lab) .hb-legend{justify-content:center;color:#80e6da;font-size:.88rem;gap:18px}
+#hil-input-key{color:#ffc16e}
+#hil-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0a1322;border-radius:8px;margin:10px 0}
+#hil-metrics div{color:#bbcae3;padding:10px;overflow-wrap:anywhere;font-size:.875rem}
+#hil-metrics strong{display:block;color:#f1f5fc;font:600 clamp(1rem,1.6vw,1.24rem)/1.6 var(--mono)}
+:is(#hil-lab,#tx-lab) .hb-table{overflow-x:auto;margin:7px 0 18px}
+:is(#hil-lab,#tx-lab) table{width:100%;white-space:nowrap;border-collapse:collapse;font:.86rem var(--mono)}
+:is(#hil-lab,#tx-lab) :is(td,th){text-align:right;border-bottom:1px solid var(--line);padding:8px}
+:is(#hil-lab,#tx-lab) th{font:500 .9rem var(--sans);background:#0a1322}
+:is(#hil-lab,#tx-lab) :is(td,th):first-child{text-align:left;font:.88rem var(--sans);color:#c0d2ea}
+:is(#hil-lab,#tx-lab) td:nth-child(2){color:#ffc16e}
+:is(#hil-lab,#tx-lab) td:nth-child(3){color:var(--mint)}
+@media(max-width:840px){:is(#hil-lab,#tx-lab) .hb-layout{grid-template-columns:minmax(0,1fr)}:is(#hil-lab,#tx-lab) .controls{grid-row:1}:is(#hil-lab,#tx-lab) .instrument{grid-row:2}:is(#hil-lab,#tx-lab) :is(.controls,.instrument){padding:11px}#hil-metrics div{padding:6px;font-size:.79rem}#hil-metrics strong{font-size:.92rem}}
