@@ -244,6 +244,10 @@ export default {
     if(pathname.startsWith('/polar-data/')){
       try{return await polarBlock(request,pathname);}catch{return new Response('NASA polar archive unavailable',{status:502});}
     }
+    if(pathname.startsWith('/multiday-data/')){
+     const file=multidayFiles.find(f=>pathname==='/multiday-data/'+f.id);
+     if(file)return verifiedObject(request,env,'flight/'+file.id,file);
+    }
     if(pathname.startsWith('/grail-data/')&&pathname==='/grail-data/'+surveyData.id)return verifiedObject(request,env,'flight/'+surveyData.id,surveyData);
     if(pathname.startsWith('/flight-data/'))return flightArchive(request,pathname,env);
     if(pathname.startsWith('/spice-data/')){

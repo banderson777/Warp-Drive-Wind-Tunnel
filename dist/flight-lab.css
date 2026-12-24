@@ -213,6 +213,10 @@
 #ot-track-window{max-width:100%}
 #ot-od-window,#ot-od .hb-row label{min-width:0;max-width:100%}
 #ot-od-chart{width:100%;height:230px;margin-top:14px;border-radius:6px}
+#ot-od-map>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(37px,1fr));gap:5px;margin:9px 0 16px}
+#fl-panel #ot-od-map button{min-width:0;padding:6px 0;font-size:12px;border:1px solid #527a91;border-radius:5px}
+#fl-panel #ot-od-map button:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid #ffca81}
+#fl-panel #ot-od-controls label[hidden]{display:none}
 #fl-panel #ot-od-cursor{width:100%}
 #fl-panel #ot-od-finding{border-left:3px solid #82e3cd;padding:10px 16px;background:#102b38;color:#dcf2f6}
 #ot-tracking .hb-row label{min-width:0;max-width:100%}

@@ -14,6 +14,7 @@ require('./optimizer-test.cjs');
 require('./redshift-test.cjs');
 require('./tracking-test.cjs');
 require('./reconstruction-test.cjs');
+require('./multiday-test.cjs');
 const Warp = require('./dist/physics');
 const settings = { speed: .65, radius: 2.1, width: .37, compactness: .4 };
 const flat = { ...settings, model: 'flat', speed: 0 };

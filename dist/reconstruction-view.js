@@ -1,19 +1,50 @@
 'use strict';
 function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
  const el=k=>$('od-'+k),say=(k,s)=>txt('od-'+k,s),pct=x=>Number.isFinite(x)?(100*x).toFixed(2)+'%':'—';
- let states;
- function fill(p){
+ let states,highlight=null;
+ function fill(p,multi){
+  states=null;highlight=null;
+  for(const k of ['model-box','scope-box','model-note','multi','multi-limit'])el(k).hidden=!multi;
+  for(const k of ['pad-box','kepler-note','kepler-limit','kepler-phase'])el(k).hidden=!!multi;
+  el('scope').value=multi?.scope??'window';el('field').value=multi?.field??'glgm3';
+  say('heading',multi?'Continuous multi-day orbit reconstruction':'Independent orbit reconstruction');
   $('od').hidden=el('controls').hidden=!p;
   for(const k of ['pad','rms','min','inflation']){
    el(k).disabled=!p;el(k).value=p?.[k]??'';
   }
   if(p){
-   txt('heading','Can independent GRAIL orbit fits calibrate velocity?');
+   txt('heading',multi?'Can multi-day trajectories improve velocity calibration?':'Can independent GRAIL orbit fits calibrate velocity?');
    txt('run','Evaluate orbit solutions');
   }
  }
  function read(){
   return {...OrbitStudy.settings().reconstruction,...Object.fromEntries(['pad','min','rms','inflation'].map(k=>[k,+el(k).value]))};
+ }
+ function compare(t,list){
+  const paired=t.arcs.filter(a=>a.paired).length;
+  say('finding',MultiDay.labels[t.field]+' · '+paired+' of '+t.arcs.length+' arcs have both trajectories. '+(t.scope==='arc'?'Each check pools withheld Doppler over the full arc.':'Each window needs its own withheld observations.')+' The conditional forecast '+(t.conditionalMet?'reaches':'misses')+' the reliability goal. Flight reliability remains unknown.');
+  table('od-compare',['Gravity model','Checks','Qualifying windows','Detections','Lower bound','Perfect if paired'],
+   t.comparison.filter(r=>r.population==='Mission').map(r=>[r.model,r.scope==='arc'?'Full arc':'Window',r.screened+' / '+r.intervals,pct(r.detect_rate),pct(r.detect_lower),pct(r.perfect)]));
+  say('independence','GLGM-3 is the independent gravity control. GRGM1200A uses GRAIL tracking, so its results share information with the mission. The two fields also differ in resolution. Every row uses the same simulated optical trials and keeps missing fits in the denominator.');
+  el('comparison').onclick=()=>csv('multiday-models',t.comparison);
+  el('arcs').onclick=()=>csv('multiday-arcs',t.arcs);
+  const map=el('map');map.replaceChildren();
+  for(const phase of ['Primary','Extended']){
+   add(map,'strong',phase+' science phase');
+   const group=add(map,'div','');
+   for(const a of t.arcs.filter(r=>(r.first<'2012-06'?'Primary':'Extended')===phase)){
+    const b=add(group,'button',a.paired?String(a.id+1):'–');
+    b.dataset.arc=a.id;
+    b.title='Arc '+(a.id+1)+' · '+a.first+' to '+a.last+' · '+a.screened+' / '+a.windows+' qualifying windows'+(a.paired?'':' · Missing fit');
+    b.setAttribute('aria-label',b.title);
+    if(a.paired)b.style.backgroundColor='hsl('+(208-42*a.screened/a.windows)+' 60% '+(20+23*a.screened/a.windows)+'%)';
+    b.onfocus=b.onmouseenter=()=>say('arc-read',b.title);
+    b.onclick=()=>{
+     const options=t.rows.filter(r=>r.arc_id===a.id).sort((x,y)=>x.key.localeCompare(y.key));
+     pick(list.find(w=>w.key===(options.find(x=>x.screened)||options[0]).key));
+    };
+   }
+  }
  }
  function render(study,o){
   const t=study.orbits,m=t.summary[0],d=study.selectedDesign,p=o.reconstruction;
@@ -21,12 +52,13 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   $('cards').replaceChildren();
   for(const [name,value] of [['Paired orbit fits',m.paired+' / '+m.intervals],['Qualifying pairs',m.screened],['Conditional detections',pct(m.detect_rate)],['Lower bound',pct(m.detect_lower)]])
    add(add($('cards'),'div',name),'strong',value);
-  say('finding','The conditional forecast '+(t.conditionalMet?'meets':'misses')+' the reliability goal. The orbit fits use one-minute sampling from '+t.records.toLocaleString()+' two-way Doppler records in '+t.files+' files. The optical detections are simulated.');
+  if(!t.field)say('finding','The conditional forecast '+(t.conditionalMet?'meets':'misses')+' the reliability goal. The orbit fits use one-minute sampling from '+t.records.toLocaleString()+' two-way Doppler records in '+t.files+' files. The optical detections are simulated.');
   table('od-coverage',['Phase','Windows','Paired orbits','Enough checks','RMS passed','Qualifying pairs'],t.summary.map(r=>[r.population,r.intervals,r.paired,r.checked,r.passed,r.screened]));
   say('screen','Each spacecraft needs '+p.min+' withheld samples per band and RMS residuals at or below '+p.rms+' m/s.'+(d.sigma?' The formal kinetic phase uncertainty multiplied by '+p.inflation+' must also stay within '+pct(d.sigma)+'.':' The design selected a free fit, so no calibration is applied.'));
   table('od-power',['Phase','Free fit','Conditional','Lower bound','Perfect on paired windows'],t.summary.map(r=>[r.population,pct(r.free),pct(r.detect_rate),pct(r.detect_lower),pct(r.perfect)]));
   say('note',(d.sigma?'Qualifying pairs receive an assumed '+pct(d.sigma)+' velocity-scale uncertainty and '+pct(d.bias)+' bias bound. Other windows use the free fit. ':'All windows use the free fit. ')+'The perfect case grants every paired fit a detection and keeps the same free-fit results elsewhere. Bounds cover simulation noise only.');
   const list=study.rows.slice().sort((a,b)=>a.key.localeCompare(b.key));
+  if(t.field)compare(t,list);
   el('window').replaceChildren(...list.map(a=>new Option(span(a),a.key)));
   el('window').onchange=()=>pick(list.find(a=>a.key===el('window').value));
   for(const [name,test] of [['example',r=>r.screened],['failed',r=>r.checked&&!r.passed],['gap',r=>!r.paired]]){
@@ -41,6 +73,19 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   const r=study.orbits.rows.find(x=>x.key===arc.key);
   el('window').value=r.key;
   say('status',span(arc)+' · '+(!r.paired?'Missing orbit solution':!r.checked?'Insufficient withheld data':!r.passed?'Withheld Doppler exceeds limit':r.screened?'Qualifies for conditional forecast':'Calibration withheld')+' · Formal phase uncertainty '+pct(r.formal_fraction));
+  highlight=null;
+  if(r.field){
+   for(const b of el('map').querySelectorAll('button')){
+    const active=+b.dataset.arc===r.arc_id;
+    b.setAttribute('aria-pressed',String(active));
+    if(active)say('arc-read',b.title);
+   }
+   table('od-values',['GRAIL','Arc fit samples','Arc RMS · m/s','S check · n / m/s','X check · n / m/s'],['a','b'].map(k=>[
+    k.toUpperCase(),r[k+'_train']??'—',num(r[k+'_train_rms']),r[k+'_s_count']+' / '+num(r[k+'_s_rms']),r[k+'_x_count']+' / '+num(r[k+'_x_rms'])]));
+   states=null;
+   el('trace').disabled=el('chart').hidden=el('probe').hidden=el('read').hidden=true;
+   return;
+  }
   table('od-values',['GRAIL','Fit samples','Axis · km','Eccentricity','Inclination','Fit RMS · m/s','S check · n / m/s','X check · n / m/s'],['a','b'].map(k=>[
    k.toUpperCase(),r[k+'_train'],num(r[k+'_axis_km'],7),num(r[k+'_eccentricity']),num(r[k+'_inclination_deg'],5),num(r[k+'_train_rms']),
    r[k+'_s_count']+' / '+num(r[k+'_s_rms']),r[k+'_x_count']+' / '+num(r[k+'_x_rms'])]));
@@ -49,6 +94,18 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   el('trace').disabled=el('chart').hidden=el('probe').hidden=el('read').hidden=empty;
   el('cursor').max=r.minutes;el('cursor').value=0;
   if(!empty)draw();
+ }
+ function trajectory(detail){
+  states=detail.trajectory;
+  if(!states?.length){
+   if(detail.trajectoryError)say('status',el('status').textContent+' · '+detail.trajectoryError);
+   return;
+  }
+  const offset=(+detail.selected.key.split('/')[1]-states[0].tdb_s)/60;
+  highlight=[offset,offset+detail.selected.minutes];
+  el('cursor').max=states.length-1;el('cursor').value=Math.round(offset);
+  el('trace').disabled=el('chart').hidden=el('probe').hidden=el('read').hidden=false;
+  draw();
  }
  function draw(){
   const canvas=el('chart'),ctx=canvas.getContext('2d'),i=+el('cursor').value,point=states[i];
@@ -62,6 +119,10 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
    ctx.fillStyle='#aec9da';ctx.fillText(v.toFixed(1),5,y(v)+4);
    ctx.fillStyle='#274359';ctx.fillRect(55,y(v),width-70,1);
   }
+  if(highlight){
+   ctx.fillStyle='rgba(120,209,255,.17)';
+   ctx.fillRect(x(highlight[0]),34,x(highlight[1])-x(highlight[0]),h-59);
+  }
   ctx.fillStyle='#bfd3df';ctx.fillText('m/s',8,21);ctx.fillText('0 min',54,h-6);ctx.fillText(states.length-1+' min',width-65,h-6);
   for(const [k,color,left] of [['a','#7bf0ce',60],['b','#ffbe69',196]]){
    const field=k+'_speed_m_s';
@@ -71,9 +132,9 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
    states.forEach((r,j)=>ctx.lineTo(x(j),y(r[field])));ctx.stroke();
   }
   ctx.fillStyle='white';ctx.fillRect(x(i),34,1,h-59);
-  say('read',i+' min · GRAIL A '+num(point.a_speed_m_s,8)+' m/s · GRAIL B '+num(point.b_speed_m_s,8)+' m/s');
+  say('read',(highlight?'Full arc · shaded window · '+point.tdb_s+' s TDB · ':'')+i+' min · GRAIL A '+num(point.a_speed_m_s,8)+' m/s · GRAIL B '+num(point.b_speed_m_s,8)+' m/s');
  }
  el('cursor').oninput=draw;
  new ResizeObserver(()=>{if(states&&el('chart').clientWidth&&!el('chart').hidden)draw();}).observe(el('chart'));
- return {fill,read,render,inspect};
+ return {fill,read,render,inspect,trajectory};
 }

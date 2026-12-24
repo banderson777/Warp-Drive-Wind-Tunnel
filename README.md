@@ -2,6 +2,22 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Can continuous orbits and higher-resolution lunar gravity reach 95% at 5σ?
+
+The [multi-day GRAIL laboratory](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=multiday&v=77#afs-tx) estimates one trajectory per spacecraft across each of 66 arcs spanning 197 science dates. Both gravity solutions recovered paired orbits in 53 arcs covering 676 of 838 survey windows. The same 2,514 optical trials are used in all five comparisons.
+
+| Gravity and fit | Withheld checks | Qualifying windows | Simulated 5σ crossings |
+|---|---|---:|---:|
+| Short Kepler fits | Each window | 30 | 43.60% |
+| GLGM-3, degree 150 | Each window | 172 | 58.51% |
+| GLGM-3, degree 150 | Whole arc | 313 | 73.71% |
+| GRGM1200A, degree 180 | Each window | 208 | 59.63% |
+| GRGM1200A, degree 180 | Whole arc | 379 | 76.25% |
+
+**The 95% goal remains unverified.** The default GLGM-3 field predates GRAIL. GRGM1200A incorporates GRAIL measurements. Pooling checks over an arc can credit a window without local tracking. Even granting every paired fit a detection gave 91.81% with the same free-fit outcomes elsewhere. These optical results are conditional forecasts.
+
+See the [estimation method](research/multiday.md), [phase comparison](research/multiday-comparison.csv), [arc fits](research/multiday-arcs.csv) and [window results](research/multiday-windows.csv). Select a square to inspect a complete trajectory or export its one-minute state vectors.
+
 ## Can independent orbit reconstruction support 95% reliability at 5σ?
 
 The [GRAIL orbit reconstruction laboratory](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=orbits&v=76#afs-tx) fits each spacecraft separately from two-way DSN S-band Doppler, withholding the final quarter of every UTC hour and all X-band data. The fits use no published GRAIL spacecraft states. The laboratory compares fits inside each survey interval with fits extended up to three hours on each side.

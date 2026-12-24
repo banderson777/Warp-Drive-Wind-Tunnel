@@ -46,12 +46,21 @@ const OrbitStudy=(()=>{
    r.paired=!!(u[6]&&v[6]);
    r.checked=r.paired&&[u,v].every(x=>x[1]>=p.min&&x[2]>=p.min&&Number.isFinite(x[4])&&Number.isFinite(x[5]));
    r.passed=r.checked&&[u,v].every(x=>Math.max(x[4],x[5])<=p.rms);
+   return score(r,sigma,a,o,design);
+  });
+  const {summary,conditionalMet}=summarize(rows,o,study);
+  const orbits={digest,sources:data.sources,files:data.files,records:data.records,summary,rows,conditionalMet,method,measuredReliability:null};
+  return {...study,method:method+' '+study.method,orbits,assumedCalibrationMet:study.met,met:false,verdict:'Independent 5σ reliability remains unverified'};
+ }
+ function score(r,sigma,a,o,design){
+   const p=o.reconstruction;
    r.formal_fraction=sigma;
    r.screened=r.passed&&Number.isFinite(sigma)&&design.sigma>0&&sigma*p.inflation<=design.sigma;
    r.perfect_hits=r.paired?o.redshift.draws:a.free_detect;
    for(const k of ['five','target','detect'])r[k+'_hits']=a[(r.screened?'best':'free')+'_'+k];
    return r;
-  });
+ }
+ function summarize(rows,o,study){
   const summary=['Mission','Primary','Extended'].map((population,i)=>{
    const items=rows.filter(a=>!i||(a.day<'2012-06'?1:2)===i),n=items.length*o.redshift.draws;
    const sum=k=>items.reduce((s,a)=>s+Number(a[k]),0);
@@ -64,9 +73,8 @@ const OrbitStudy=(()=>{
    return r;
   });
   const conditionalMet=summary.every(s=>Math.min(s.target_lower,s.detect_lower)>=o.mitigation.reliability/100);
-  const orbits={digest,sources:data.sources,files:data.files,records:data.records,summary,rows,conditionalMet,method,measuredReliability:null};
-  return {...study,method:method+' '+study.method,orbits,assumedCalibrationMet:study.met,met:false,verdict:'Independent 5σ reliability remains unverified'};
+  return {summary,conditionalMet};
  }
- return {settings,validate,verify,audit,trace};
+ return {settings,validate,verify,audit,trace,score,summarize};
 })();
 if(typeof module==='object')module.exports=OrbitStudy;
