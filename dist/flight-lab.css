@@ -211,5 +211,9 @@
 #fl-panel summary,#fl-panel a{color:#96eadd;cursor:pointer}
 #fl-panel code{display:block;font-size:.8rem;margin-top:5px}
 #ot-track-window{max-width:100%}
+#ot-od-window,#ot-od .hb-row label{min-width:0;max-width:100%}
+#ot-od-chart{width:100%;height:230px;margin-top:14px;border-radius:6px}
+#fl-panel #ot-od-cursor{width:100%}
+#fl-panel #ot-od-finding{border-left:3px solid #82e3cd;padding:10px 16px;background:#102b38;color:#dcf2f6}
 #ot-tracking .hb-row label{min-width:0;max-width:100%}
 #fl-panel #ot-track-finding{border-left:3px solid #82e3cd;padding:10px 16px;background:#102b38;color:#dcf2f6}

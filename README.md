@@ -2,6 +2,14 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Can independent orbit reconstruction support 95% reliability at 5σ?
+
+The [GRAIL orbit reconstruction laboratory](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=orbits&v=76#afs-tx) fits each spacecraft separately from two-way DSN S-band Doppler, withholding the final quarter of every UTC hour and all X-band data. The fits use no published GRAIL spacecraft states. The laboratory compares fits inside each survey interval with fits extended up to three hours on each side.
+
+**The tested design falls short of 95%.** Extended fits recovered both orbits in 576 of 838 intervals. Of those, 343 had enough independent checks, 181 met the withheld RMS limits and 30 met the formal uncertainty screen. The optical simulation then gave 1,096 detections in 2,514 trials (43.60%). Even crediting every paired window with a detection yielded 81.70% with the same fallback elsewhere. These are simulated 5σ crossings. The independent orbit fits alone cannot establish the accuracy of a gravitational redshift measurement.
+
+Inspect the [model and limitations](research/orbits.md), [unextended](research/orbits-summary-0.csv) and [extended](research/orbits-summary-180.csv) forecasts, [interval checks](research/orbits-intervals.csv), [sample trajectory](research/orbits-states.csv) and [ODF manifest](research/orbit-sources.json).
+
 ## Can GRAIL tracking independently calibrate the velocity term?
 
 The [Doppler and ranging laboratory](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=tracking&v=75#afs-tx) finds **insufficient evidence for 95% reliability at 5σ**. The GRAIL orbits already incorporate these tracking observables. A comparison against those orbits measures consistency. It cannot supply an independent velocity uncertainty.

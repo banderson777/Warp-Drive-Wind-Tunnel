@@ -1,0 +1,2268 @@
+{
+ "kernel": "c1c7feeab882263fc493a9d5a5b2ddd71b54826cdf65d8d17a76126b260a49f2",
+ "odf": [
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_057_0425smmmv1.odf",
+   "sha256": "1d72b77c3c394a260859d299fbf78bc649e8385e22c3645b387dab8e8aa25a83",
+   "total": 74240,
+   "sampled": 1237
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_058_0125smmmv1.odf",
+   "sha256": "4c27e80f7ed987e69f98a39e9682cb586b77a14e0dbe9b24c902c33b152dde39",
+   "total": 137787,
+   "sampled": 2296
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_060_0634smmmv1.odf",
+   "sha256": "28deead4a402ac1d22ebad3cf0bc5333c47d124ec938efb6142806e1a84117e5",
+   "total": 49706,
+   "sampled": 827
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_061_1233smmmv1.odf",
+   "sha256": "35ed8670980a86f775f115ef1eb3e3c6fb8208b36f8b21c4b852720cd39ecabd",
+   "total": 24540,
+   "sampled": 409
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_062_0141smmmv1.odf",
+   "sha256": "1f18d99d5dfd241e88299366e46135771d380cc8650e1e41be3b692450256591",
+   "total": 42744,
+   "sampled": 711
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_063_0216smmmv1.odf",
+   "sha256": "79a2289f90b1e490077dcaa03d215c1592cf5e2a489a1ba1a9f01902610c16cb",
+   "total": 48969,
+   "sampled": 816
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_064_1026smmmv1.odf",
+   "sha256": "35e755ea3e62dce2fc0482c096cd46569630fdccd9a0d3629b3ab68d9e55a25b",
+   "total": 25645,
+   "sampled": 427
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_065_1101smmmv1.odf",
+   "sha256": "45b3476ea6f44ed86a719e468777933ed28baa9c5c73c915a631ee179ed80b34",
+   "total": 23636,
+   "sampled": 394
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_066_0100smmmv1.odf",
+   "sha256": "42432963b57af5bd6a1c03dbbc37178409600b37eba8468c78d5adac4a908d4a",
+   "total": 30888,
+   "sampled": 514
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_067_0125smmmv1.odf",
+   "sha256": "0b027f8d09b3045e9402eb4b1ded55bb80460a12622330d76babee9ec496b0f4",
+   "total": 43718,
+   "sampled": 728
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_068_0210smmmv1.odf",
+   "sha256": "bcac7fef4c89dca9357ef535ddfde7ce6efd958d42df92a1463cd4059a905225",
+   "total": 52922,
+   "sampled": 880
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_069_0455smmmv1.odf",
+   "sha256": "fa769bfa66dffd062836360fbb307a693296a23a080950e2eaf0949042c15608",
+   "total": 154594,
+   "sampled": 2574
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_072_0648smmmv1.odf",
+   "sha256": "e2d7b8665b6a3fafda714ee04da4002d2263b8d4b6967adce9e0fc6f8770b917",
+   "total": 22802,
+   "sampled": 379
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_073_0526smmmv1.odf",
+   "sha256": "611043f4ffcaa06bed13051d65cebb918f71733d182246702a94defe1bdfbd36",
+   "total": 24478,
+   "sampled": 408
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_074_0603smmmv1.odf",
+   "sha256": "1b2421da715911531811aa3c2edefaf04a9cdc84ea3c517a05df6914d8feab5a",
+   "total": 17470,
+   "sampled": 291
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_075_0352smmmv1.odf",
+   "sha256": "826a754ad3e4b1e9a478db45184ce427e38f553e7ff72eaeda6d8551d75a4ece",
+   "total": 23152,
+   "sampled": 385
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_076_0351smmmv1.odf",
+   "sha256": "05bbecadcdcce84ad35f3134d48368013ab425e0426cbdbeb8bf355b8921aab0",
+   "total": 56686,
+   "sampled": 943
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_079_1105smmmv1.odf",
+   "sha256": "c7d462fe140a8ba27555698c34e878904be615e27234ce2c8df5cd36523a164d",
+   "total": 16206,
+   "sampled": 271
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_080_0601smmmv1.odf",
+   "sha256": "4f30f94de26215ff7fa10cbe9dea89985b105ef9dbac4d35834b52b559ec9136",
+   "total": 31429,
+   "sampled": 522
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_081_1359smmmv1.odf",
+   "sha256": "948abba85b646f20611ae83ee58462cf96c309c7a4c66d8010cd1c76eaa1d2f6",
+   "total": 13580,
+   "sampled": 226
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_082_0311smmmv1.odf",
+   "sha256": "4668411c4e0c358d52b57717f2dcf77f2ee69dde9caaad781811ff917e8e6304",
+   "total": 23797,
+   "sampled": 395
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_083_0820smmmv1.odf",
+   "sha256": "f83a0643881b3e93596cd09fd9068b6b53371ccdf1e0047a293d0ce60a6ab715",
+   "total": 92878,
+   "sampled": 1547
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_086_0330smmmv1.odf",
+   "sha256": "18f70425762e0fe255e386373697adb4a78eddc6adf2619ba11ccff90f487898",
+   "total": 33481,
+   "sampled": 557
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_087_1305smmmv1.odf",
+   "sha256": "e40ae75bf0eed75588fea11871f630a9638d6a76e98f89cb5b17a521fd632882",
+   "total": 42214,
+   "sampled": 704
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_089_1615smmmv1.odf",
+   "sha256": "85ff64b34198a36a2bc2be2e419060380540f599d38520c14c5927c9e56b4c68",
+   "total": 24804,
+   "sampled": 411
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_091_0358smmmv1.odf",
+   "sha256": "25b5a09acaa9967cd6a29ae4073b1f13ab2897eb904a09efe95b93b69502b4a4",
+   "total": 45708,
+   "sampled": 761
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_093_0400smmmv1.odf",
+   "sha256": "d9800820fadc73a96aecb5cfd3e0064929de0a492e92c07bc5bca798e352bfdf",
+   "total": 25344,
+   "sampled": 424
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_094_0931smmmv1.odf",
+   "sha256": "42bcaa8dc990bdaf2e23dd6be7964cfc7b5c5bb9b419829a41ab26136ba85d5c",
+   "total": 12488,
+   "sampled": 208
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_095_0435smmmv1.odf",
+   "sha256": "5a86517fc153f61ac2e2a196b761d953fd08e2b97e346d0dc851a2bae8714123",
+   "total": 25060,
+   "sampled": 416
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_096_0459smmmv1.odf",
+   "sha256": "08b4868ddf63a09021904824267a5098832015240c5d07c20f6c08afd7c0cd99",
+   "total": 27134,
+   "sampled": 453
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_097_0235smmmv1.odf",
+   "sha256": "1e916f32f7059e9084816867e6ca88cd78d1b6e1a1abdc4c31996c06866eec21",
+   "total": 88689,
+   "sampled": 1475
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_099_0407smmmv1.odf",
+   "sha256": "719ceb61413185aa72fd952f3d7411c46acc1e3377f2cc7333b7db4cb9e537b1",
+   "total": 43647,
+   "sampled": 726
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_100_0540smmmv1.odf",
+   "sha256": "439b269d7f10f0fcc88c9194b5749dc0dd89c6550e9ccd8554d181420b2eb7f3",
+   "total": 24464,
+   "sampled": 408
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_101_0235smmmv1.odf",
+   "sha256": "301e1f9878fefaed2b8c4cf4bbf7deccb3a0339ffbe4c13b96f34c4551db48f6",
+   "total": 21721,
+   "sampled": 363
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_102_0358smmmv1.odf",
+   "sha256": "74fa3ff3eef5c7025768882cff55e2e0c433fa7a407c33a0cc74dc718283f5e0",
+   "total": 26511,
+   "sampled": 441
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_103_0145smmmv1.odf",
+   "sha256": "a1b7d1a57a65a9b9242ecc1bb5d508ec1ac0021f776c4e7f17092ff567015dc8",
+   "total": 42869,
+   "sampled": 715
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_105_0352smmmv1.odf",
+   "sha256": "8c576c0782de2225ba9dd74172d54a18e4ba16746268cfab707f7f389818705c",
+   "total": 44974,
+   "sampled": 750
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_107_0405smmmv1.odf",
+   "sha256": "dbc30314a11752e540526032c2f32a79c5323559d7e97be0b3241fe9c98341de",
+   "total": 21407,
+   "sampled": 357
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_108_0450smmmv1.odf",
+   "sha256": "4ad4567608ad007f704a2714788d459cf090b3b8bf65b831a61a445a673a0b56",
+   "total": 24889,
+   "sampled": 415
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_109_1227smmmv1.odf",
+   "sha256": "90a3083d64f8de0b0959ee6a71851f61a16c65928751243adcd319c6e28ef7ab",
+   "total": 46397,
+   "sampled": 773
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_111_1332smmmv1.odf",
+   "sha256": "055adf7f141d69bbe186467ae0538e8a8c2c1cc6b616bcddee6e674164082393",
+   "total": 89803,
+   "sampled": 1497
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_114_0900smmmv1.odf",
+   "sha256": "d15ee3fa890af8bba724b7e30374c3015fd0f3fefbcf76a9fe24b8f56c7a5dee",
+   "total": 56627,
+   "sampled": 944
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_117_0300smmmv1.odf",
+   "sha256": "3ffdd45ab43a853ef49b486efdd371fad3afeca39b5b8c8f66c2a68d3a52ccf8",
+   "total": 36751,
+   "sampled": 614
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_119_0545smmmv1.odf",
+   "sha256": "67ec5c616bb85b65e569505f37b53d623bf910e6260773ac57d0ab5ba68d305a",
+   "total": 37720,
+   "sampled": 628
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_121_0155smmmv1.odf",
+   "sha256": "477439d89124e57392eb82a8a48e15844da95b8353514e59afe7e546051317b5",
+   "total": 30465,
+   "sampled": 509
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_122_1113smmmv1.odf",
+   "sha256": "5beaa1d7d70900af4b21f74d9c6d1fe7a0d0836bc7005a0baedc968aaa7e79dc",
+   "total": 14253,
+   "sampled": 238
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_123_0607smmmv1.odf",
+   "sha256": "03dcc9558a7635f29521084ea173bbc15c1d05f92c8810408a81d1cf1e0570e1",
+   "total": 16616,
+   "sampled": 278
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_124_0253smmmv1.odf",
+   "sha256": "7b417242c2d7d16da91a0237cd7205387c817e4047f5cd102111f1e3d8c66951",
+   "total": 27686,
+   "sampled": 462
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_125_0400smmmv1.odf",
+   "sha256": "0b24d120ed261a8763350abb346b41cd501163153172b4284331e684e940acac",
+   "total": 28654,
+   "sampled": 477
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_126_0203smmmv1.odf",
+   "sha256": "fda032561a7918a81acde80563a95b9a4677f2591609c57367ac69d9dea81c70",
+   "total": 67962,
+   "sampled": 1133
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_128_0233smmmv1.odf",
+   "sha256": "3bf6ddfd67c6cce464710d10f06ba1300fbcc49a8ad13ba3948a4fdf5bd5670e",
+   "total": 28191,
+   "sampled": 470
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_129_1626smmmv1.odf",
+   "sha256": "bf4dd5929fbc78d267754cd3267d96bcfe0e5484aac7063c4e74aadfb287cd55",
+   "total": 20909,
+   "sampled": 350
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_130_1702smmmv1.odf",
+   "sha256": "5d942131a80aebd0488d15aef0c904649062b8d3d2d432e1c6d9afa9827a91c1",
+   "total": 19871,
+   "sampled": 331
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_131_1003smmmv1.odf",
+   "sha256": "a2873ae77d0f691f417cc359073a85043fbcfbc816945d042d96d98fc36a61b1",
+   "total": 21897,
+   "sampled": 364
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_132_1313smmmv1.odf",
+   "sha256": "cf1729d1f95a9ae3e6b6eca2902fe99e9bfc602ddbe4fbbd02df117ac8ff4a29",
+   "total": 22432,
+   "sampled": 375
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_133_1847smmmv1.odf",
+   "sha256": "6fa97bdec2ac6d71fbe1d1f6cd6ab32b170ae08a40bbb719ae596a7595f32adf",
+   "total": 10524,
+   "sampled": 175
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_134_1536smmmv1.odf",
+   "sha256": "dc92ba394ee668b65bf6e8acb35da7b0f0452ca550ef72a8dba5728358fa1502",
+   "total": 22998,
+   "sampled": 383
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_135_1041smmmv1.odf",
+   "sha256": "7280c73833a7f45e3eddcbc757b118bc8aae7887274518b4e9e872375d61b1cb",
+   "total": 16213,
+   "sampled": 269
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_136_1139smmmv1.odf",
+   "sha256": "2eb930de7a14c68fd374e8d54ffc268f2ef6fcbe751e550e8558fa06a7dd504a",
+   "total": 12449,
+   "sampled": 208
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_137_1215smmmv1.odf",
+   "sha256": "b694a714c86e9983c6a47980a6e07bf8966d6733c672f394dab20bb13826e586",
+   "total": 12045,
+   "sampled": 201
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_138_0845smmmv1.odf",
+   "sha256": "fad03615eb393021b11f393ce74fd132e0bda2e32ab949107beec606c76a5e43",
+   "total": 42067,
+   "sampled": 701
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_139_1533smmmv1.odf",
+   "sha256": "e1df2c246bfe73498683d0167947ee39df88dd99dd1617821c0656cc410d7808",
+   "total": 38588,
+   "sampled": 643
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_140_1923smmmv1.odf",
+   "sha256": "f856fd474f60f40d28ec30781519dd53b6d3ef1c9d9ba844174c787e46bef12d",
+   "total": 14553,
+   "sampled": 243
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_141_1406smmmv1.odf",
+   "sha256": "cd6af8904f36aecc0f789ccfab5036c7b4b2ae2934ed691defaee618c6b2befb",
+   "total": 15147,
+   "sampled": 252
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_142_1555smmmv1.odf",
+   "sha256": "7691165f7755b59c36395e3da25c078e99b7745b533446f423d45450652c4cae",
+   "total": 29799,
+   "sampled": 493
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_143_2242smmmv1.odf",
+   "sha256": "588ea15dc525ec5b59dfa9f01c3685471caa39bfb10b072dd89108478a611333",
+   "total": 10717,
+   "sampled": 179
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_144_0800smmmv1.odf",
+   "sha256": "3313f41d0d47e895afde8fbdf67fdc3a5a1fb872e5cb74a9e0012a463122ab1a",
+   "total": 11554,
+   "sampled": 192
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_145_1245smmmv1.odf",
+   "sha256": "f14b2dcea6c809fa7be038190ce62d58b2c5c9164f9241dac0312460ae0ea1fa",
+   "total": 22982,
+   "sampled": 381
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_146_2001smmmv1.odf",
+   "sha256": "f64d226f56ba2b0b353135541df474a8811321d516e93087353bb9659eee2e3a",
+   "total": 35232,
+   "sampled": 591
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_148_0605smmmv1.odf",
+   "sha256": "9f50ffa78b52da7be8d8ce8e3b9ea6293bea237be90e85c3501c88e9eb41018b",
+   "total": 30529,
+   "sampled": 507
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_149_1445smmmv1.odf",
+   "sha256": "72dd6d367dea4e28655d8ff1ad55756561d58aa74e2f0d04865b2f304cd19c52",
+   "total": 33625,
+   "sampled": 560
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_151_1520smmmv1.odf",
+   "sha256": "89e8bc8b9e97a66e9c51a2aed780bb2eeb409e339584f9a3f3c73879637e0f33",
+   "total": 21740,
+   "sampled": 362
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_237_1748smmmv1.odf",
+   "sha256": "f1a5a5a84730f39071768efecf8be0d38d297b70153f1800bab4f3b684cbef49",
+   "total": 35083,
+   "sampled": 582
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_238_2327smmmv1.odf",
+   "sha256": "7b276cf47b16732e9cd6f6e3b0c334038b1a8790b7e87b58a46a889eaeebba54",
+   "total": 41147,
+   "sampled": 685
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_240_0840smmmv1.odf",
+   "sha256": "25c025355f98785fa2909e3a103ff9cfce6a356bd5205008ff65eb19ae566892",
+   "total": 14585,
+   "sampled": 244
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_240_1655smmmv1.odf",
+   "sha256": "ee8521fd6cb4ccc121e0d115b78919638324ddde29e265a1789e86ad773a2703",
+   "total": 27045,
+   "sampled": 450
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_241_1030smmmv1.odf",
+   "sha256": "e38c0ebe7e57c232050912cc88174e25b3b683c3c925042b4e765115c5d10381",
+   "total": 30356,
+   "sampled": 505
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_242_0645smmmv1.odf",
+   "sha256": "16d4349566ef661ed97dbbbf13b6d59634d68da7255f3e0f3a0e947de04c844c",
+   "total": 28472,
+   "sampled": 476
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_243_1212smmmv1.odf",
+   "sha256": "0ce5c21317784a6dafa2adc710c8d6926fc4d7149603a84c31dbde9b45e44fa3",
+   "total": 39864,
+   "sampled": 664
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_244_2010smmmv1.odf",
+   "sha256": "a63fd96923952ea176c5f4a52e2a1cd2c531f99f836b3a70bb92fa96f7bf048b",
+   "total": 37025,
+   "sampled": 616
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_245_2140smmmv1.odf",
+   "sha256": "6e9679e28ed3c4ca039267828861af96ed461b8f8c495a7291765fac24c49dc6",
+   "total": 42698,
+   "sampled": 711
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_247_0351smmmv1.odf",
+   "sha256": "3da4869ef3866c1248fc2fd35ebe571fed708f20f082893599203834c57a898c",
+   "total": 78280,
+   "sampled": 1303
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_248_1230smmmv1.odf",
+   "sha256": "33daa63a94d32a35ab7b6ebba9e774ed871a9f29f9fcdf42af41bbd896d87cce",
+   "total": 59142,
+   "sampled": 984
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_249_1335smmmv1.odf",
+   "sha256": "d38f37c93efbc19097f90b506be6a45f5176b71646bc81c646f24c12dcd29025",
+   "total": 18751,
+   "sampled": 311
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_250_0600smmmv1.odf",
+   "sha256": "cf3368a7ddcf908f09e50fd7045359843a00fd5ef90b996c3e74907f88ff23f6",
+   "total": 29455,
+   "sampled": 491
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_251_0715smmmv1.odf",
+   "sha256": "d4d10be834dda00c9e1136bb7acb8a81ef4eb14313b4af7f8fc0987faa867d65",
+   "total": 27597,
+   "sampled": 458
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_252_1141smmmv1.odf",
+   "sha256": "0f18f5b3e25ec09115b5c3a9a6d8fa840859ba279b1316a10643efb328f60e43",
+   "total": 20818,
+   "sampled": 344
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_253_1705smmmv1.odf",
+   "sha256": "a889abe88f4586211deb9727c00f9d1bdd5ea31b5cf72b977328925c8a564bfc",
+   "total": 18433,
+   "sampled": 308
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_254_1236smmmv1.odf",
+   "sha256": "86daee037e34f06bbf9111a860a0033efae9539da88a07ef857026902142f21f",
+   "total": 28179,
+   "sampled": 470
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_255_1043smmmv1.odf",
+   "sha256": "f172bd1b53a3cbb5a3eed115a51638390049177f170593c5d760480ed4b9f0b7",
+   "total": 23723,
+   "sampled": 395
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_256_1855smmmv1.odf",
+   "sha256": "535432051672adcce192f9cd878a35dafe94ac7ae3f73b0487693bf0ae2f62c6",
+   "total": 12485,
+   "sampled": 208
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_257_1948smmmv1.odf",
+   "sha256": "47602593ec380dc57e0844dc6ace1e697bf11b63121745577c023746ac8b7a6b",
+   "total": 12197,
+   "sampled": 203
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_258_2010smmmv1.odf",
+   "sha256": "3a019be1f98a9546122a0c1e668b1ca5b50ff57f2515a81d52da01a2aa81b037",
+   "total": 30832,
+   "sampled": 513
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_260_0834smmmv1.odf",
+   "sha256": "f5377fdc6394dff880fc9fd1ca8b14c2221a86628143ece1d75efaf5e7d55600",
+   "total": 27098,
+   "sampled": 450
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_261_0855smmmv1.odf",
+   "sha256": "8366b656769ac0a9ca115c0d673985bf9e9cdb47f43dc9e73cc09fafc8bed676",
+   "total": 9991,
+   "sampled": 167
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_261_1549smmmv1.odf",
+   "sha256": "9d2685cd22ab326fea76cb10aa9cc71ad5aaae796628554b1399cd0ba325466a",
+   "total": 44544,
+   "sampled": 742
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_262_1315smmmv1.odf",
+   "sha256": "4334e555bc392b98f2aac528a575204f6523949686fddab4c9e6fe3fe1bc2bc4",
+   "total": 38181,
+   "sampled": 637
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_263_1111smmmv1.odf",
+   "sha256": "b1da65282fc27dec709d63f212a778402722b05c4f3b71d0a6e4df9ffddc883f",
+   "total": 13639,
+   "sampled": 226
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_264_1304smmmv1.odf",
+   "sha256": "37fb02e44a2b9590bc5ce75b0cb80a14b3d9803a1e34209e9dc24e2d9902e972",
+   "total": 26252,
+   "sampled": 438
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_265_1523smmmv1.odf",
+   "sha256": "c72a76b31f62f76f1c169a810f12fb50bbb7d828ff458fc67d3ae05a355af1fe",
+   "total": 18607,
+   "sampled": 311
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_267_0355smmmv1.odf",
+   "sha256": "d79014ff00583733c71f73efa23df70b07f1351fb555c4efa79c5096220e75cf",
+   "total": 35350,
+   "sampled": 590
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_268_0925smmmv1.odf",
+   "sha256": "d1ef4d3cb505f4c5157e6047f2172310371c49f4eb2e00e4c3aaafc693635a62",
+   "total": 9823,
+   "sampled": 165
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_268_1535smmmv1.odf",
+   "sha256": "bc7071817e12ac3131fbd713c43d8dda6d1745ca18e56345623fac368da92e5a",
+   "total": 18404,
+   "sampled": 308
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_269_1057smmmv1.odf",
+   "sha256": "b3a3265a1c3711c944512871b9931c1fbd078d33c64984f8995e9dd7356a74e4",
+   "total": 8986,
+   "sampled": 151
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_269_1629smmmv1.odf",
+   "sha256": "d45487b24194096ffce6372cbf8408e022bb62534b82841d1c16223a63d74b01",
+   "total": 25137,
+   "sampled": 418
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_270_1705smmmv1.odf",
+   "sha256": "46da0d65772f07a3842d3ec381e8936f950fcbd96313d1720c26291351f9bd3a",
+   "total": 6443,
+   "sampled": 108
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_271_0708smmmv1.odf",
+   "sha256": "7a8bc70d7ff8407e0252247b0d95b31ebc66256366cfa98ad27bba060212987d",
+   "total": 31474,
+   "sampled": 524
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_272_1807smmmv1.odf",
+   "sha256": "ed9cb12467684b01dba9250800949951e6f0399827b60142f9a72bc1da34f696",
+   "total": 36777,
+   "sampled": 613
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_273_1845smmmv1.odf",
+   "sha256": "c8baf0de7163de799645b94ad63e65da104ded3ae9ed83edee54ea76fccb4c02",
+   "total": 52049,
+   "sampled": 868
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_275_0535smmmv1.odf",
+   "sha256": "19384aabcae5c38731a620b6b6fc8e661f4f5b7dfa3a575a1e9a276d3900e204",
+   "total": 46825,
+   "sampled": 782
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_275_1945smmmv1.odf",
+   "sha256": "d56b7eefa55b58dffbe16a7efe46ffc078eecc96659e123874e9866f867a993b",
+   "total": 49918,
+   "sampled": 831
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_276_1152smmmv1.odf",
+   "sha256": "4e2aae5a32e7a5c61afc5f5f63f8f2986698519d1cc59b2bbc1f22cfb034751a",
+   "total": 43767,
+   "sampled": 727
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_277_1221smmmv1.odf",
+   "sha256": "d91eaf2aab45ba3109a0eddf0f75445531115fd6b33ce29b0de8ceb5817711a8",
+   "total": 18669,
+   "sampled": 311
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_278_1128smmmv1.odf",
+   "sha256": "7b53b19122944afde990e7b406d172ae4358f08b0bf582f5e0352fc00af77990",
+   "total": 31972,
+   "sampled": 533
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_279_1410smmmv1.odf",
+   "sha256": "18f9af59c518c31a0beb17897654f8146ff5e778a1e8641c3d53dc8918de269d",
+   "total": 26724,
+   "sampled": 446
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_280_2305smmmv1.odf",
+   "sha256": "5fe639d6065660f4994a73c8ee761e1d43d0d173ed99a5d7f113cf37b275353e",
+   "total": 37780,
+   "sampled": 628
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_282_0733smmmv1.odf",
+   "sha256": "7fb88cc06f69e1a2a07b1fc146b44ed98874278f1dca1857e383d1cd2858d33a",
+   "total": 14665,
+   "sampled": 244
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_282_1646smmmv1.odf",
+   "sha256": "3e8ff048538a214a94d2eee2a917dbb9228057bd8ab6c1bb289846e23c64a5ae",
+   "total": 16221,
+   "sampled": 271
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_283_0820smmmv1.odf",
+   "sha256": "b75ba7526360e56796d2baf8c37c89d755c612cdf11fb201b2a6fb6df681f03c",
+   "total": 12607,
+   "sampled": 210
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_283_1655smmmv1.odf",
+   "sha256": "7224e4bab1f729ec41828ac45d2f5a9a99c2e6efb29b5d931f9cda63ef8319e8",
+   "total": 14996,
+   "sampled": 250
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_284_1730smmmv1.odf",
+   "sha256": "000e4c69dfdaf8e405927c85bc83f915a44971c63f1d00deed4690f798ee4b16",
+   "total": 20106,
+   "sampled": 336
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_285_1445smmmv1.odf",
+   "sha256": "c9c53f8d35962fb4d6b6dedba62af1e449dd62c18ba127d8c437b895e4f8410b",
+   "total": 18916,
+   "sampled": 314
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_286_1845smmmv1.odf",
+   "sha256": "fa7272422ecbc81d5226ef27c806858d127838d200d1ab02814bb49ae1b6bc69",
+   "total": 14602,
+   "sampled": 242
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_287_1910smmmv1.odf",
+   "sha256": "947dcf2d5e48ffdf0938e10d9069c98f617465682078ca0d60b46e2c1ccc160a",
+   "total": 47121,
+   "sampled": 785
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_289_1440smmmv1.odf",
+   "sha256": "36077bf5588b0eec97e86f1bb7004f696878b5ce37973ff54a003be196c61d32",
+   "total": 41251,
+   "sampled": 689
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_290_1046smmmv1.odf",
+   "sha256": "85f2216f939bd12f2ba2c9e180826b514563c22837cd5bc51725bd62ac192e98",
+   "total": 20021,
+   "sampled": 332
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_291_0231smmmv1.odf",
+   "sha256": "65a6577b8e0349e059bb5efd35db263bc9d4941b194f82ffc32a5e460460b9f8",
+   "total": 7029,
+   "sampled": 117
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_291_1156smmmv1.odf",
+   "sha256": "e07c880fb822c5d7f35bc2500ec286ab3922f9f6967e516dcfa5ac82a8c77c66",
+   "total": 18277,
+   "sampled": 303
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_292_2055smmmv1.odf",
+   "sha256": "6d45c4e5db6e565d4b51f3bd51737644790d0572f5b42cc2c44950f33f6bb00d",
+   "total": 16045,
+   "sampled": 266
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_293_1711smmmv1.odf",
+   "sha256": "204c15ede6bcbd98de89e833fe972864aa50791eb4ef73b795c628754b5d961a",
+   "total": 18723,
+   "sampled": 311
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_295_0805smmmv1.odf",
+   "sha256": "20d4e6a1eb2c81aa08e3ed9bdf57b4fccd1c0a12fe5db95bd3d4f5c9034f4550",
+   "total": 29629,
+   "sampled": 493
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_296_0828smmmv1.odf",
+   "sha256": "10bd79da6a31e61eccbbfa2533d0cdff2d9f5f82e8bdab359acff30a026dc5f3",
+   "total": 7015,
+   "sampled": 117
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_296_1415smmmv1.odf",
+   "sha256": "4a098de5fdd735ca82764750980f39048f63174a208161fbd62e6ef5a03106ab",
+   "total": 19869,
+   "sampled": 331
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_297_1126smmmv1.odf",
+   "sha256": "0a82a43b973d664a67ab41fc1c15c6cc7eb60d8dc22927cee9079dd804e93d7d",
+   "total": 6102,
+   "sampled": 101
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_297_1507smmmv1.odf",
+   "sha256": "7365c98545c450179ccfc760bc65eaf1bd169cffa4973a8ac961be01355d9d32",
+   "total": 22483,
+   "sampled": 374
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_298_1843smmmv1.odf",
+   "sha256": "d5dc4ab2f5633eabd5ae5436d4d04e5cc586f923b4a00925060cff603b3313ba",
+   "total": 25519,
+   "sampled": 425
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_299_1117smmmv1.odf",
+   "sha256": "ebdd42c012eebefc0da56396d4feef2fbab7910c9ee34915bd08aec1cedd1d2d",
+   "total": 23917,
+   "sampled": 400
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_300_1018smmmv1.odf",
+   "sha256": "1a87e45bd69e42f8e9952c5ca1d5185737a6139e2b2e1d81c8a5ddd8d6288256",
+   "total": 33981,
+   "sampled": 565
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_301_1850smmmv1.odf",
+   "sha256": "4b6470b8c08da6cd538663548b86495e00422450fb3661a4f57a04c433167115",
+   "total": 81009,
+   "sampled": 1351
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_303_1015smmmv1.odf",
+   "sha256": "1bf1ae4d63637179273301bed9f099506e100bd0fca0b7760ab93e5180fef6b7",
+   "total": 20908,
+   "sampled": 349
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_303_1800smmmv1.odf",
+   "sha256": "c9f3e6ba4744485095f2b33045dc98c8739dd240ac8ba8bf5bb1e10bab7abf45",
+   "total": 51561,
+   "sampled": 860
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_304_1923smmmv1.odf",
+   "sha256": "4bf90773b1f646e3443f9e3781774e3951d09fc4fad2a571f552be963ff10513",
+   "total": 29831,
+   "sampled": 497
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_305_1545smmmv1.odf",
+   "sha256": "9b412ba6863aa2638c943540fec0e45cc78c975559e829a1915fce2dae13058a",
+   "total": 31957,
+   "sampled": 534
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_306_1728smmmv1.odf",
+   "sha256": "3eff27a05cc6560d3123e5c26551fa836a9e0b4736424380a87d02145732563a",
+   "total": 23471,
+   "sampled": 390
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_307_2106smmmv1.odf",
+   "sha256": "3deaffc1d164b3f85dab48f19a361017d871d9c696e38d1b31e8d5aa7637903c",
+   "total": 26829,
+   "sampled": 449
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_308_2151smmmv1.odf",
+   "sha256": "085de91429eb029875f419c88cbd826ac827695c83d28e7b8b0737cb20b06da0",
+   "total": 21188,
+   "sampled": 354
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_310_0640smmmv1.odf",
+   "sha256": "398178698d1228017032cae981bc73402d32784582d4e2a172b88413996fb56d",
+   "total": 33268,
+   "sampled": 552
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_311_0806smmmv1.odf",
+   "sha256": "cf1eef85b254acfd38b1706c8e6a83cc2b3c427ca7e2a13f4ea4332fc130b25b",
+   "total": 24963,
+   "sampled": 416
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_312_0035smmmv1.odf",
+   "sha256": "e17dc31e6349b25f262c475d189a5b97d878c8fb91b9ebeb66375fadd7b9e02e",
+   "total": 12110,
+   "sampled": 202
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_312_1708smmmv1.odf",
+   "sha256": "dff86c882ca60dd62fe2b86a0e81a22f42f50f2a985c1407c80ece0d7c73810a",
+   "total": 12640,
+   "sampled": 211
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_313_0941smmmv1.odf",
+   "sha256": "69f3d577898c16b7a330bd986737dad5edf27ab5f282bf232d49fd94ba149fe7",
+   "total": 18705,
+   "sampled": 311
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_314_1700smmmv1.odf",
+   "sha256": "a87227ac5990266ddf1842d7e950d9065cbae04420564a36c0829ea88e0e174e",
+   "total": 44026,
+   "sampled": 734
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_316_0457smmmv1.odf",
+   "sha256": "25cae0240d59b778ea71edcf19ccd8f08c0ccea17f8b331c87bbb7eb0250cfce",
+   "total": 71124,
+   "sampled": 1185
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_317_1330smmmv1.odf",
+   "sha256": "0348c0b0ac79fb34e6f21e828e28a547923d9935afed205244f6d6c33fbeccb1",
+   "total": 37988,
+   "sampled": 631
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_318_0727smmmv1.odf",
+   "sha256": "49bf7fb7f286aa9e74873a714f779436112d894b04affaf485914ff38846c87e",
+   "total": 9588,
+   "sampled": 159
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_318_1436smmmv1.odf",
+   "sha256": "9cf3cf78b1addec73135abd3027308426f4544b901a43b3fb95e9028218b6708",
+   "total": 15287,
+   "sampled": 253
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_319_1623smmmv1.odf",
+   "sha256": "ebafdf51396101643aeee6c8bd82b26d712df1638d5a88441308de0421ffdcf8",
+   "total": 8479,
+   "sampled": 141
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_320_1019smmmv1.odf",
+   "sha256": "7f4a372414083e883bb1491ef3ffd58ddd09a5ecb57392310935b63f5a823193",
+   "total": 18333,
+   "sampled": 306
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_321_1400smmmv1.odf",
+   "sha256": "ae4e3891f5cb0c0a4b64cdd433c9bd827ccdf23663bc2210e22f23cb358c4dff",
+   "total": 25425,
+   "sampled": 422
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_323_0437smmmv1.odf",
+   "sha256": "a030e9f0a1e446767236e8bac00769ae9c6c07bbdbd83d345e48aa311cbdfcfa",
+   "total": 30827,
+   "sampled": 513
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_324_1350smmmv1.odf",
+   "sha256": "3296f3a5170aa191f1eca4fc38bfb868653cbc0d4eeccc10d2b3ecfebb48bcf3",
+   "total": 25864,
+   "sampled": 430
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_325_1415smmmv1.odf",
+   "sha256": "71feab4db468b0e4491a805a0a4078343df2dc0ae23448dad35683ae4c88015e",
+   "total": 22738,
+   "sampled": 379
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_326_0139smmmv1.odf",
+   "sha256": "666177168f3dc99ecd343993d48aeaa1d7cd31b886b7c0ac6c983e4850b7a7d5",
+   "total": 9276,
+   "sampled": 154
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_326_1711smmmv1.odf",
+   "sha256": "53ee5d432e8cd4d030005e90da5bc1a2bd78af3d5c91aa09bc04c4efef52295e",
+   "total": 30102,
+   "sampled": 502
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_327_1702smmmv1.odf",
+   "sha256": "b1fd0af0eee4c59cf2e53e6f87ae52a09c6fee1668da9c86d42d9581e7875657",
+   "total": 21923,
+   "sampled": 366
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_328_1651smmmv1.odf",
+   "sha256": "04cdc53cc9cb93aad416e77b169c3884567a03345ba9faa17f539e6fa98b40d1",
+   "total": 47115,
+   "sampled": 783
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_329_1825smmmv1.odf",
+   "sha256": "1f8e841c4a8723571457dd9cb11e173c83e3f50435a8790c062f6184130cd885",
+   "total": 58351,
+   "sampled": 972
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_330_1820smmmv1.odf",
+   "sha256": "6e29a9976ad8a0bb85086dfd71f34a5025afba416943e883db59aa926a82132a",
+   "total": 27690,
+   "sampled": 463
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_331_1950smmmv1.odf",
+   "sha256": "9d6eb4be551c0ad3092d0d5233baeb084b410eb10e63f1652fc6633a8d87c738",
+   "total": 34664,
+   "sampled": 578
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_332_1345smmmv1.odf",
+   "sha256": "10521d8f39cd797ca053ec6bfd086b133df840e82a4377382d95bf795cebfdad",
+   "total": 24099,
+   "sampled": 402
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_333_1907smmmv1.odf",
+   "sha256": "a2eab41e34441f45e162807b443e5f884afbb8cd46c7c25b026d953e9a84adbe",
+   "total": 32785,
+   "sampled": 546
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_334_1901smmmv1.odf",
+   "sha256": "1641387cf2ec238e1bf24e7e6b26341af48d552e9cb366b5c5db652470884ba8",
+   "total": 17839,
+   "sampled": 296
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_335_1325smmmv1.odf",
+   "sha256": "ccef08a20440feeb71ee89f174d839586035b3c99f5f063711f76667aa78e9ce",
+   "total": 29959,
+   "sampled": 499
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_336_1545smmmv1.odf",
+   "sha256": "2448b447e28609d39ad3259d62c3d05dee83ca9a224ab885aeb3a6c998d279a5",
+   "total": 27799,
+   "sampled": 462
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_337_2218smmmv1.odf",
+   "sha256": "5437bc83b8cb158e71cb5caf99acc22656ce9c929de485ad408bacbd5790266f",
+   "total": 26610,
+   "sampled": 442
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_338_1324smmmv1.odf",
+   "sha256": "3cbd5a89e4d6f08b5dbeed8a4cb36efc192ab79fe1bbb85960f545b6533f5fce",
+   "total": 30621,
+   "sampled": 510
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_339_1502smmmv1.odf",
+   "sha256": "424c3af50e43af6c8e58b5e00265bce84ab410fbc0ba373b5bf9eaea8416d81b",
+   "total": 27409,
+   "sampled": 458
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_340_1435smmmv1.odf",
+   "sha256": "843dad5ea0a261a2e6063e6b539eff2c189d551072a4ba06ddee85038c6b006b",
+   "total": 12210,
+   "sampled": 204
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_341_0854smmmv1.odf",
+   "sha256": "3083cb1fdc712bda2bfc500512a38b6827a470029d5438802902fa328e7221d9",
+   "total": 21955,
+   "sampled": 368
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_342_0135smmmv1.odf",
+   "sha256": "a2f247093523ac2d242df848012a30df475eda09c71796b44c3700faa3a6a5b6",
+   "total": 29623,
+   "sampled": 493
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_343_0249smmmv1.odf",
+   "sha256": "8eacb86e10161674ba60ab95e359d3381ba4c7ca391976ead6548ad3919a385d",
+   "total": 35952,
+   "sampled": 599
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_344_1105smmmv1.odf",
+   "sha256": "bda8d911ecd9b67f39c5a168e0e57fec1d49dc6cc7f02be10b12299776b8790c",
+   "total": 70987,
+   "sampled": 1183
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_345_1255smmmv1.odf",
+   "sha256": "3297124b74aeaed940f70f0dcd5030b3543acd930b5124f803c3e9b74460a297",
+   "total": 16665,
+   "sampled": 278
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_346_0125smmmv1.odf",
+   "sha256": "32d9c53c2e472533b40926eee024a804b944414a667a75c7312cb2034327cd34",
+   "total": 26702,
+   "sampled": 447
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_347_0809smmmv1.odf",
+   "sha256": "2fd16a96b8c25c0237249d2661e946e08584089bc992e0b22dcd249d0abd56d3",
+   "total": 11967,
+   "sampled": 199
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_347_2140smmmv1.odf",
+   "sha256": "ab44a40aee6ec8807f4d7b1020eeda7802ba1f4ddd563b9ea562c99135c0209c",
+   "total": 4231,
+   "sampled": 71
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_348_1700smmmv1.odf",
+   "sha256": "59efc9e3a4057d53b44b7884427263945e4778c9732f4a6ff36655baa71bfa18",
+   "total": 9132,
+   "sampled": 152
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_349_1350smmmv1.odf",
+   "sha256": "317b22de2ba773c92ff471e8ecc353058704dabf6c3c47741017a42243265ea8",
+   "total": 0,
+   "sampled": 0
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_349_1705smmmv1.odf",
+   "sha256": "726e0fbb01f19bb6d30f9bdbcf6b11bb10b012ee55d266576b483faee17eb7fb",
+   "total": 29992,
+   "sampled": 500
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/gralugf2012_351_1427smmmv1.odf",
+   "sha256": "81b6c751ee258e1853a6a23edccb782a8214359ff168ab621c66bc40248ddbe3",
+   "total": 20437,
+   "sampled": 341
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_056_1953smmmv1.odf",
+   "sha256": "62b6d99dafb6c6ba6286a4209186799f8903135a2637d45d66419d74aba08aac",
+   "total": 101608,
+   "sampled": 1693
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_058_0147smmmv1.odf",
+   "sha256": "ab76dcab53210b977d978138646703e414514e94259f451849e67e8ddc3bd8a0",
+   "total": 112660,
+   "sampled": 1874
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_059_1909smmmv1.odf",
+   "sha256": "8d7bfa7e3ea8971ebd25855d47174813b433d693ef0c57a5cb41bafe1964c4b3",
+   "total": 71606,
+   "sampled": 1193
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_061_0837smmmv1.odf",
+   "sha256": "f3ead91a6cd89e3b0cf0a17913ed831afdcdf6b75d06d0536a3acb46dc8b648b",
+   "total": 34770,
+   "sampled": 578
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_062_0914smmmv1.odf",
+   "sha256": "8a731d8923cd2c299fd3a523ced04c28fef15b533d241c4893b4f75ef8aff94c",
+   "total": 44304,
+   "sampled": 739
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_063_0949smmmv1.odf",
+   "sha256": "97623f3d71ab6015df2bec2f8a8aca6c19026a062cbc2db77fff98466d071db5",
+   "total": 28738,
+   "sampled": 478
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_064_0251smmmv1.odf",
+   "sha256": "c8b13907ebeddad2bc0abd0d46684ebd07092f48ecf537afb8d18421ac76a442",
+   "total": 41379,
+   "sampled": 690
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_065_0327smmmv1.odf",
+   "sha256": "ca4d9f52d0834ef90189f116f8bb47a46d772ae491dde7230067b671b6414d7f",
+   "total": 44366,
+   "sampled": 739
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_066_0407smmmv1.odf",
+   "sha256": "f40521404c2392f88ec7911ea08c4fb0678445efceafafd0ee9c6d56ee2f45a6",
+   "total": 40733,
+   "sampled": 681
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_067_0314smmmv1.odf",
+   "sha256": "03547591f421633b5f98ee8fd049e66c105451d5503aa81d2856c4c3f896bc6d",
+   "total": 45983,
+   "sampled": 767
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_068_0510smmmv1.odf",
+   "sha256": "7387cb3278f9c1cc3ed6f1dcd33c08be129dc52015cd89364fbe92a5bd83b540",
+   "total": 42204,
+   "sampled": 699
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_069_0542smmmv1.odf",
+   "sha256": "22058322b37a0bb7d5f74e850766e5a137da78ff1c73e92d161d5d2ee53a6ea0",
+   "total": 125524,
+   "sampled": 2088
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_072_0500smmmv1.odf",
+   "sha256": "86fc327da0a6982fa1ab6b8deb115b41173bc7ca8e964938dd4b10d726d7ec18",
+   "total": 22290,
+   "sampled": 371
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_073_0137smmmv1.odf",
+   "sha256": "1ffa32fa54111eb51277f920f1ab098e333953d3c1392f7c948962f11f648c10",
+   "total": 29357,
+   "sampled": 488
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_074_0214smmmv1.odf",
+   "sha256": "7974b28101ff6e455736b6f097d7cd475f9843a3ee4f27e7bf7b1faf984687af",
+   "total": 25907,
+   "sampled": 433
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_075_0300smmmv1.odf",
+   "sha256": "f02045d52306d732d11dc56595c6bdcfa023fe38b5f1add47f28225158774c59",
+   "total": 22855,
+   "sampled": 381
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_076_0350smmmv1.odf",
+   "sha256": "515ca09050740562f8e4f44f0a5c36baa92595e48baccd74bc4f58a110e73042",
+   "total": 48897,
+   "sampled": 813
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_079_0531smmmv1.odf",
+   "sha256": "072e91d4d7e277b1f916bf7936645bf9d368064a23be7eaed580bd4f920994d5",
+   "total": 29000,
+   "sampled": 481
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_080_1343smmmv1.odf",
+   "sha256": "f5df2ac82f5cbf9005d6f6bc5150dbf2e28175e9eaf24548f51bb5465711f997",
+   "total": 13120,
+   "sampled": 218
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_081_0625smmmv1.odf",
+   "sha256": "e7488f486ab94323a5568a95773be67ef3234540434515dfc88a81fb54445c65",
+   "total": 25387,
+   "sampled": 423
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_082_0925smmmv1.odf",
+   "sha256": "e04de11676af1297b5b0752702ef003720705c26186046c7da9995b50e9f4ad8",
+   "total": 18093,
+   "sampled": 300
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_083_0338smmmv1.odf",
+   "sha256": "f559689a27da393d0ef9554ae596aeca074ff3cef8eca51ab8f03340cc50bb25",
+   "total": 96807,
+   "sampled": 1608
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_086_1025smmmv1.odf",
+   "sha256": "db3c114b02fd286e2b70aa266eebca78e88360069d54b29f2f326ce4a2893077",
+   "total": 25912,
+   "sampled": 432
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_087_0430smmmv1.odf",
+   "sha256": "df8764ba9317f011aa0657d6b74fa2e52aa1db3b9d5f73474512bfc2fca224e5",
+   "total": 43083,
+   "sampled": 716
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_089_0130smmmv1.odf",
+   "sha256": "b4b7e3c11d5c451d5a7ec4c0df64f7c3fc170b5093d8c3ee70d6262417ec4eea",
+   "total": 63251,
+   "sampled": 1054
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_091_0100smmmv1.odf",
+   "sha256": "291d6e1eff29b0737aeb96babde63a2ef8b7fa8507272a52ceea519f7860e296",
+   "total": 51985,
+   "sampled": 862
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_093_0507smmmv1.odf",
+   "sha256": "be982527740a4d63b5efa2ea998d5a5ff58895af55851b01aa752d1c574ae0c1",
+   "total": 15371,
+   "sampled": 256
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_094_0349smmmv1.odf",
+   "sha256": "0cddc6a3055bc4dfeb476cc022c00894e99bcb754bf393c618c64b357e24fe76",
+   "total": 24763,
+   "sampled": 413
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_095_0617smmmv1.odf",
+   "sha256": "552b7e6fa6ff1e3df507d7c18d054ed3f2f01ec50bb9249a79f891446f861d02",
+   "total": 10973,
+   "sampled": 182
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_096_0320smmmv1.odf",
+   "sha256": "5e42987ece7b2bd0deb79b1f07ef344923d48d0d8db0a167b20965809a4faf95",
+   "total": 34503,
+   "sampled": 575
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_097_0415smmmv1.odf",
+   "sha256": "21a51db2b35ca454f674340efb868a52cdbee30beaa4258017c07f4ad2fd85e9",
+   "total": 84342,
+   "sampled": 1401
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_099_0620smmmv1.odf",
+   "sha256": "d6f5a58617f547c36c2c6b0185b891805c83dad65ee2ed21762b02e9326a0d6d",
+   "total": 21236,
+   "sampled": 354
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_100_0434smmmv1.odf",
+   "sha256": "2f5dd829fc99e6fa6ce13864edaa6dfb6d22c0125d44e984645986d32d72a864",
+   "total": 27656,
+   "sampled": 459
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_101_0350smmmv1.odf",
+   "sha256": "0169d9829b1b11b88fa637dab465975cc24e85267271e69d1f14fc1eaa5a2701",
+   "total": 16632,
+   "sampled": 277
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_102_0055smmmv1.odf",
+   "sha256": "004d31d12b23a7c77ee5cac0bce126f9f6018347ce13c094b357ab0d49142305",
+   "total": 23149,
+   "sampled": 386
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_103_0239smmmv1.odf",
+   "sha256": "99998aa90e82e683fae732f7e6a933852afbbd8ba0bac344fb949b80cdac1b98",
+   "total": 31884,
+   "sampled": 533
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_105_0350smmmv1.odf",
+   "sha256": "0593d26dda062327a57ee26abeb7308df4ec72887a3bbd8e0e4a09810ea492a2",
+   "total": 46998,
+   "sampled": 782
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_107_0405smmmv1.odf",
+   "sha256": "45c5dba1931db8cfd146feba927a69c1b669b44614551e737dad7be3378e9f18",
+   "total": 25136,
+   "sampled": 420
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_108_1210smmmv1.odf",
+   "sha256": "3ae14448ec1a9563152cfafd8845bc2817a3712e0015aefe1e6426029f7c09c5",
+   "total": 12709,
+   "sampled": 213
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_109_0458smmmv1.odf",
+   "sha256": "366d385a900f564bee112d6742a85f0d5732d079407693f5f54a4af9af8d2802",
+   "total": 33459,
+   "sampled": 557
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_111_0555smmmv1.odf",
+   "sha256": "d9661a3d2c97a8b1b24b5d3200335a198c07d49c4553f50d76dd13c293540a99",
+   "total": 92881,
+   "sampled": 1546
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_114_1656smmmv1.odf",
+   "sha256": "834496cb5cb9000c094c0af603649a460e178e958432ba44f18a8f09c5a639de",
+   "total": 53334,
+   "sampled": 891
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_117_1045smmmv1.odf",
+   "sha256": "dcd61c696ae04fda9edd9c6bbc33c82a9cc86e3d602c569a827add71554082cb",
+   "total": 33839,
+   "sampled": 564
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_119_0151smmmv1.odf",
+   "sha256": "2fb3d2786e8af0f1f3284a4010731531efdcd37796b1c4eee1b4425a62902db1",
+   "total": 40105,
+   "sampled": 670
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_121_0302smmmv1.odf",
+   "sha256": "579677020a876d529e5ea217e5a71384ebe5643a01dc223d1d2f407413d7778d",
+   "total": 48319,
+   "sampled": 805
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_123_1548smmmv1.odf",
+   "sha256": "91291f331c0eee19c9ee5174d8f6d2e899f773e2a5ad7b5a7d3bb17abd1ad3f9",
+   "total": 15606,
+   "sampled": 262
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_124_0637smmmv1.odf",
+   "sha256": "27269c58712496eab9b58547bbd4aa3f8750ee428d6abd7836d9ff27468e8ac1",
+   "total": 19032,
+   "sampled": 316
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_125_0125smmmv1.odf",
+   "sha256": "840077de24a8ed1643e6c0707cbb6ac25ac4578fe3fac1ab342a0a7938e589d0",
+   "total": 49531,
+   "sampled": 825
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_126_0550smmmv1.odf",
+   "sha256": "facd74d6ef77315491bfdee53b7807b3a2ccaa7072c0fa9c78649050248044ab",
+   "total": 62946,
+   "sampled": 1048
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_128_0520smmmv1.odf",
+   "sha256": "63fdab7e929727dee6cd16a4db89c23ee6c90213c027ffe6376596695f6d8103",
+   "total": 25342,
+   "sampled": 424
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_129_1044smmmv1.odf",
+   "sha256": "99dc7691d3882a838beb748898031aaf3aa644699b7b2936e572b02add3c3851",
+   "total": 14004,
+   "sampled": 233
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_130_1320smmmv1.odf",
+   "sha256": "efc105a0336bfc8625514fc0ecbc9c88ba625a95eccea2c57117c1497459d99f",
+   "total": 20348,
+   "sampled": 340
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_131_1605smmmv1.odf",
+   "sha256": "49844f8c06c4fbfa7607d4f404f50b5698f5b2fc2ca9bee1f7e465a1a529ef08",
+   "total": 27658,
+   "sampled": 461
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_132_1327smmmv1.odf",
+   "sha256": "c559213ef2387fd2a50e47bebd1b6299af58443e14604fef6ef7330be41bca93",
+   "total": 33157,
+   "sampled": 551
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_133_1307smmmv1.odf",
+   "sha256": "4f137cd81286ffefc43a843e1c89d493a251cb7e87221dfb9e78ddfbe1ae931e",
+   "total": 9541,
+   "sampled": 159
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_134_1020smmmv1.odf",
+   "sha256": "d6025ce836e4f04ed6739b90c3367a063649bb72ff1c2aea32281f1cf34bb3d4",
+   "total": 6606,
+   "sampled": 109
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_135_1028smmmv1.odf",
+   "sha256": "55f6204a13885ced783bc4fa793429d57d3d983a03d8d0c08484e60a5c4df2c1",
+   "total": 25264,
+   "sampled": 422
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_136_1102smmmv1.odf",
+   "sha256": "7e8fa5343eb7f7ae263a1dcd8c4b7ec9358244b029671e833dbe29ab870bc7a7",
+   "total": 26985,
+   "sampled": 450
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_137_1245smmmv1.odf",
+   "sha256": "65175a4444cfb151f9ac364a496b1029a93e049fb1f9252a30543a2b6f93febc",
+   "total": 28322,
+   "sampled": 471
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_138_1132smmmv1.odf",
+   "sha256": "01d8738bffe42aefeaad88cb7425df2d8c369a288db47938f8c6c75b1c791d1a",
+   "total": 42127,
+   "sampled": 699
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_139_1206smmmv1.odf",
+   "sha256": "d63e44d7158d7dd182153e471eef760de04d13e454889542b8061dfcf6645219",
+   "total": 30429,
+   "sampled": 508
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_140_1619smmmv1.odf",
+   "sha256": "b227b9ffd972cfbb3202195e9d2e15ebea50ca9e29ce7f88762275f70b3c1258",
+   "total": 40898,
+   "sampled": 680
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_142_1615smmmv1.odf",
+   "sha256": "78ca0a2bc018e78654705a2c26eb2512d7faaf0593e9313287c49d0d26dfaf86",
+   "total": 20104,
+   "sampled": 336
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_143_1623smmmv1.odf",
+   "sha256": "924241e2f1ab43f4028f0adf0a7fd473b7c0d5a6a8267cd1084e88d8b0f31403",
+   "total": 9082,
+   "sampled": 150
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_144_0800smmmv1.odf",
+   "sha256": "51f441f1f9501405bc6e8a36953bcc47bd6214bbf345d6d04006826b7a52cb95",
+   "total": 25775,
+   "sampled": 429
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_145_1637smmmv1.odf",
+   "sha256": "181fda88a332ecdedb849346f802fa4c75cc1b11c4c4948459b9bc29ef2ac780",
+   "total": 26330,
+   "sampled": 438
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_146_1032smmmv1.odf",
+   "sha256": "22b858afe313ec8105c55b9d29d377354d4e8de3a862093b9a7a9670aec3129c",
+   "total": 41541,
+   "sampled": 694
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_148_1215smmmv1.odf",
+   "sha256": "e062a20d2060af459e1a7c99f751b8ff8fbf156221028d11f0a964a844451995",
+   "total": 38117,
+   "sampled": 634
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_151_1519smmmv1.odf",
+   "sha256": "ae18c34769ee657f450aecd2c22e64051924900e0b8ae0b906371bd27c03a662",
+   "total": 22179,
+   "sampled": 370
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_237_1825smmmv1.odf",
+   "sha256": "4823ca3bfee837778ce6c953bba1f13d5716ccb80957c447f38cc6af76f6076b",
+   "total": 24593,
+   "sampled": 409
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_239_0458smmmv1.odf",
+   "sha256": "142b78f6754139d18d7de726a20c6938be93185337cbe47796d866149d34325e",
+   "total": 33115,
+   "sampled": 550
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_240_1031smmmv1.odf",
+   "sha256": "446cd02f7a0b01f5d20f1c597bd39675905b2e9f6aeb2d74cda8ad540d1f37b5",
+   "total": 10491,
+   "sampled": 174
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_240_1655smmmv1.odf",
+   "sha256": "00704ab457d5d5130ce06b87eb17fdda10711a3f5de6fcc39d92a8a351306ba9",
+   "total": 17058,
+   "sampled": 283
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_241_1800smmmv1.odf",
+   "sha256": "41fc55b63952bb25b69e40b7027298a24f641e0002324859b018ac536bd45369",
+   "total": 24286,
+   "sampled": 406
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_242_1939smmmv1.odf",
+   "sha256": "96204e119d449aa45f95b2b99a8957fa22c080cb49f6b7ca702d1bb9c0cd08d0",
+   "total": 13886,
+   "sampled": 232
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_243_1435smmmv1.odf",
+   "sha256": "3f46b38ed433863521004aa35248b2eb645951165fe4791ca7952fb9832db8aa",
+   "total": 26336,
+   "sampled": 439
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_244_1018smmmv1.odf",
+   "sha256": "82bfc050b2176a867a22ede7a0e00ea8258409823b5d5b0706094b4815066f8a",
+   "total": 38256,
+   "sampled": 637
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_245_1612smmmv1.odf",
+   "sha256": "cedf4a399e4a76736ec7d7efdcb49c136759fb373837a517a25bfe8f7e48d2f0",
+   "total": 45115,
+   "sampled": 750
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_246_2112smmmv1.odf",
+   "sha256": "c1178e65bbe22eeb0b51ac74d62de9a09363cfbf9042626852d5b485c243b2c7",
+   "total": 69229,
+   "sampled": 1156
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_248_1230smmmv1.odf",
+   "sha256": "a878221864267bf01258fa37980025927e0725a00804158e618f03f186fb8da4",
+   "total": 56397,
+   "sampled": 942
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_249_1440smmmv1.odf",
+   "sha256": "0bdc1c06b6d92845d00dbb1466c2a15c1d03ede418cf2c28fb6c2c496212fe8c",
+   "total": 31483,
+   "sampled": 523
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_250_1441smmmv1.odf",
+   "sha256": "ef07fd6d0bc2d83b8652b03577cc780f2758c5781db74fd1a82b3fec375b7d90",
+   "total": 22946,
+   "sampled": 382
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_251_1513smmmv1.odf",
+   "sha256": "b8f30365bd30f327c682f458962bfb011d470ecfd1645fe7ee871ac75ff40719",
+   "total": 22162,
+   "sampled": 370
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_252_0955smmmv1.odf",
+   "sha256": "0f1fbadbcc16f0b821ee5c4ed899c49673f4a9a63c5459d10b334a5d5df42267",
+   "total": 27553,
+   "sampled": 461
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_253_0936smmmv1.odf",
+   "sha256": "015d6aeb2f30caba539532de043e522846fa7b984f8f1ff72e3ebb1d148a7825",
+   "total": 16914,
+   "sampled": 281
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_254_0905smmmv1.odf",
+   "sha256": "199569861ede134d81008fa4301f2cfd253ecda740df864400bdee4ceb856211",
+   "total": 36795,
+   "sampled": 615
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_255_1815smmmv1.odf",
+   "sha256": "8025d12d150742ed4428eacfe43c9bfe830519cc43fabb4e1fe63eb638f30c87",
+   "total": 19805,
+   "sampled": 330
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_256_1040smmmv1.odf",
+   "sha256": "edb339c8a4dc6a5bfcc94fd09f579149d3f2ef721a8f4bea5d47d58b91b401b1",
+   "total": 19377,
+   "sampled": 322
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_257_1758smmmv1.odf",
+   "sha256": "365e46b75a7b4ed3f7300bc1201f341e327cd91f6b2a144207f0ae5fd3ff8817",
+   "total": 14276,
+   "sampled": 237
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_258_1755smmmv1.odf",
+   "sha256": "4f547866031f79d222b52177154f1b6de04d56bf7a294e41b4594641856c6bf2",
+   "total": 29670,
+   "sampled": 495
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_260_0730smmmv1.odf",
+   "sha256": "8c8f93ca7aa3b4f4ed1946d3cb6b8a55f1b16476e8be36fb84cce5f5f62a4508",
+   "total": 26571,
+   "sampled": 440
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_261_0855smmmv1.odf",
+   "sha256": "e265afbed4c9039e499cf63d6a272e405a10f9b1bb0a3f880881815abcadf9fd",
+   "total": 6457,
+   "sampled": 107
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_261_1630smmmv1.odf",
+   "sha256": "0fe6de29c126efda3b655fe8deb8556f2377551904322a0d6cf73d67817e021a",
+   "total": 42252,
+   "sampled": 704
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_262_1315smmmv1.odf",
+   "sha256": "f8bc4c7184e68c63e4c08a548260f6a392b82a1808433d65f22d50d7696109e1",
+   "total": 22870,
+   "sampled": 381
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_263_1114smmmv1.odf",
+   "sha256": "fae3cf1bb69026a505f7eb508c082e2c5111185f5e3f1085557c2e99ad01c4e4",
+   "total": 21314,
+   "sampled": 356
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_264_1305smmmv1.odf",
+   "sha256": "cd8f35bf2bf8b7ab975cd9797a2ed7232123e4d0a7992f3011a52ac63752a355",
+   "total": 13048,
+   "sampled": 217
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_265_1523smmmv1.odf",
+   "sha256": "0209578a37075948106762f747aec5aea419bcfd6366dea80a46cd4988601b8f",
+   "total": 33676,
+   "sampled": 558
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_267_0723smmmv1.odf",
+   "sha256": "3946c87b261a152ee729d34be55f37032c2b89762e9916f8e51f8feddba5e91c",
+   "total": 24396,
+   "sampled": 407
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_268_0910smmmv1.odf",
+   "sha256": "28ab40aa68895d105c540119fa5e4722b7b8eb83cd57ca198f3dd41bfa34a563",
+   "total": 11278,
+   "sampled": 187
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_268_1535smmmv1.odf",
+   "sha256": "818a3e594ff24192e754cd70d17c1a501c1a2833d60cf89980a9c2bf1eb30607",
+   "total": 16782,
+   "sampled": 280
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_269_2201smmmv1.odf",
+   "sha256": "758a7a0107f43785543d11997b1d7879dbb5bb7849ff9a8015864731b7b37f22",
+   "total": 25208,
+   "sampled": 419
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_270_2347smmmv1.odf",
+   "sha256": "310629b724ab99eda153dad4c0e5c1db3f4015fc3a4a10775b4f649fb9ca3213",
+   "total": 12729,
+   "sampled": 212
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_271_1240smmmv1.odf",
+   "sha256": "429c00101f0ea894679fb9eb67413de6d81ead0e817f961c66ca74034b6ccba9",
+   "total": 32499,
+   "sampled": 542
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_272_1958smmmv1.odf",
+   "sha256": "61aed3cfd674182dce8af27eca3fce1a45ef47330e0d30c47f11ac9f5050c41a",
+   "total": 36870,
+   "sampled": 614
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_274_0507smmmv1.odf",
+   "sha256": "a90b4152377e76117ed23e019c860cbd1e630f9ab4361cb70e9cfef45141e26e",
+   "total": 51313,
+   "sampled": 854
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_275_0257smmmv1.odf",
+   "sha256": "039f2ad63f58b3d7fea4883b7b7f140ee5f9a4b4b9b0be649c027cb813158839",
+   "total": 55074,
+   "sampled": 917
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_275_1945smmmv1.odf",
+   "sha256": "f3ed23a7ab0ad8dde50f69250cb4dd0762f6a06d5667cc9fac043d7d6b2e9935",
+   "total": 22523,
+   "sampled": 374
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_276_1128smmmv1.odf",
+   "sha256": "ebaf96882091b4f7b81182ba518fc3b1cb2fb4e2a08646dcc546121bdb4245e7",
+   "total": 35758,
+   "sampled": 595
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_277_1321smmmv1.odf",
+   "sha256": "53699d1c3d41076d938982fa51cc491091ecb6785655c691a37e8d6cc7511124",
+   "total": 19988,
+   "sampled": 334
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_278_1335smmmv1.odf",
+   "sha256": "6e1c40ddfb6481a9506657c3a21770e0aba733e8772e7b69df586a04b95c0db6",
+   "total": 24741,
+   "sampled": 414
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_279_1507smmmv1.odf",
+   "sha256": "f379566567f4f615414dda11c686588f6cd840c0264ebf3eb49f39c619ddd115",
+   "total": 21776,
+   "sampled": 364
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_280_0750smmmv1.odf",
+   "sha256": "f584f09b66eef3c454f6c18f9bf3b8771cc9a293c2b255547c552fe404a91394",
+   "total": 15824,
+   "sampled": 265
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_281_1309smmmv1.odf",
+   "sha256": "5a38db2384e1e48b695766abb839ea5b055cd336fdb506e17f071252f139df5e",
+   "total": 17325,
+   "sampled": 290
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_282_0754smmmv1.odf",
+   "sha256": "90b50f54f28a7fca0f60565ba0a9e8990fc4438922751060b08e39e8cd8ff6be",
+   "total": 14000,
+   "sampled": 233
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_282_1647smmmv1.odf",
+   "sha256": "88c633bf3550ca730492307aaf3a2761209da6a878a0ab50d07f214e2e7107c4",
+   "total": 27329,
+   "sampled": 455
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_283_1655smmmv1.odf",
+   "sha256": "277ea8328b58fa7c8e254f1320af18f777a9ca4aec8d52aff6e78d8f5ffd80d4",
+   "total": 14663,
+   "sampled": 243
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_284_1500smmmv1.odf",
+   "sha256": "1c175c705bd263e49e7513e9f044e8ea17a32ec2fe7ad270ac9a3aac663fc85e",
+   "total": 12602,
+   "sampled": 210
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_285_1305smmmv1.odf",
+   "sha256": "2640ae94cad795fed5c4d4ae063bf7cc64fbb4ca15f7ac4aba3f69645fd4fc7d",
+   "total": 17223,
+   "sampled": 287
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_286_1150smmmv1.odf",
+   "sha256": "bc17f21f3825cd4988e80b215f0aa7345fe962d2a0b756a2a03c206492ee8182",
+   "total": 31598,
+   "sampled": 526
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_287_1915smmmv1.odf",
+   "sha256": "7b3996841aa6468aaba80d6bff1e82e4756ef08b1845c852a4e5477a0a2211d4",
+   "total": 28972,
+   "sampled": 481
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_289_0730smmmv1.odf",
+   "sha256": "d518612695143ca824800dff8ec4a16b85a721d646dacf39eea4d2d26fdc7886",
+   "total": 20014,
+   "sampled": 333
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_289_1605smmmv1.odf",
+   "sha256": "61a5a43e7db58a3691e5fd51bf64f7c9f4be6ea70e5808eb2858bfa7df303ac6",
+   "total": 42568,
+   "sampled": 708
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_290_1732smmmv1.odf",
+   "sha256": "73845a9f387e223ebc555d64e6f2de5e417e28d8e05c0058e57c00015b1b91a5",
+   "total": 29309,
+   "sampled": 488
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_291_1156smmmv1.odf",
+   "sha256": "82a38708fbf0b590ff2aec7e2b5e5ae4dc10bebed5d54bfa823eb770ba0d92c1",
+   "total": 8945,
+   "sampled": 149
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_292_1524smmmv1.odf",
+   "sha256": "b9f8af0a0d6dd03f7029a9b99f62d31ff6821824a82be7af72ca45e7b6a6a2f6",
+   "total": 19255,
+   "sampled": 322
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_293_1712smmmv1.odf",
+   "sha256": "d5889d5f1e99c422086051dca6a3276c151d9c662827f91acc9539b36c22271a",
+   "total": 19897,
+   "sampled": 333
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_294_2258smmmv1.odf",
+   "sha256": "566c5cc2c9aebe6b5accfd72eb87c92fc200303acc12f84a12f80c369b66f300",
+   "total": 41985,
+   "sampled": 701
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_296_0941smmmv1.odf",
+   "sha256": "29f9e8ae7b01c18d8934e6217b9ed1ecb4f3b1cb91917cccc7a0c497907bec11",
+   "total": 7372,
+   "sampled": 123
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_296_1415smmmv1.odf",
+   "sha256": "f36eefa6db3428c3218272a2dfa7cb4e03c34b5fc06102cf77b19766a0202e32",
+   "total": 31538,
+   "sampled": 527
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_297_2039smmmv1.odf",
+   "sha256": "bfbff9d32755fbef8424f346082c14bb3c49dee03e444c2a0fa0832738dbfaad",
+   "total": 21663,
+   "sampled": 360
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_298_1855smmmv1.odf",
+   "sha256": "abcfd702664542884c50b9355bb9424f6d1d08b8708fd8e34e96e5af3cdaddf3",
+   "total": 9658,
+   "sampled": 161
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_299_1145smmmv1.odf",
+   "sha256": "a1a075c3f011e5529d28b09813272c740d332fd6ef07b9f9411cd7b0aefba67f",
+   "total": 24496,
+   "sampled": 409
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_300_0922smmmv1.odf",
+   "sha256": "86335e6528cadb2bcf4e03b360a900936bfdc25ea26baabdb1add4b317652b9a",
+   "total": 39808,
+   "sampled": 663
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_301_1705smmmv1.odf",
+   "sha256": "14036dcc4093290b2fa1d96a98c3d38b6d3c15c292c9842873bf9b3219e7de2c",
+   "total": 61492,
+   "sampled": 1025
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_303_0112smmmv1.odf",
+   "sha256": "61a98875fb5e41e7dbe522d148683304419d99afa5b4d791dfbfaa3029d63eca",
+   "total": 49872,
+   "sampled": 830
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_303_1800smmmv1.odf",
+   "sha256": "3e0e96c22d5b1fea65379d6f4beb8712817a7f2a643afaf62de8121f96c347f6",
+   "total": 22772,
+   "sampled": 381
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_304_1924smmmv1.odf",
+   "sha256": "219cf5fbbfd38955c449ab5d25be6128a12dabbca64b27403ccd2b5ecd80f592",
+   "total": 15596,
+   "sampled": 261
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_305_1545smmmv1.odf",
+   "sha256": "0b1de7503d496cacb726db6ad924335b96a614b8b838dbe2d1fe8f0596df04b0",
+   "total": 26094,
+   "sampled": 435
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_306_1728smmmv1.odf",
+   "sha256": "69548c0f63c0fa91a7dcf3ca1ab764dee0024942684c76a9e10a05e1fd72644c",
+   "total": 11354,
+   "sampled": 189
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_307_1238smmmv1.odf",
+   "sha256": "ec6656d97e3078ebe517f7b1cf94d5cc41e73643fefccf64df3190322d4cfe49",
+   "total": 34322,
+   "sampled": 573
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_308_2150smmmv1.odf",
+   "sha256": "0180605f4013b0b3ea531b422d848e1c9625a678704202f56dc082624844e5c9",
+   "total": 51657,
+   "sampled": 864
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_310_0614smmmv1.odf",
+   "sha256": "dcb9d04dfc6b97a17a36b7d27049b512252e6dac2ea8939fe35d94d8711433fc",
+   "total": 22802,
+   "sampled": 381
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_310_2340smmmv1.odf",
+   "sha256": "38dfae10894cff6935222750739ead0e5e92596f11a6ac050e88b2b5addef813",
+   "total": 6701,
+   "sampled": 110
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_312_0035smmmv1.odf",
+   "sha256": "1c1f2139f061cf76d44767b68f2cf922ab73e29efe753928e6f232441cb11d0f",
+   "total": 6355,
+   "sampled": 107
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_312_1600smmmv1.odf",
+   "sha256": "fca8664feaecea3a151c4012d1ada2540f942014764be505c4b89f3350d6e01e",
+   "total": 25082,
+   "sampled": 419
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_313_1704smmmv1.odf",
+   "sha256": "09c8e4f56f6f130e0c817221de857b230a88aaf5086657b9cc5f08aca289c7db",
+   "total": 23813,
+   "sampled": 398
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_314_1700smmmv1.odf",
+   "sha256": "39a240b00d17c487473b83c9174e7497230eb205bd830c2db59f5de025b90e2c",
+   "total": 17612,
+   "sampled": 294
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_315_1125smmmv1.odf",
+   "sha256": "34b7ffd14050631aa6b3fa748634aa1ea1bea83ba36588bf1a695072e3c59e4c",
+   "total": 23648,
+   "sampled": 394
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_316_1220smmmv1.odf",
+   "sha256": "56ec2430be119a81f39c33202688df2698991f81136a759a8cb766c7d4ee1dc6",
+   "total": 68623,
+   "sampled": 1144
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_317_1350smmmv1.odf",
+   "sha256": "a099df208899474299683dd85d36611c032b56cf0461f9cef135b51e66fcb0ac",
+   "total": 20695,
+   "sampled": 345
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_317_2123smmmv1.odf",
+   "sha256": "bb8c2988d9141e5d214e818209713f9bc3406135a1b9357bf13d8a55c690bf98",
+   "total": 3932,
+   "sampled": 65
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_318_1508smmmv1.odf",
+   "sha256": "e2492cb36cdec367e9eab57a5e0dc6013f59fa3bd95c8bc0799e3241bf8d90e7",
+   "total": 14733,
+   "sampled": 247
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_319_1623smmmv1.odf",
+   "sha256": "aaa4fbca587d73fbffcaf29c926e3ebec948f342b46ac3720c5c242717147711",
+   "total": 9838,
+   "sampled": 165
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_320_1019smmmv1.odf",
+   "sha256": "384fe32e69ee8fd388859f48612bbdc0b8ad0ef6a4d8f70b15b2c39f7b08d397",
+   "total": 16596,
+   "sampled": 276
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_321_1400smmmv1.odf",
+   "sha256": "ca53efc4768046a5e79d14963df9104ba8ed0e4e0c95594461a0c464712d3ad8",
+   "total": 11634,
+   "sampled": 195
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_322_1413smmmv1.odf",
+   "sha256": "acceb5b7564257bcbec7a0c7d025a1c72c39543ec9f7c6e2f78f80ced9b1fb65",
+   "total": 14330,
+   "sampled": 239
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_323_1541smmmv1.odf",
+   "sha256": "9000d45f07cf24a0a277c4706a0fd87d320794abb72a682e0ccb8f815ef2d11b",
+   "total": 33856,
+   "sampled": 565
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_324_1350smmmv1.odf",
+   "sha256": "387702c508f482af637a9e45f26c5277b94f76577aa55c0aeb9f799345d7efeb",
+   "total": 28662,
+   "sampled": 479
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_325_1910smmmv1.odf",
+   "sha256": "eaaf5085df8d88004e179ba5a9aaaa61b72942552fb62b0813ebc4f016ca0d57",
+   "total": 19129,
+   "sampled": 318
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_326_1901smmmv1.odf",
+   "sha256": "51419d59c2797d458fe66d3b9841ad4e090ab717d072038864ce75a71c087d3a",
+   "total": 12919,
+   "sampled": 217
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_327_1702smmmv1.odf",
+   "sha256": "818005b2bd2690cbd27d0a9d7406ebeddd4fb925fe4c6959ef94c9e03bc0096e",
+   "total": 39063,
+   "sampled": 651
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_328_1652smmmv1.odf",
+   "sha256": "61c36c0f8d2a024fb8ec74aa45e0d4b153da2db3a7c69673d17bf8a43858f232",
+   "total": 20903,
+   "sampled": 347
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_329_1730smmmv1.odf",
+   "sha256": "2d52dc04f47c7cd8493d25c9fdcf5a50ded276700057eb8416d86ecce85e732d",
+   "total": 68952,
+   "sampled": 1148
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_330_1620smmmv1.odf",
+   "sha256": "f3b215f5dbfca9f4b178dede83e770b098380fc258ca83cf87b82ca4de5302ed",
+   "total": 60638,
+   "sampled": 1008
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_331_2301smmmv1.odf",
+   "sha256": "1f1c56473e41c91d5205d766d506e29b019ea070f6f77c67ab5691ad63be93fb",
+   "total": 20099,
+   "sampled": 337
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_332_1346smmmv1.odf",
+   "sha256": "3fd1536410947cac6b14692af9228ab739759dbb696516279af353321f5f393d",
+   "total": 36547,
+   "sampled": 611
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_333_1345smmmv1.odf",
+   "sha256": "dafc4b88f7b9f58ddc048ddccc054a84672a40c075fae556e2579a62a3c56a67",
+   "total": 21495,
+   "sampled": 358
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_334_1331smmmv1.odf",
+   "sha256": "883f1e0402ad153e33cead61742efd271095705982cb2a939c92b9ab0d405067",
+   "total": 36630,
+   "sampled": 612
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_335_1133smmmv1.odf",
+   "sha256": "9d4b8dfbf302fa23cec46720b8ba2d4753057c06fd2e21e5f4da4825b0bd683a",
+   "total": 40184,
+   "sampled": 670
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_336_2040smmmv1.odf",
+   "sha256": "268cf4e2aa566a0f66638743cd3bad9afdcfd5853cb87cf651780c054a8365f6",
+   "total": 19598,
+   "sampled": 327
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_337_1307smmmv1.odf",
+   "sha256": "d823fa2f4c68cac8e7ad12fe6556b527e98329d004efd5cea33e9913d313546b",
+   "total": 21561,
+   "sampled": 359
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_338_1345smmmv1.odf",
+   "sha256": "da22cd982e9d09d76b0ee15618eb20e9c804936372c2fd447b8410404a5374c7",
+   "total": 36138,
+   "sampled": 600
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_339_1441smmmv1.odf",
+   "sha256": "f5f60b2a78a1f74ff68b24329bb8b4af5079cded0027af511eb7778527c5ea64",
+   "total": 30229,
+   "sampled": 503
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_341_0030smmmv1.odf",
+   "sha256": "520e574996f58e4ff1522419328f2f6db774a8e2aa3b6c794b85e20caad8b3d1",
+   "total": 6641,
+   "sampled": 111
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_341_0748smmmv1.odf",
+   "sha256": "e30f33e62a6f16043ae448b097b36b0d81d1473f530a7d1986c460ea412bfdb1",
+   "total": 21897,
+   "sampled": 365
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_342_0135smmmv1.odf",
+   "sha256": "4f51f3aa00270d30e50447961239b71d74774582d68561ed905a7891b0018365",
+   "total": 14036,
+   "sampled": 233
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_342_1746smmmv1.odf",
+   "sha256": "b0a4892eb549ff38cc759caccc384420c7304c8ca780dcb8b4b406069c1ba8f0",
+   "total": 16146,
+   "sampled": 268
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_343_1615smmmv1.odf",
+   "sha256": "26d952584aaad9da5a6fa52698305dd6fe576fb9dfd4984190eb4c2518b77986",
+   "total": 54293,
+   "sampled": 907
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_344_2030smmmv1.odf",
+   "sha256": "acbee8e47baf524d4f1857080eacbb4a994c76a52ec9179d1d45b353b5a1e66a",
+   "total": 23273,
+   "sampled": 389
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_345_1220smmmv1.odf",
+   "sha256": "4044914e699ac6e33bd5b68bae73227e0c8ebfecbab971d96c6547176b176e77",
+   "total": 19116,
+   "sampled": 319
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_346_0637smmmv1.odf",
+   "sha256": "665ceeefe1e82a5896f88e204fe49ce3e4295f68ec1864bb8d0d2127642127d1",
+   "total": 13639,
+   "sampled": 228
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_346_1817smmmv1.odf",
+   "sha256": "96298ba2cb934127a87df5d91e025cd54625c9597606e614a7aea46850ebfe53",
+   "total": 3216,
+   "sampled": 54
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_347_1918smmmv1.odf",
+   "sha256": "b310dc1096a4c2931373978417176a7eb6425ca3252365bb13423f9088592319",
+   "total": 13170,
+   "sampled": 220
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_348_2040smmmv1.odf",
+   "sha256": "11421a23d5f12fe724f267ad3d63b1544e43cfd8c00ec42e5e59acd7399478ac",
+   "total": 0,
+   "sampled": 0
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_349_1350smmmv1.odf",
+   "sha256": "c0ee03eb8f279bcf7ab596b8a26e52b533600e1498ace701824b511e5a396527",
+   "total": 4415,
+   "sampled": 73
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_349_1704smmmv1.odf",
+   "sha256": "1dee3befa9f1d9408886739280874885343bfed03d9ffa265b2532e67133610e",
+   "total": 26811,
+   "sampled": 447
+  },
+  {
+   "url": "https://pds-geosciences.wustl.edu/grail/grail-l-rss-2-edr-v1/grail_0201/odf/grblugf2012_350_2020smmmv1.odf",
+   "sha256": "db2f9b7d33c8d856641f754e6819db0f3c727fdc8098a8a18a394e528df20b2a",
+   "total": 30613,
+   "sampled": 512
+  }
+ ],
+ "x": "8d4622d02d717fe130f8b3096461dc10729cf33fcbda184de0c10fa3f50ae006"
+}

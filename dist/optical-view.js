@@ -44,6 +44,7 @@ function OpticalView(){
   Object.assign(input,{type:'number',id:'ot-mit-'+k,min,max,step:step||'any',required:true,disabled:true});
   input.oninvalid=()=>{if(input.closest('details'))input.closest('details').open=true;};
  }
+ const od=ReconstructionView({$,txt,table,add,span,pick,csv,num});
  function fill(o){
   const env=!!o.environment;
   $('comb').hidden=$('stress').hidden=$('nominal').hidden=!env;
@@ -76,7 +77,7 @@ function OpticalView(){
   }
   const tr=o.tracking;
   $('track-controls').hidden=$('tracking').hidden=!tr;
-  $('minutes').disabled=!!tr;
+  $('minutes').disabled=!!tr||!!o.reconstruction;
   for(const k of ['min','tolerance']){
    const input=$('track-'+k);input.disabled=!tr;input.value=tr?.[k]??'';
   }
@@ -84,6 +85,7 @@ function OpticalView(){
    txt('heading','Can GRAIL Doppler and ranging independently calibrate velocity?');
    txt('run','Test tracking coverage');
   }
+  od.fill(o.reconstruction);
   if(opt){
    txt('heading','Can one comb design reach 95% reliability across GRAIL?');
    txt('run','Optimize mission');txt('models','Design grid CSV');
@@ -112,6 +114,7 @@ function OpticalView(){
   if(!$('mit').hidden)o.mitigation=Object.fromEntries(Object.keys(M.fields).map(k=>[k,+$('mit-'+k).value]));
   if(!$('search').hidden)o.optimization=Object.fromEntries(Object.keys(Q.fields).map(k=>[k,+$('opt-'+k).value]));
   if(!$('redshift').hidden)o.redshift=Object.fromEntries(Object.keys(R.fields).map(k=>[k,+$('rs-'+k).value]));
+  if(!$('od-controls').hidden)o.reconstruction=od.read();
   if(!$('track-controls').hidden)o.tracking={...Tracking.settings().tracking,min:+$('track-min').value,tolerance:+$('track-tolerance').value};
   return o;
  }
@@ -134,6 +137,7 @@ function OpticalView(){
     if(active)txt('day-read',b.title);
    }
   }
+  if(study.orbits)od.inspect(study,arc);
   if(study.tracking){
    const r=study.tracking.rows.find(x=>x.key===arc.key);
    $('track-window').value=r.key;
@@ -229,6 +233,7 @@ function OpticalView(){
     b.onclick=()=>pick(study.rows.find(r=>r.day===day.day));
    }
   }
+  if(study.orbits)od.render(study,o);
   if(study.tracking)tracking(o);
   $('checks').disabled=!study.checks.length;
   txt('mission','Below, inspect the selected design on a single reference history and run a separate reliability test for that interval. The interval chart shows nominal sensitivity. The mission table uses final scores after systematic penalties.');
@@ -261,7 +266,7 @@ function OpticalView(){
   }
   $('window').replaceChildren(...study.rows.map(a=>new Option(span(a)+' · '+(o.environment?num(a.protected_z,5)+'σ protected':z(a.expected_z)),a.key)));
   $('window').disabled=$('best').disabled=false;$('fast').disabled=!study.rows.some(a=>a.first5!=null);
-  const a=study.rows.find(r=>r.key===(s.focus||study.tracking?.rows.find(x=>x.consistent)?.key||(o.mitigation&&M.example)))||study.rows[0];
+  const a=study.rows.find(r=>r.key===(s.focus||study.orbits?.rows.find(x=>x.screened)?.key||study.orbits?.rows.find(x=>x.paired)?.key||study.tracking?.rows.find(x=>x.consistent)?.key||(o.mitigation&&M.example)))||study.rows[0];
   if(a)pick(a);else txt('status','No eligible intervals.');
  }
  function reliability(a,o){
@@ -325,7 +330,7 @@ function OpticalView(){
   try{GrailSurvey.validate(settings);}catch(e){txt('status',e.message);return;}
   $('stop').hidden=false;$('run').disabled=true;
   txt('status','Preparing optical replay…');
-  const w=worker=new Worker('survey-worker.js?v=75');
+  const w=worker=new Worker('survey-worker.js?v=76');
   const fail=t=>{if(w===worker){clear();txt('status',t);}};
   w.onerror=e=>fail(e.message||'Optical worker stopped.');
   w.onmessage=({data})=>{
@@ -347,7 +352,7 @@ function OpticalView(){
   const o=read();
   open({version:1,focus:key,optical:{...o,seed:724816,mitigation:{...o.mitigation,histories:512}}});
  };
- $('reset').onclick=()=>open({version:1,optical:!$('track-controls').hidden?Tracking.settings():!$('redshift').hidden?R.settings():$('comb').hidden?O.defaults:{...O.defaults,environment:Comb.defaults,...($('mit').hidden?{}:{mitigation:M.defaults}),...($('search').hidden?{}:{power:50,optimization:Q.defaults})}});
+ $('reset').onclick=()=>open({version:1,optical:!$('od-controls').hidden?OrbitStudy.settings():!$('track-controls').hidden?Tracking.settings():!$('redshift').hidden?R.settings():$('comb').hidden?O.defaults:{...O.defaults,environment:Comb.defaults,...($('mit').hidden?{}:{mitigation:M.defaults}),...($('search').hidden?{}:{power:50,optimization:Q.defaults})}});
  $('stop').onclick=()=>{clear();txt('status','Study stopped.');};
  $('window').onchange=()=>pick(study.rows.find(a=>a.key===$('window').value));
  $('best').onclick=()=>pick(study.rows[0]);
@@ -402,5 +407,5 @@ function OpticalView(){
  $('share').onclick=()=>{if(!Accounts.data||!Accounts.share)return txt('status','Sign in to share or download the study JSON.');document.getElementById('tx-share').click();};
  return {open,shown,hide(){clear();$('panel').hidden=true;},
   snapshot:()=>study&&shown()?{survey:config()}:{},
-  summary:()=>shown()&&study?(study.tracking?'GRAIL tracking · independent calibration unverified · '+num(100*study.tracking.summary[0].detect_rate)+'% conditional detections · ':study.settings.optical.redshift?'Clock and orbit optimizer · '+num(100*study.validation[2].detect_rate)+'% detections · ':study.settings.optical.optimization?'GRAIL optimizer · '+num(100*study.validation[2].target_rate)+'% at target · ':study.settings.optical.mitigation?'Comb stabilization · '+study.comparison[1].meets5+' protected at 5σ · ':study.settings.optical.environment?'Comb environment · '+study.protected5+' protected at 5σ · ':'Optical transfer · ')+O.models[study.settings.optical.model]+' · '+study.rows.length+' intervals':''};
+  summary:()=>shown()&&study?(study.orbits?'Independent GRAIL orbit study · '+num(100*study.orbits.summary[0].detect_rate)+'% conditional detections · ':study.tracking?'GRAIL tracking · independent calibration unverified · '+num(100*study.tracking.summary[0].detect_rate)+'% conditional detections · ':study.settings.optical.redshift?'Clock and orbit optimizer · '+num(100*study.validation[2].detect_rate)+'% detections · ':study.settings.optical.optimization?'GRAIL optimizer · '+num(100*study.validation[2].target_rate)+'% at target · ':study.settings.optical.mitigation?'Comb stabilization · '+study.comparison[1].meets5+' protected at 5σ · ':study.settings.optical.environment?'Comb environment · '+study.protected5+' protected at 5σ · ':'Optical transfer · ')+O.models[study.settings.optical.model]+' · '+study.rows.length+' intervals':''};
 }
