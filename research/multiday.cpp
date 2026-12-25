@@ -20,7 +20,7 @@ static Frame frame(const Arc& arc,int tick){
  }
  return h;
 }
-static bool deriv(const Field &field,const Frame &fr,const State &s,State &out){
+template<class T> static bool deriv(const Field &field,const Frame &fr,const T &s,T &out){
  const auto &x=s[0].x;
  Vec a;Mat J,B;
  if(!field.at(mv(fr.rot,x),a,J))return false;
@@ -35,7 +35,7 @@ static bool deriv(const Field &field,const Frame &fr,const State &s,State &out){
    B[i][j]=b;
   }
  }
- for(int j=1;j<7;j++)out[j]={s[j].v,mv(B,s[j].x)};
+ for(size_t j=1;j<s.size();j++)out[j]={s[j].v,mv(B,s[j].x)};
  return true;
 }
 static State add(State s,const State &k,double f){
@@ -178,6 +178,7 @@ static void solve(const Field &field,const Arc &arc,int id,const string &prefix)
  for(const auto &row:covariance)for(double x:row)info<<x*result.fit.weighted/(result.fit.n-6)<<" ";
  if(!out||!info)throw runtime_error("Cannot write trajectory");
 }
+#ifndef JOINT_ORBIT
 int main(int argc,char**argv){
  if(argc<4)return 1;
  const string path=argv[1],model=argv[2],prefix=path+"/"+argv[3]+"-";
@@ -213,3 +214,4 @@ int main(int argc,char**argv){
  }
  cerr<<"Finished "<<total<<" arcs in "<<omp_get_wtime()-start<<" seconds\n";
 }
+#endif

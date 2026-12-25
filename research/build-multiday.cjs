@@ -126,5 +126,5 @@ function build(dir,runs){
  fs.writeFileSync('dist/multiday.json',text+'\n');
  console.log(hash(text),files.map(f=>f.size));
 }
-module.exports={state,checks,uncertainty};
+module.exports={state,checks,uncertainty,round,rms,hash,dot};
 if(require.main===module)build(process.argv[2],[4,5,6]);

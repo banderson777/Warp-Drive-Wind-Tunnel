@@ -7,13 +7,18 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   for(const k of ['model-box','scope-box','model-note','multi','multi-limit'])el(k).hidden=!multi;
   for(const k of ['pad-box','kepler-note','kepler-limit','kepler-phase'])el(k).hidden=!!multi;
   el('scope').value=multi?.scope??'window';el('field').value=multi?.field??'glgm3';
-  say('heading',multi?'Continuous multi-day orbit reconstruction':'Independent orbit reconstruction');
+  const joint=!!multi?.link;
+  for(const k of ['joint-intro','joint-limit','link-box','joint-panel'])el(k).hidden=!joint;
+  el('original').hidden=joint;el('multi-limit').hidden=joint||!multi;
+  el('link').disabled=!joint;el('link').value=multi?.link??.05;
+  say('compare-title',joint?'How much does joint estimation improve detection?':'Does a longer fit change the result?');
+  say('heading',joint?'Joint GRAIL orbit estimator':multi?'Continuous multi-day orbit reconstruction':'Independent orbit reconstruction');
   $('od').hidden=el('controls').hidden=!p;
   for(const k of ['pad','rms','min','inflation']){
    el(k).disabled=!p;el(k).value=p?.[k]??'';
   }
   if(p){
-   txt('heading',multi?'Can multi-day trajectories improve velocity calibration?':'Can independent GRAIL orbit fits calibrate velocity?');
+   txt('heading',joint?'Can spacecraft forces and ranging improve the 5σ forecast?':multi?'Can multi-day trajectories improve velocity calibration?':'Can independent GRAIL orbit fits calibrate velocity?');
    txt('run','Evaluate orbit solutions');
   }
  }
@@ -26,6 +31,7 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   table('od-compare',['Gravity model','Checks','Qualifying windows','Detections','Lower bound','Perfect if paired'],
    t.comparison.filter(r=>r.population==='Mission').map(r=>[r.model,r.scope==='arc'?'Full arc':'Window',r.screened+' / '+r.intervals,pct(r.detect_rate),pct(r.detect_lower),pct(r.perfect)]));
   say('independence','GLGM-3 is the independent gravity control. GRGM1200A uses GRAIL tracking, so its results share information with the mission. The two fields also differ in resolution. Every row uses the same simulated optical trials and keeps missing fits in the denominator.');
+  if(t.maneuvers)el('burns').onclick=()=>csv('grail-maneuvers',t.maneuvers);
   el('comparison').onclick=()=>csv('multiday-models',t.comparison);
   el('arcs').onclick=()=>csv('multiday-arcs',t.arcs);
   const map=el('map');map.replaceChildren();
@@ -54,7 +60,7 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
    add(add($('cards'),'div',name),'strong',value);
   if(!t.field)say('finding','The conditional forecast '+(t.conditionalMet?'meets':'misses')+' the reliability goal. The orbit fits use one-minute sampling from '+t.records.toLocaleString()+' two-way Doppler records in '+t.files+' files. The optical detections are simulated.');
   table('od-coverage',['Phase','Windows','Paired orbits','Enough checks','RMS passed','Qualifying pairs'],t.summary.map(r=>[r.population,r.intervals,r.paired,r.checked,r.passed,r.screened]));
-  say('screen','Each spacecraft needs '+p.min+' withheld samples per band and RMS residuals at or below '+p.rms+' m/s.'+(d.sigma?' The formal kinetic phase uncertainty multiplied by '+p.inflation+' must also stay within '+pct(d.sigma)+'.':' The design selected a free fit, so no calibration is applied.'));
+  say('screen','Each spacecraft needs '+p.min+' withheld samples per band and RMS residuals at or below '+p.rms+' m/s.'+(t.maneuvers?' The link also needs '+p.min+' withheld rates with RMS at or below '+o.multiday.link+' m/s.':'')+(d.sigma?' The formal kinetic phase uncertainty multiplied by '+p.inflation+' must also stay within '+pct(d.sigma)+'.':' The design selected a free fit, so no calibration is applied.'));
   table('od-power',['Phase','Free fit','Conditional','Lower bound','Perfect on paired windows'],t.summary.map(r=>[r.population,pct(r.free),pct(r.detect_rate),pct(r.detect_lower),pct(r.perfect)]));
   say('note',(d.sigma?'Qualifying pairs receive an assumed '+pct(d.sigma)+' velocity-scale uncertainty and '+pct(d.bias)+' bias bound. Other windows use the free fit. ':'All windows use the free fit. ')+'The perfect case grants every paired fit a detection and keeps the same free-fit results elsewhere. Bounds cover simulation noise only.');
   const list=study.rows.slice().sort((a,b)=>a.key.localeCompare(b.key));
@@ -72,8 +78,18 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
  function inspect(study,arc){
   const r=study.orbits.rows.find(x=>x.key===arc.key);
   el('window').value=r.key;
-  say('status',span(arc)+' · '+(!r.paired?'Missing orbit solution':!r.checked?'Insufficient withheld data':!r.passed?'Withheld Doppler exceeds limit':r.screened?'Qualifies for conditional forecast':'Calibration withheld')+' · Formal phase uncertainty '+pct(r.formal_fraction));
+  say('status',span(arc)+' · '+(!r.paired?'Missing orbit solution':!r.checked?'Insufficient withheld data':!r.passed?'Withheld rate exceeds limit':r.screened?'Qualifies for conditional forecast':'Calibration withheld')+' · Formal phase uncertainty '+pct(r.formal_fraction));
   highlight=null;
+  if(study.orbits.maneuvers){
+   const a=study.orbits.arcs[r.arc_id],burns=study.orbits.maneuvers.filter(e=>e.arc_id===a.id);
+   say('link-result','Arc '+(a.id+1)+' · '+a.first+' to '+a.last+' · '+(a.paired?
+    a.kbr_fit+' Ka-band rates fitted across the arc. The selected '+(r.scope==='window'?'window':'arc')+' has '+r.kbr_count+
+    ' withheld rates (RMS '+num(r.kbr_rms_m_s,4)+' m/s) and '+r.change_count+' range changes (RMS '+num(r.change_rms_m,4)+' m).':'No paired solution. Recorded thruster activity remains available.'));
+   table('od-forces',['Craft','Initial kg','Radiation scale','Thermal scale','Events'],['a','b'].map(k=>[
+    'GRAIL '+k.toUpperCase(),num(a[k+'_mass_kg'],6),num(a[k+'_srp'],4),num(a[k+'_thermal'],4),a[k+'_events']]));
+   table('od-events',['Craft','Event time','Thruster ms','Prior m/s','Fitted |Δv| m/s'],burns.map(e=>[
+    e.craft,e.tdb_s,e.acs_ms,e.prior_m_s,num(e.speed_change_norm_m_s,4)]));
+  }
   if(r.field){
    for(const b of el('map').querySelectorAll('button')){
     const active=+b.dataset.arc===r.arc_id;

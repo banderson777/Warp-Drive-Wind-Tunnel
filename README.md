@@ -2,6 +2,10 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Can joint GRAIL tracking reach 95% reliability at 5σ?
+
+[Open the joint estimator](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=jointorbits&v=78#afs-tx) to compare two lunar fields with and without spacecraft force estimates and inter-satellite ranging. Inspect 198 possible maneuver events, change the withheld Ka-band error limit, and export the fitted impulses and trajectories. The default GLGM-3 forecast rises from 58.51% to 63.60%. Pooling validation data by arc gives 81.50%. Neither supports a claim of 95% reliability. The [research guide](research/joint-orbits.md) explains the measured inputs, assumed optical instrument, missing coverage and reproduction steps.
+
 ## Can continuous orbits and higher-resolution lunar gravity reach 95% at 5σ?
 
 The [multi-day GRAIL laboratory](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=multiday&v=77#afs-tx) estimates one trajectory per spacecraft across each of 66 arcs spanning 197 science dates. Both gravity solutions recovered paired orbits in 53 arcs covering 676 of 838 survey windows. The same 2,514 optical trials are used in all five comparisons.

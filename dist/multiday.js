@@ -2,19 +2,22 @@
 const MultiDay=(()=>{
  const O=typeof module==='object'?require('./orbit-study'):OrbitStudy;
  const digest='eeaa682c5a144992a26ca8c6904fce3ff53e5161c5e818fba5e7a0c41216519d';
+ const jointDigest='cc13fa6c925538cf7f23792cdab730bc07da131c411a5778378d9905761f90b6';
+ const joint=()=>({...settings(),multiday:{...settings().multiday,digest:jointDigest,link:.05}});
  const labels={glgm3:'GLGM-3 · 150',grgm1200a:'GRGM1200A · 180'};
  const settings=()=>({...O.settings(),multiday:{field:'glgm3',scope:'window',digest}});
  function validate(o){
   const p=o.multiday;
-  if(!p||!o.reconstruction||o.reconstruction.pad!==180||Object.keys(p).length!==3||!['window','arc'].includes(p.scope)||p.digest!==digest||
+  if(!p||!o.reconstruction||o.reconstruction.pad!==180||!['window','arc'].includes(p.scope)||
+    !(p.digest===digest&&Object.keys(p).length===3||p.digest===jointDigest&&Object.keys(p).length===4&&Number.isFinite(p.link)&&p.link>=.000001&&p.link<=50)||
     typeof p.field!=='string'||!Object.hasOwn(labels,p.field))throw Error('Invalid multi-day orbit study or archive revision.');
  }
  async function sha(b){
   const bytes=await crypto.subtle.digest('SHA-256',b);
   return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
  }
- async function verify(data,id){
-  if(data.index!==id||await sha(new TextEncoder().encode(JSON.stringify(data)))!==digest)
+ async function verify(data,id,expected=digest){
+  if(![digest,jointDigest].includes(expected)||data.index!==id||await sha(new TextEncoder().encode(JSON.stringify(data)))!==expected)
    throw Error('Multiday archive changed. Refresh the page to start a new study.');
   return data;
  }
@@ -22,7 +25,7 @@ const MultiDay=(()=>{
   const map=new Map(record.rows.map(r=>[r[0],r])),p=o.reconstruction;
   if(map.size!==study.rows.length||map.size!==record.rows.length)throw Error('Orbit coverage mismatch.');
   const rows=study.rows.map(w=>{
-   const [key,id,a,b,sigma]=map.get(w.key),arc=record.arcs[id];
+   const [key,id,a,b,sigma,link]=map.get(w.key),arc=record.arcs[id];
    const [u,v]=scope==='window'?[a,b]:[arc.a?.test??a,arc.b?.test??b];
    const r={key,day:w.day,start:w.start,end:w.end,minutes:w.minutes,field,scope,arc_id:id,first:arc.first,last:arc.last};
    for(const [sat,test] of [['a',u],['b',v]]){
@@ -33,6 +36,12 @@ const MultiDay=(()=>{
    r.paired=!!(arc.a&&arc.b);
    r.checked=r.paired&&[u,v].every(x=>x[0]>=p.min&&x[1]>=p.min&&Number.isFinite(x[2])&&Number.isFinite(x[3]));
    r.passed=r.checked&&[u,v].every(x=>Math.max(x[2],x[3])<=p.rms);
+   if(link){
+    const [count,rate,changes,range]=scope==='window'?link:arc.link.slice(2);
+    Object.assign(r,{kbr_count:count,kbr_rms_m_s:rate,change_count:changes,change_rms_m:range});
+    r.checked=r.checked&&count>=p.min&&Number.isFinite(rate);
+    r.passed=r.passed&&r.checked&&rate<=o.multiday.link;
+   }
    return O.score(r,sigma,w,o,study.selectedDesign);
   });
   const arcs=record.arcs.map(arc=>{
@@ -41,19 +50,41 @@ const MultiDay=(()=>{
     a_rms:arc.a?.train??null,b_rms:arc.b?.train??null,paired:!!(arc.a&&arc.b),windows:items.length,
     checked:items.filter(r=>r.checked).length,passed:items.filter(r=>r.passed).length,screened:items.filter(r=>r.screened).length};
   });
-  return {rows,arcs,...O.summarize(rows,o,study)};
+  const maneuvers=[];
+  for(const a of arcs){
+   const src=record.arcs[a.id];
+   if(!src.forces)continue;
+   const [count,rms,n,err,m,range]=src.link;
+   Object.assign(a,{kbr_fit:count,kbr_fit_rms_m_s:rms,kbr_count:n,kbr_rms_m_s:err,change_count:m,change_rms_m:range});
+   for(const [i,f] of src.forces.entries()){
+    const k=i?'b':'a';
+    Object.assign(a,{[k+'_mass_kg']:f.initial_kg,[k+'_srp']:f.srp??null,[k+'_thermal']:f.thermal??null,[k+'_events']:f.impulses.length});
+    for(const e of f.impulses)maneuvers.push({arc_id:a.id,craft:k.toUpperCase(),tdb_s:a.start_tdb_s+15*e.step,acs_ms:e.on_ms,
+     nearby_mass_loss_kg:e.loss_kg,prior_m_s:e.prior,dvx_m_s:e.dv?.[0]??null,dvy_m_s:e.dv?.[1]??null,dvz_m_s:e.dv?.[2]??null,
+     speed_change_norm_m_s:e.dv?Math.hypot(...e.dv):null});
+   }
+  }
+  return {rows,arcs,...(maneuvers.length?{maneuvers}:{}),...O.summarize(rows,o,study)};
  }
- function audit(study,data,o){
+ function audit(study,data,o,baseline){
   validate(o);
   const field=o.multiday.field,comparison=study.orbits.summary.map(s=>({model:'Kepler · short arcs',scope:'window',...s}));
+  const coupled=o.multiday.digest===jointDigest;
+  if(coupled){
+   if(!baseline||!data.models.glgm3.arcs[0].link)throw Error('Missing joint or reference solutions.');
+   for(const k of Object.keys(labels))for(const scope of ['window','arc']){
+    const ref=model(study,baseline.models[k],o,k,scope);
+    comparison.push(...ref.summary.map(s=>({model:labels[k],scope,...s})));
+   }
+  }
   let selected;
   for(const k of Object.keys(labels))for(const scope of ['window','arc']){
    const result=model(study,data.models[k],o,k,scope);
-   comparison.push(...result.summary.map(s=>({model:labels[k],scope,...s})));
+   comparison.push(...result.summary.map(s=>({model:(coupled?'Joint · ':'')+labels[k],scope,...s})));
    if(k===field&&scope===o.multiday.scope)selected=result;
   }
-  const method='One independent initial state per spacecraft per two- or three-day arc, propagated continuously under rotating lunar harmonics and Earth and Sun tides. Training uses S-band minutes 00–44 only. X-band and the remaining S-band samples test the fixed fits. The GLGM-3 field predates GRAIL. GRGM1200A uses GRAIL data. Optical detections remain conditional simulations.';
-  const orbits={...selected,field,scope:o.multiday.scope,digest,method,comparison,measuredReliability:null,sources:data.sources,training:data.training,files:data.files};
+  const method=coupled?'Joint S-band and Ka-band range-rate fits include mass history, estimated impulses, shadowed radiation pressure and a periodic thermal recoil model. Withheld S-band, X-band and Ka-band rates screen the forecast. Optical detections remain simulated.':'One independent initial state per spacecraft per two- or three-day arc, propagated continuously under rotating lunar harmonics and Earth and Sun tides. Training uses S-band minutes 00–44 only. X-band and the remaining S-band samples test the fixed fits. The GLGM-3 field predates GRAIL. GRGM1200A uses GRAIL data. Optical detections remain conditional simulations.';
+  const orbits={...selected,field,scope:o.multiday.scope,digest:o.multiday.digest,method,comparison,measuredReliability:null,sources:data.sources,training:data.training,files:data.files};
   return {...study,orbits,method:method+' '+study.method.slice(study.orbits.method.length).trim(),met:false,verdict:'Flight reliability unverified'};
  }
  const cache=new Map();
@@ -81,6 +112,6 @@ const MultiDay=(()=>{
    return row;
   });
  }
- return {settings,validate,verify,labels,audit,trace};
+ return {settings,joint,validate,verify,labels,audit,trace};
 })();
 if(typeof module==='object')module.exports=MultiDay;

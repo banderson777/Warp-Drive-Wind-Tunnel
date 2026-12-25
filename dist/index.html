@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="afs-cable.css">
 <link rel="stylesheet" href="afs-mission.css">
 <link rel="stylesheet" href="afs-corridor.css">
-<link rel="stylesheet" href="flight-lab.css?v=77">
+<link rel="stylesheet" href="flight-lab.css?v=78">
 <script defer src="equations.js"></script>
 <script defer src="tensor.js"></script>
 <script defer src="metrics.js"></script>
@@ -126,15 +126,15 @@
 <script defer src="technology-view.js?v=70"></script>
 <script defer src="stabilization.js?v=74"></script>
 <script defer src="comb.js?v=74"></script>
-<script defer src="optical.js?v=77"></script>
+<script defer src="optical.js?v=78"></script>
 <script defer src="mission-optimizer.js?v=74"></script>
 <script defer src="redshift.js?v=74"></script>
 <script defer src="tracking.js?v=75"></script>
 <script defer src="kepler-fit.js?v=76"></script>
-<script defer src="orbit-study.js?v=77"></script>
-<script defer src="multiday.js?v=77"></script>
-<script defer src="reconstruction-view.js?v=77"></script>
-<script defer src="optical-view.js?v=77"></script>
+<script defer src="orbit-study.js?v=78"></script>
+<script defer src="multiday.js?v=78"></script>
+<script defer src="reconstruction-view.js?v=78"></script>
+<script defer src="optical-view.js?v=78"></script>
 <script defer src="fusion.js?v=70"></script>
 <script defer src="fusion-view.js?v=70"></script>
 <script defer src="requirements.js?v=70"></script>
@@ -147,7 +147,7 @@
 <script defer src="precision-view.js?v=70"></script>
 <script defer src="grail-survey.js?v=70"></script>
 <script defer src="survey-view.js?v=70"></script>
-<script defer src="flight-view.js?v=77"></script>
+<script defer src="flight-view.js?v=78"></script>
 <script defer src="afs-cable-view.js?v=61"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="lab-optics.js"></script>
@@ -277,7 +277,7 @@
  <section id="fl-panel" hidden aria-labelledby="fl-title">
   <div class="hb-row"><div><small>NASA PDS &nbsp; / &nbsp; JPL NAIF</small><h2 id="fl-title">Flight data comparison</h2></div><button id="fl-close">Close</button></div>
   <p>Predict a lunar orbit from an archived state. Test how much the Moon's uneven gravity changes the fit to tracking data and reconstructed trajectories.</p>
-  <div class="hb-actions"><button id="multiday-open">Multi-day GRAIL orbits</button><button id="orbits-open">Reconstruct GRAIL orbits</button><button id="tracking-open">GRAIL Doppler &amp; ranging</button><button id="redshift-open">Clock &amp; orbit optimizer</button><button id="optimize-open">Mission optimizer</button><button id="mit-open">Comb stabilization</button><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
+  <div class="hb-actions"><button id="jointorbits-open">Joint GRAIL orbit estimator</button><button id="multiday-open">Multi-day GRAIL orbits</button><button id="orbits-open">Reconstruct GRAIL orbits</button><button id="tracking-open">GRAIL Doppler &amp; ranging</button><button id="redshift-open">Clock &amp; orbit optimizer</button><button id="optimize-open">Mission optimizer</button><button id="mit-open">Comb stabilization</button><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
   <section id="ot-panel" hidden>
    <div class="hb-row"><div><small>OPTICAL TIME TRANSFER · GRAIL A / B</small><h3 id="ot-heading">Can an optical link isolate gravitational time dilation?</h3></div><span>Independent 5σ test</span></div>
    <p>Replay the separation and relative motion of the GRAIL spacecraft with a simulated two-way optical link. The fit uses no AFS observations or auxiliary orbit updates. Published measurements inform the models. Neither spacecraft flew these optical terminals.</p>
@@ -289,10 +289,12 @@
     </div>
     <section id="ot-od-controls" hidden>
      <h4 id="ot-od-heading">Independent orbit reconstruction</h4>
-     <p>Fit six orbital parameters per spacecraft from two-way S-band Doppler. Reserve the last 15 minutes of every UTC hour and all X-band observations. Published spacecraft states and inter-satellite ranging stay out of the fit.</p>
+     <p id="ot-od-joint-intro" hidden>Fit GRAIL A and B together using two-way S-band Doppler and inter-satellite Ka-band range rates. The estimator uses spacecraft mass, estimated velocity changes at thruster events, solar radiation pressure with lunar eclipses and a thermal recoil model. It reserves the last quarter of each tracking hour and all X-band data for checks.</p>
+     <p id="ot-od-original">Fit six orbital parameters per spacecraft from two-way S-band Doppler. Reserve the last 15 minutes of every UTC hour and all X-band observations. Published spacecraft states and inter-satellite ranging stay out of the fit.</p>
      <div class="fl-fields">
       <label id="ot-od-model-box" hidden>Lunar gravity field<select id="ot-od-field"><option value="glgm3">GLGM-3 · degree 150</option><option value="grgm1200a">GRGM1200A · degree 180</option></select></label>
       <label id="ot-od-scope-box" hidden>Withheld Doppler checks<select id="ot-od-scope"><option value="window">Each survey window</option><option value="arc">Entire multi-day arc</option></select></label>
+      <label id="ot-od-link-box" hidden>Ka-band RMS limit · m/s<input id="ot-od-link" type="number" min=".000001" max="50" required step="any" value=".05"></label>
       <label id="ot-od-pad-box">S-band data for each window<select id="ot-od-pad"><option value="180">Extend by 3 h on each side</option><option value="0">Within window only</option></select></label>
       <label>Minimum withheld samples per band<input id="ot-od-min" type="number" required min="10" max="90" step="1"></label>
       <label>Withheld RMS limit · m/s<input id="ot-od-rms" type="number" required min=".001" max="50" step="any"></label>
@@ -395,7 +397,7 @@
     <section id="ot-od" hidden>
      <p id="ot-od-finding"></p>
      <div id="ot-od-multi" hidden>
-      <h4>Does a longer fit change the result?</h4>
+      <h4 id="ot-od-compare-title">Does a longer fit change the result?</h4>
       <div id="ot-od-compare"></div>
       <p id="ot-od-independence"></p>
       <div class="hb-actions"><button id="ot-od-comparison">Model comparison CSV</button><button id="ot-od-arcs">Continuous arcs CSV</button></div>
@@ -403,8 +405,17 @@
       <p>Choose an arc to inspect its first qualifying window, or its first window if none qualify. Brighter squares indicate a larger share of qualifying windows. A dash marks a missing spacecraft solution.</p>
       <div id="ot-od-map"></div>
       <p id="ot-od-arc-read"></p>
+      <section id="ot-od-joint-panel" hidden>
+       <h4>Forces and inter-satellite ranging</h4>
+       <p id="ot-od-link-result"></p>
+       <div id="ot-od-forces"></div>
+       <p>Scale 1 uses the nominal radiation or thermal model. A negative thermal scale reverses the assumed recoil. A dash means the fit is missing.</p>
+       <div id="ot-od-events"></div>
+       <p>Event times are approximate seconds past J2000 TDB. The estimator fits three velocity components per event. Range changes over 60 seconds provide a separate diagnostic.</p>
+       <button type="button" id="ot-od-burns">All maneuvers CSV</button>
+      </section>
      </div>
-     <h4>Which orbits pass both withheld checks?</h4>
+     <h4>Which orbits pass the withheld checks?</h4>
      <div id="ot-od-coverage"></div><p id="ot-od-screen"></p>
      <h4>Simulated 5σ detection rates</h4>
      <div id="ot-od-power"></div><p id="ot-od-note"></p>
@@ -416,6 +427,7 @@
      <p id="ot-od-read"></p>
      <div class="hb-actions"><button id="ot-od-trace">State vectors CSV</button><button id="ot-od-rows">Orbit checks CSV</button><button id="ot-od-summary">Phase results CSV</button></div>
      <details><summary>Model limits and source records</summary>
+      <p id="ot-od-joint-limit" hidden>The force and impulse coefficients are fitted estimates. The thruster and mass histories help locate possible burns but do not specify exact main-engine thrust. Shadow geometry, panel response and the thermal cycle are approximate. Shared biases and model errors can exceed the formal uncertainty. The optical trials reuse mission templates. Read the <a href="https://github.com/banderson777/Warp-Drive-Wind-Tunnel/blob/main/research/joint-orbits.md" target="_blank" rel="noopener">estimation and validation guide</a>, the <a href="https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-3-cdr-v1/grail_0101/level_1b/" target="_blank" rel="noopener">NASA flight archive</a> and <a href="https://doi.org/10.1002/jgre.20097" target="_blank" rel="noopener">Konopliv et al. on GRAIL forces</a>.</p>
       <p id="ot-od-multi-limit" hidden>One state per spacecraft is fitted across each two- or three-day arc. The trajectory uses rotating spherical harmonics, Earth and Sun tides and no state resets within that arc. Maneuvers, radiation pressure and unmodeled accelerations can dominate the errors. The formal phase uncertainty excludes common biases and force-model uncertainty. Optical detections use the existing GRAIL templates. The model comparison cannot establish a measured 5σ redshift. See the <a href="https://github.com/banderson777/Warp-Drive-Wind-Tunnel/blob/main/research/multiday.md" target="_blank" rel="noopener">methods and files</a>, <a href="https://pds-geosciences.wustl.edu/lunar/lp-l-rss-5-glgm3_gravity-v1/lp_1201/data/shadr/" target="_blank" rel="noopener">GLGM-3 archive</a> and <a href="https://pgda.gsfc.nasa.gov/products/50" target="_blank" rel="noopener">GRGM1200A description</a>.</p>
       <p id="ot-od-kepler-limit">Short-arc Kepler fits assume a spherical Moon, near-polar motion and approximate station and light-time models. X-band residuals remove pass offset and drift. S-band residuals retain both. Low line-of-sight residuals can coexist with large transverse errors.</p>
       <p id="ot-od-kepler-phase">Formal uncertainty propagates the fitted covariance into the detrended differential kinetic clock phase. It omits force-model errors, mirror solutions and correlated biases. It cannot certify the kinetic scale or its bias. The optical forecast retains published GRAIL templates that share tracking inputs. Only the orbit fit is independent of those templates.</p>
