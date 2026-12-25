@@ -1,4 +1,10 @@
-#cc-fusion{margin:18px 0;padding:clamp(10px,1.6vw,20px);border:1px solid #2f5361;background:#081a29;border-radius:12px}
+#cc-space-input{border:0;margin:0;padding:0;min-width:0}
+#cc-panel #cc-space-results .fl-scroll{max-height:none}
+#cc-space-table tr:nth-child(even){background:#102a3e}
+#cc-space-table td.cc-yes{color:#95f0cb}
+#cc-space-table td.cc-no{color:#ffd694}
+#cc-space-note,#cc-lro-read{border-left:3px solid #82e3cd;background:#113048;padding:10px 14px}
+#cc-lro,#cc-space-results,#cc-fusion{margin:18px 0;padding:clamp(10px,1.6vw,20px);border:1px solid #2f5361;background:#081a29;border-radius:12px}
 #cc-fusion #cc-find{margin:8px 0 16px}
 #cc-fusion #cc-conclusion{color:#dcf4ed}
 #cc-fusion .fl-scroll{max-height:480px}

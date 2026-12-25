@@ -87,6 +87,7 @@ const AFSReality=(()=>{
    const plans=periods.map(period=>schedule(p,dt,period,delay,drop));
    plans.push(schedule({...p,latency_s:0,jitter_s:0,loss_pct:0},dt,config.interval,delay,drop));
    const hits=plans.map(()=>({m:0,cm:0,n:0}));
+   const common=random(seed^0x1ccafc15),shared=new Float64Array(3);
    const nodes=history.map(()=>({axis:[0,0,0],sync:0,multi:0,phase:new Float64Array(N),frequency:new Float64Array(N),
     residual:new Float64Array(N)}));
    for(let i=0;i<N;i++){
@@ -104,10 +105,11 @@ const AFSReality=(()=>{
       a.phase[i]=a.phase[i-1]+white*normal()+dt*(a.frequency[i-1]+.5*dy+walk*normal()/Math.sqrt(12));
      }
     }
-    tracking?.orbit(trial,i,nodes);
+    if(config.space)for(let d=0;d<3;d++)shared[d]=(i?rho*shared[d]:0)+(i?innovation:1)*common.normal()*config.space.common_mm*.001;
+    tracking?.orbit(trial,i,nodes,shared);
     if(g.valid)for(const l of g.links){
      const a=nodes[l.j],u=l.u;
-     a.orbit=p.orbit_mm*.001*(u[0]*a.axis[0]+u[1]*a.axis[1]+u[2]*a.axis[2]);
+     a.orbit=u[0]*shared[0]+u[1]*shared[1]+u[2]*shared[2]+p.orbit_mm*.001*(u[0]*a.axis[0]+u[1]*a.axis[1]+u[2]*a.axis[2]);
      a.receiver=.001*(p.tracking_mm*a.tracking/Math.max(.25,l.sine)+p.multipath_mm*a.multi);
     }
     for(let h=0;h<plans.length;h++){

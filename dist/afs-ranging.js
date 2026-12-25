@@ -30,7 +30,7 @@ const AFSRanging=(()=>{
   });
   const rows=[];
   function add(kind,j,b,key,peer=-1){
-   rows.push({kind,j,peer,key:kind+'-'+j+'-'+key,u:unit(sub(positions[j],b))});
+   rows.push({kind,j,peer,distance:Math.hypot(...sub(positions[j],b)),key:kind+'-'+j+'-'+key,u:unit(sub(positions[j],b))});
   }
   for(let j=0;j<positions.length;j++){
    const a=positions[j];
@@ -73,15 +73,17 @@ const AFSRanging=(()=>{
   }
  }
  function study(config,geometry,count,random,quantile){
+  const space=config.space,engine=space?(typeof module==='object'?require('./afs-space'):AFSSpace):null;
+  const common2=((space?.common_mm||0)*.001)**2;
   const p=validate(config.tracking),noise=config.noise,T=noise.trials,N=geometry.length,D=3*count;
   const stride=p.spacing/config.step,M=Math.ceil(N/stride),prior=noise.orbit_mm*.001;
   const truth=new Float64Array(M*T*D),fix=new Float64Array(N*T*8),issue=new Int32Array(N*T).fill(-1);
   const trace=geometry.map((g,i)=>({time_s:i*config.step,archived:g.archived,issue_s:null,tracking_s:null,
    no_tracking_m:null,all_m:null,perfect_m:null}));
-  function orbit(trial,i,nodes){
+  function orbit(trial,i,nodes,shared){
    if(i%stride)return;
    let k=(i/stride*T+trial)*D;
-   for(const a of nodes)for(let d=0;d<3;d++)truth[k++]=prior*a.axis[d];
+   for(const a of nodes)for(let d=0;d<3;d++)truth[k++]=prior*a.axis[d]+(shared?.[d]||0);
   }
   function record(trial,i,k,x,y,z,b,component,orbitClock){
    const j=trial*N+i;issue[j]=k;fix.set([x,y,z,b,component[6],component[7],component[8],orbitClock],j*8);
@@ -90,13 +92,26 @@ const AFSRanging=(()=>{
    const seed=(noise.seed^Math.imul(config.day,0x91e10da5))|0;
    const returns=random(seed),streams=[1,2,4].map(kind=>random(seed^Math.imul(kind,0x85ebca6b)));
    const offsets=new Map(),totals={ground:0,cross:0,laser:0},epochs=[];
+   const lasers=space?engine.schedule(space,p.spacing,count,random(seed^0x317e6c15)):null;
+   const calibration=random(seed^0x6ebc12a9),biases=new Map();
+   let optical=0;
    const groundKeys=['ground','cross','laser'];
    for(let m=0;m<M;m++){
+    const locked=lasers?.(geometry[m*stride].ranges);
     const rows=[],counts=[0,0,0];
     for(const q of geometry[m*stride].ranges){
      if(q.kind===4&&returns.uniform()>=p.return_pct/100)continue;
      const id=Math.log2(q.kind),key=groundKeys[id],r=streams[id],sigma=p[key+'_mm']*.001;
      totals[key]++;counts[id]++;
+     if(space&&id===1){
+      if(!biases.has(q.key))biases.set(q.key,Float64Array.from({length:T},calibration.normal));
+      if(!offsets.has(q.key))offsets.set(q.key,Float64Array.from({length:T},()=>r.normal()*p.bias_pct/100));
+      const base=Float64Array.from({length:T},(_,a)=>observation(truth,(m*T+a)*D,q));
+      const noise=Float64Array.from(offsets.get(q.key),v=>v+r.normal());
+      if(locked.has(q.key))optical++;
+      rows.push({...q,base,noise,calibration:biases.get(q.key),optical:locked.has(q.key)});
+      continue;
+     }
      if(!offsets.has(q.key))offsets.set(q.key,Float64Array.from({length:T},()=>r.normal()*sigma*p.bias_pct/100));
      const bias=offsets.get(q.key);
      const values=Float64Array.from({length:T},(_,a)=>observation(truth,(m*T+a)*D,q)+bias[a]+sigma*r.normal());
@@ -108,25 +123,37 @@ const AFSRanging=(()=>{
    const shrink=Float64Array.from({length:N},(_,i)=>Math.exp(-i*config.step/(3600*noise.correlation_h)));
    const samples=epochs.map(({counts},m)=>({time_s:m*p.spacing,ground:counts[0],cross:counts[1],laser:counts[2]}));
    const summary=[],trials=[],assisted=geometry.filter(g=>g.valid&&g.archived).length;
-   for(const mask of [0,1,2,4,3,5,6,7,8]){
-    notify(summary.length/9);
+   const plans=[0,1,2,4,3,5,6,7,8].map(mask=>({mask})),technologyRows=[];
+   if(space){
+    const tech=engine.technologies(p.cross_mm);
+    for(const row of plans)if(row.mask&2)row.tech=tech.at(-1);
+    for(const item of tech.slice(0,-1))for(const mask of [2,7])plans.push({mask,tech:item,extra:true});
+   }
+   for(const [index,{mask,tech,extra}] of plans.entries()){
+    notify(index/plans.length);
     const estimated=mask>0&&mask<8,solution=estimated?new Float64Array(truth.length):null;
     const P=new Float64Array(D*D),x=new Float64Array(T*D),tmp=new Float64Array(D);
     for(let j=0;j<D;j++)P[j*D+j]=prior**2;
+    // Shared translation covariance has identical same-axis blocks for every spacecraft.
+    if(common2)for(let j=0;j<D;j++)for(let k=j%3;k<D;k+=3)P[j*D+k]+=common2;
     let square=0;
     for(let m=0;m<M;m++){
      if(estimated){
       if(m){
        for(let j=0;j<P.length;j++)P[j]*=decay*decay;
        for(let j=0;j<D;j++)P[j*D+j]+=qvar;
+       if(common2)for(let j=0;j<D;j++)for(let k=j%3;k<D;k+=3)P[j*D+k]+=common2*(1-decay*decay);
        for(let j=0;j<x.length;j++)x[j]*=decay;
       }
-      for(const q of epochs[m].rows)if(mask&q.kind)update(P,x,D,q,tmp);
+      for(const q of epochs[m].rows)if(mask&q.kind){
+       const row=tech?engine.adjust(q,tech,space):q;
+       if(row)update(P,x,D,row,tmp);
+      }
       solution.set(x,m*T*D);
      }
      let sum=0;
      if(mask!==8)for(let j=0;j<x.length;j++)sum+=(truth[m*T*D+j]-x[j])**2;
-     samples[m]['axis_rms_'+mask+'_m']=Math.sqrt(sum/x.length);
+     samples[m]['axis_rms_'+(extra?tech.id+'_':'')+mask+'_m']=Math.sqrt(sum/x.length);
      square+=sum;
     }
     const pos=[],orb=[],clock=[],hybrid=[];
@@ -148,7 +175,7 @@ const AFSRanging=(()=>{
       clock.push(Math.abs(fix[j+3]-time)/.000299792458);
       good+=+(error<=1);fine+=+(error<=.01);peak=Math.max(peak,error);
       if(g.archived){hybrid.push(error);am+=+(error<=1);ac+=+(error<=.01);}
-      if(t===0){
+      if(t===0&&!extra){
        trace[i].issue_s=k*config.step;trace[i].tracking_s=m*p.spacing;
        if(mask===0)trace[i].no_tracking_m=error;
        if(mask===7)trace[i].all_m=error;
@@ -156,16 +183,19 @@ const AFSRanging=(()=>{
       }
      }
      meter+=good;cm+=fine;
-     trials.push({mask,network:labels[mask],trial:t+1,meter_pct:100*good/N,cm_pct:100*fine/N});
+     trials.push({mask,network:labels[mask],...(space?{technology:tech?.id||'control'}:{}),trial:t+1,meter_pct:100*good/N,cm_pct:100*fine/N});
     }
     const total=N*T,archive=assisted*T;
-    summary.push({mask,network:labels[mask],axis_rms_m:Math.sqrt(square/truth.length),
+    const row={mask,network:labels[mask],axis_rms_m:Math.sqrt(square/truth.length),
      orbit_p95_m:quantile(orb),p95_m:quantile(pos),peak_m:pos.length?peak:null,clock_p95_ps:quantile(clock),
      fixes:pos.length,scheduled:total,archive_scheduled:archive,archive_p95_m:quantile(hybrid),
      meter_pct:100*meter/total,cm_pct:100*cm/total,archive_meter_pct:archive?100*am/archive:null,archive_cm_pct:archive?100*ac/archive:null,
-     meter_pass:archive>0&&meter>=.95*total&&am>=.95*archive,cm_pass:archive>0&&cm>=.95*total&&ac>=.95*archive});
+     meter_pass:archive>0&&meter>=.95*total&&am>=.95*archive,cm_pass:archive>0&&cm>=.95*total&&ac>=.95*archive};
+    if(!extra)summary.push(row);
+    if(tech&&(mask===2||mask===7))technologyRows.push({...row,tech});
    }
-   return {model:'afs-ranging-1',totals,summary,samples,trace,trials};
+   return {model:'afs-ranging-1',totals,summary,samples,trace,trials,
+    ...(space?{space:engine.report(technologyRows,{...totals,optical})}:{})};
   }
   return {orbit,record,run};
  }

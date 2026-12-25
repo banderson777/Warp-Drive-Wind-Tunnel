@@ -2,6 +2,10 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## AFS without lunar surface laser stations
+
+[Compare radio and optical spacecraft ranging](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=space&v=84#afs-tx) with and without Earth support. The [seven-day study](research/afs-space.md) separates published benchmarks from engineering targets, tests shared orbit uncertainty and shows how gravity models change predicted clock time on a public LRO trajectory.
+
 ## Combined tracking for lunar AFS
 
 [Compare ground radio, inter-satellite ranging and laser ranging](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=corrections&v=83#afs-tx) with all seven tracking combinations, a no-tracking control and a perfect-orbit comparison. The [seven-day study](research/afs-ranging.md) reports which simulated designs met the meter and centimeter criteria after clock instability, receiver noise and correction latency.

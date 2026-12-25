@@ -9,7 +9,7 @@ const AFSCorrections=(()=>{
  const methods=['Phase only','Phase + rate','Phase + rate + drift'];
  function validate(p){
   const inRange=(k,a,b)=>Number.isFinite(p[k])&&p[k]>=a&&p[k]<=b;
-  if(!p||Object.keys(p).some(k=>k!=='noise'&&k!=='tracking'&&!Object.hasOwn(defaults,k))||p.revision!==1||!Number.isInteger(p.day)||!inRange('day',1,7)||
+  if(!p||Object.keys(p).some(k=>k!=='noise'&&k!=='tracking'&&k!=='space'&&!Object.hasOwn(defaults,k))||p.revision!==1||!Number.isInteger(p.day)||!inRange('day',1,7)||
      ![6,12,24].includes(p.hours)||![5,10].includes(p.step)||p.hours*3600/p.step>12000||
      !inRange('lat',-90,90)||!inRange('lon',-180,180)||!inRange('mask',0,90)||![12,24,36].includes(p.count)||
      !['grgm1200a','grgm900c','sphere'].includes(p.field)||!inRange('phase_ps',0,1e6)||!inRange('rate_e15',0,1e6)||
@@ -19,6 +19,10 @@ const AFSCorrections=(()=>{
   if(p.tracking!==undefined){
    if(!p.noise)throw Error('Ranging requires navigation error simulation.');
    ranging().validate(p.tracking);
+  }
+  if(p.space!==undefined){
+   if(p.tracking?.laser!=='earth')throw Error('Space ranging comparisons exclude lunar laser stations.');
+   (node?require('./afs-space'):AFSSpace).validate(p.space);
   }
   return p;
  }
@@ -62,6 +66,10 @@ const AFSCorrections=(()=>{
   const other={...p,harmonics:field!=='sphere',fieldModel:field==='sphere'?'legacy':field};
   const fieldAt=M.field(other),station=M.ground(other);
   const names=data.meta.targets.map(x=>x.name),n=names.length;
+  const sphere={...p,harmonics:false,fieldModel:'legacy'};
+  const sphericalField=M.field(sphere),sphericalSite=M.ground(sphere);
+  let lastRate=0,sphericalPhase=0;
+  const lroSeries=[];
   const geometry=[];
   const history=Array.from({length:n+count},()=>[]),traces=names.map(()=>[]),timeline=[];
   const cases=[scenario(-1,0),...methods.flatMap((_,j)=>intervals.map(dt=>scenario(j,dt)))];
@@ -85,6 +93,15 @@ const AFSCorrections=(()=>{
     history[j].push({phase:phase+mismatch,rate:modelRate,drift:i?(modelRate-prev.rate)/step:0,diff,mismatch});
     return {...l,j,delay,truth};
    });
+   // Hold the reconstructed LRO trajectory and tidal forcing fixed while changing the lunar potential.
+   const lro=links[0],k0=[];
+   M.derivative(F.spice[0],sphericalSite(sphericalField(t)),k0,true);
+   if(i)sphericalPhase+=(lastRate+k0[6])*step/2;
+   lastRate=k0[6];
+   const point=sphericalPhase-lro.delay*k0[6];
+   lroSeries.push({utc:new Date(p.utc+t*1000).toISOString(),time_s:t,altitude_km:lro.altitude_km,
+    potential_J_kg:lro.potential_J_kg,station_J_kg:F.phi,gravity_ns:lro.gravity_ns,kinetic_ns:lro.motion_ns,
+    spherical_gravity_ns:point,field_difference_ps:1000*(lro.gravity_ns-point),above_mask:lro.used});
    const visible=links.filter(l=>l.used),archived=visible.filter(l=>l.j<n).length;
    const fit=L.solve(visible,false,true),valid=fit&&fit.pdop<=100;
    const gain=valid?fit.columns.reduce((v,a)=>v+Math.hypot(a[0],a[1],a[2]),0):null;
@@ -153,7 +170,8 @@ const AFSCorrections=(()=>{
   const simulate=noise=>reality().analyze({...config,noise},geometry,history,correct,f=>notify(65+Math.round(35*f)));
   const experiment=config.noise?simulate(config.noise):null;
   if(experiment&&compare)compare(simulate);
-  return {format:'afs-corrections-1',...(experiment?{experiment}:{}),config,ephemeris:data.meta,gravity:Object.fromEntries(Object.entries(R.sources()).filter(([url])=>url.includes('shadr'))),
+  return {format:'afs-corrections-1',...(experiment?{experiment}:{}),config,ephemeris:data.meta,lro:{kernel:data.meta.files.find(url=>url.includes('lrorg_')),
+    series:lroSeries,peak_difference_ps:peak(lroSeries.map(a=>a.field_difference_ps))},gravity:Object.fromEntries(Object.entries(R.sources()).filter(([url])=>url.includes('shadr'))),
    relays:{count,planes:p.planes,alt_km:p.alt,ecc:p.ecc,inc_deg:p.inc},epochs:epochs.length,fixes,hybrid,
    raw:{archive_peak_m:peak(cases[0].archive),fix_p95_m:p95(cases[0].positions)},guidance,sweep,timeline,traces};
  }

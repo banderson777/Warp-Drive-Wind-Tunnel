@@ -60,15 +60,62 @@ function CorrectionView(){
   if(options)for(const v of options)add(el,'option',v==='earth'?'Earth':v==='lunar'?'Lunar surface':v).value=v;
   else Object.assign(el,{type:'number',required:true,min:k.endsWith('pct')?0:.01,max:k.endsWith('pct')?100:1e6,step:'any'});
  }
- $('network').onchange=()=>$('sensors').disabled=$('sensors').hidden=$('network').value==='off';
- function fillTracking(p){
-  $('network').value=p?'on':'off';$('network').onchange();
-  for(const k of Object.keys(trackingLabels))$('g-'+k).value=(p||G.defaults)[k];
+ const S=AFSSpace;
+ const spaceLabels={reach_km:'Optical reach · km',availability_pct:'Optical returns · %',terminals:'Terminals per craft',acquire_s:'Lock time · s',cal_mm:'Calibration σ · mm',common_mm:'Shared orbit σ · mm'};
+ for(const [k,label] of Object.entries(spaceLabels)){
+  const [min,max,int]=S.limits[k];
+  Object.assign(add(add($('space-fields'),'label',label),'input'),{id:'cc-s-'+k,type:'number',required:true,min,max,step:int?1:'any'});
  }
+ $('network').onchange=()=>{
+  const mode=$('network').value,space=mode==='space';
+  $('sensors').disabled=$('sensors').hidden=mode==='off';
+  $('space-input').disabled=$('space-input').hidden=!space;
+  $('g-laser').disabled=space;
+  if(space)$('g-laser').value='earth';
+ };
+ function fillTracking(p,space){
+  for(const k of Object.keys(spaceLabels))$('s-'+k).value=(space||S.defaults)[k];
+  for(const k of Object.keys(trackingLabels))$('g-'+k).value=(p||G.defaults)[k];
+  $('network').value=space?'space':p?'on':'off';$('network').onchange();
+ }
+ function spacecraft(d){
+  const science=d.lro,rows=science.series,last=rows.at(-1),alt=rows.map(v=>v.altitude_km);
+  $('kernel').href=science.kernel;
+  $('lro-read').textContent='LRO altitude ranged from '+fmt(Math.min(...alt))+' to '+fmt(Math.max(...alt))+
+   ' km. Over '+d.config.hours+' h the modeled gravity term reached '+fmt(last.gravity_ns,6)+' ns and motion contributed '+fmt(last.kinetic_ns,6)+
+   ' ns. The peak clock difference between gravity models was '+fmt(science.peak_difference_ps)+' ps ('+fmt(science.peak_difference_ps*.299792458)+' mm of one-way light travel).';
+  const f=d.experiment?.tracking,space=f?.space;
+  $('space-results').hidden=!space;if(!space)return;
+  const {designs,links}=space,base=f.summary[0],perfect=f.summary.at(-1);
+  const rate=x=>x==null?'—':x.toFixed(2)+'%',mm=x=>x==null?'—':fmt(1000*x);
+  const passes=v=>v.cm_pass&&v.cross_ranges>0;
+  const flight=designs.filter(s=>['ka','code'].includes(s.id)),only=designs.filter(v=>v.mask===2);
+  $('space-title').textContent=!base.archive_scheduled||!base.fixes?'Insufficient geometry or updates for a verdict':
+   base.cm_pass?'The starting orbit already meets the 1 cm criterion':
+   flight.some(passes)?'A published benchmark scale meets the simulated 1 cm target':
+   only.some(passes)?'Only finer crosslinks meet 1 cm without Earth support':
+   designs.some(passes)?'The 1 cm target requires Earth support in this run':'No tested crosslink meets the 1 cm target';
+  $('space-context').textContent='Clock updates every '+d.config.interval+' s · '+d.config.noise.trials+' trials · '+d.config.noise.orbit_mm+
+   ' mm independent and '+d.config.space.common_mm+' mm shared orbit uncertainty per axis. Each pair compares spacecraft alone with the same crosslinks plus Earth radio and laser ranges.';
+  const view=designs.slice().sort((a,b)=>b.range_mm-a.range_mm||a.id.localeCompare(b.id)||a.mask-b.mask);
+  table('space-table',['Technology','Input scale','Range σ · mm','Earth support','3D P95 · mm','Within 1 cm','Archive ≤1 cm','Result'],
+   view.map(v=>[v.technology,v.evidence,v.range_mm,v.mask===2?'None':'Radio + laser',mm(v.p95_m),rate(v.cm_pct),rate(v.archive_cm_pct),
+    !v.cross_ranges?'No links':!v.archive_scheduled?'No geometry':v.cm_pass?'Pass':'Miss']));
+  $('space-table').querySelectorAll('tbody tr').forEach((tr,i)=>tr.lastElementChild.className=passes(view[i])?'cc-yes':'cc-no');
+  $('space-note').textContent='Within 1 cm without tracking · '+rate(base.cm_pct)+'   /   With perfect orbits · '+rate(perfect.cm_pct)+
+   '. Each trial had '+links.optical+' optical returns from '+links.cross+' candidate crosslink opportunities. No lunar surface lasers were used.';
+ }
+ $('space-csv').onclick=()=>download('technology',data.experiment.tracking.space.designs);
+ $('lro-csv').onclick=()=>download('lro-gravity',data.lro.series);
+ $('lro-plot').onclick=()=>{$('metric').selectedIndex=5;jump(data.lro.series.map(v=>Math.abs(v.field_difference_ps)));$('chart').scrollIntoView({block:'center'});};
+ $('space-save').onclick=()=>$('save').click();
+ for(const [k,interval] of [['short',120],['long',300]])$(k).onclick=()=>{
+  open({...data.config,interval});$('status').scrollIntoView({block:'center'});
+ };
  for(const id of ['base','precision','frontier'])$(id).onclick=()=>{
-  const preset=G.preset(id,R);
-  clear();fillNoise(preset.noise);fillTracking(preset.tracking);
-  $('status').textContent='Design loaded. Calculate to compare all tracking networks.';
+  const preset=$('network').value==='space'?S.preset(id,R,G):G.preset(id,R);
+  clear();fillNoise(preset.noise);fillTracking(preset.tracking,preset.space);
+  $('status').textContent='Design loaded. Calculate to compare tracking options.';
  };
  function networkResults(d){
   const results=d.experiment?.tracking;
@@ -76,8 +123,8 @@ function CorrectionView(){
   const {totals,summary}=results,all=summary.find(s=>s.mask===7),base=summary[0],ideal=summary.at(-1);
   const pct=x=>x==null?'—':x.toFixed(2)+'%',metres=x=>x==null?'—':fmt(x)+' m';
   const pass=s=>!s.archive_scheduled?'No geometry':s.cm_pass?'Both':s.meter_pass?'1 m':'Neither';
-  $('find').textContent=!all.archive_scheduled?'No archive-assisted reference fixes':!all.fixes?'No usable AFS corrections':
-   all.cm_pass?'Combined tracking meets both targets':all.meter_pass?'Combined tracking meets the meter target':'Combined tracking misses both targets';
+  $('find').textContent=(results.space?'Custom optical design · ':'')+(!all.archive_scheduled?'No archive-assisted reference fixes':!all.fixes?'No usable AFS corrections':
+   all.cm_pass?'Combined tracking meets both targets':all.meter_pass?'Combined tracking meets the meter target':'Combined tracking misses both targets');
   const cards=$('benefit');cards.replaceChildren();
   function card(label,value,note){
    const box=add(cards,'div');add(box,'span',label);add(box,'strong',value);add(box,'span',note);
@@ -146,9 +193,9 @@ function CorrectionView(){
   const index=+$('cursor').value,trace=data.traces[$('craft').selectedIndex],r=trace[index],fix=data.timeline[index];
   const metric=$('metric').selectedIndex;
   const trial=data.experiment?.trace;
-  const series=metric===4?['all_m','no_tracking_m'].map(k=>data.experiment.tracking.trace.map(v=>v[k])):metric===3?[trial,data.timeline].map(rows=>rows.map(v=>v.position_m===null?null:v.position_m*1000)):metric===0?[trace.map(a=>a.residual_ps)]:metric===1?[trace.map(a=>a.gravity_ps/1000),trace.map(a=>a.motion_ps/1000)]:
+  const series=metric===5?[data.lro.series.map(v=>v.field_difference_ps)]:metric===4?['all_m','no_tracking_m'].map(k=>data.experiment.tracking.trace.map(v=>v[k])):metric===3?[trial,data.timeline].map(rows=>rows.map(v=>v.position_m===null?null:v.position_m*1000)):metric===0?[trace.map(a=>a.residual_ps)]:metric===1?[trace.map(a=>a.gravity_ps/1000),trace.map(a=>a.motion_ps/1000)]:
    ['position_m','position_bound_m'].map(k=>data.timeline.map(a=>a[k]===null?null:a[k]*1000));
-  $('legend').textContent=['Mint · residual after correction','Mint · gravity    /    Gold · motion','Mint · 3D error    /    Gold · with uncertainty','Mint · noisy trial 1    /    Gold · reference','Mint · combined tracking    /    Gold · no tracking'][metric];
+  $('legend').textContent=['Mint · residual after correction','Mint · gravity    /    Gold · motion','Mint · 3D error    /    Gold · with uncertainty','Mint · noisy trial 1    /    Gold · reference','Mint · combined tracking    /    Gold · no tracking','LRO clock · GRGM1200A minus spherical Moon'][metric];
   const c=$('chart'),w=Math.max(210,c.clientWidth),h=236;
   c.width=w*2;c.height=h*2;
   const ctx=c.getContext('2d');ctx.scale(2,2);
@@ -167,6 +214,11 @@ function CorrectionView(){
    ctx.stroke();
   });
   ctx.fillStyle='#ffffff';ctx.fillRect(X(index),10,1,h-36);
+  if(metric===5){
+   const v=data.lro.series[index];
+   $('read').textContent=v.utc+' · LRO · '+fmt(v.altitude_km)+' km altitude · gravity '+fmt(v.gravity_ns,7)+' ns · spherical gravity '+fmt(v.spherical_gravity_ns,7)+' ns · difference '+fmt(v.field_difference_ps,6)+' ps · motion '+fmt(v.kinetic_ns,7)+' ns';
+   return;
+  }
   if(metric===4){
    const v=data.experiment.tracking.trace[index];
    $('read').textContent=r.utc+' · trial 1 · '+(v.issue_s==null?'No fix':'tracking age '+(v.time_s-v.tracking_s)+' s · message age '+(v.time_s-v.issue_s)+' s · combined '+fmt(v.all_m)+' m · no tracking '+fmt(v.no_tracking_m)+' m · perfect orbit '+fmt(v.perfect_m)+' m');
@@ -183,7 +235,7 @@ function CorrectionView(){
    fix.links+' links · '+(fix.position_m===null?'no fix':'3D error '+fmt(fix.position_m*1000)+' mm · receiver bias '+fmt(fix.receiver_ps)+' ps');
  }
  function render(d){
-  data=d;$('results').hidden=false;networkResults(d);simulation(d);
+  data=d;$('results').hidden=false;spacecraft(d);networkResults(d);simulation(d);
   const p=d.config,index=d.sweep.findIndex(s=>s.order===p.order&&s.interval_s===p.interval),s=d.sweep[index];
   $('outcome').replaceChildren();
   const coverage=d.fixes+' of '+d.epochs+' epochs yielded a fix. '+d.hybrid+' included an archived trajectory.';
@@ -213,7 +265,7 @@ function CorrectionView(){
   $('cursor').value=arr.reduce((best,x,i)=>x>arr[best]?i:best,0);plot();
  }
  $('peak').onclick=()=>{$('metric').selectedIndex=0;jump(data.traces[$('craft').selectedIndex].map(r=>Math.abs(r.residual_ps)));};
- $('worst').onclick=()=>$('metric').selectedIndex===4?jump(data.experiment.tracking.trace.map(r=>r.all_m??-1)):jump(($('metric').selectedIndex===3?data.experiment.trace:data.timeline).map(r=>r.position_m??-1));
+ $('worst').onclick=()=>$('metric').selectedIndex===5?$('lro-plot').click():$('metric').selectedIndex===4?jump(data.experiment.tracking.trace.map(r=>r.all_m??-1)):jump(($('metric').selectedIndex===3?data.experiment.trace:data.timeline).map(r=>r.position_m??-1));
  new ResizeObserver(()=>{if(data&&!$('panel').hidden)plot();}).observe($('chart'));
  function clear(){
   job?.terminate();job=null;data=null;$('results').hidden=true;$('cancel').hidden=true;$('run').disabled=false;$('notice').textContent='';
@@ -222,9 +274,9 @@ function CorrectionView(){
   clear();$('panel').hidden=false;
   try{
    C.validate(p);
-   for(const k of fields)$(k).value=p[k];fillNoise(p.noise);fillTracking(p.tracking);
+   for(const k of fields)$(k).value=p[k];fillNoise(p.noise);fillTracking(p.tracking,p.space);
    $('status').textContent='Loading the archived spacecraft ephemerides…';
-   const w=job=new Worker('correction-worker.js?v=83');
+   const w=job=new Worker('correction-worker.js?v=84');
    $('cancel').hidden=false;$('run').disabled=true;
    w.onerror=e=>{if(w===job){clear();$('status').textContent=e.message||'Could not load the correction study.';}};
    w.onmessage=({data:a})=>{
@@ -241,11 +293,12 @@ function CorrectionView(){
  $('form').onsubmit=e=>{
   e.preventDefault();const p={revision:1};for(const k of fields)p[k]=k==='field'?$(k).value:+$(k).value;
   if($('profile').value!=='off')p.noise=Object.fromEntries(Object.keys(labels).map(k=>[k,+$('n-'+k).value]));
-  if(p.noise&&$('network').value==='on')p.tracking=Object.fromEntries(Object.keys(trackingLabels).map(k=>[k,k==='laser'?$('g-'+k).value:+$('g-'+k).value]));
+  if(p.noise&&$('network').value!=='off')p.tracking=Object.fromEntries(Object.keys(trackingLabels).map(k=>[k,k==='laser'?$('g-'+k).value:+$('g-'+k).value]));
+  if(p.tracking&&$('network').value==='space')p.space=Object.fromEntries(Object.keys(spaceLabels).map(k=>[k,+$('s-'+k).value]));
   open(p);
  };
  $('cancel').onclick=()=>{clear();$('status').textContent='Calculation stopped.';};
- $('reset').onclick=()=>open({...C.defaults,noise:R.defaults,tracking:G.defaults});
+ $('reset').onclick=()=>open($('network').value==='space'?{...C.defaults,interval:120,...S.preset('frontier',R,G)}:{...C.defaults,noise:R.defaults,tracking:G.defaults});
  $('full').onclick=()=>$('json').click();
  $('noisecsv').onclick=()=>download('simulated-cadence',data.experiment.sweep);
  $('trialcsv').onclick=()=>download('trials',data.experiment.trials);
@@ -264,5 +317,5 @@ function CorrectionView(){
   document.getElementById('tx-share').click();
  };
  return {open,hide(){clear();$('panel').hidden=true;},shown:()=>!$('panel').hidden,
-  snapshot:()=>data?{corrections:data.config}:{},summary:()=>data?'AFS clock corrections · '+data.config.day+' Apr 2012 · '+C.methods[data.config.order]+' · '+data.config.interval+' s'+(data.experiment?.tracking?' · combined tracking P95 '+fmt(data.experiment.tracking.summary.find(s=>s.mask===7).p95_m)+' m':data.experiment?' · '+data.config.noise.trials+' trials · P95 '+fmt(data.experiment.selected.p95_m)+' m':''):''};
+  snapshot:()=>data?{corrections:data.config}:{},summary:()=>data?(data.config.space?'AFS space ranging · ':'AFS clock corrections · ')+data.config.day+' Apr 2012 · '+C.methods[data.config.order]+' · '+data.config.interval+' s'+(data.experiment?.tracking?' · combined tracking P95 '+fmt(data.experiment.tracking.summary.find(s=>s.mask===7).p95_m)+' m':data.experiment?' · '+data.config.noise.trials+' trials · P95 '+fmt(data.experiment.selected.p95_m)+' m':''):''};
 }
