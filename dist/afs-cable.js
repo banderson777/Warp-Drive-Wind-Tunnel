@@ -99,6 +99,7 @@ const AFSCable=(()=>{
   if(run.timing)timing(run,run.timing);
   if(run.stability!=null)(node?require('./afs-stability'):Stability).study(run.stability);
   if(run.survey!=null)(node?require('./grail-survey'):GrailSurvey).validate(run.survey);
+  if(run.corrections!=null)(node?require('./afs-corrections'):AFSCorrections).validate(run.corrections);
   if(run.flight!=null)(node?require('./flight-lab'):FlightLab).validate(run.flight);
   if(run.corridor!=null)(node?require('./afs-corridor'):AFSCorridor).validate(run.corridor);
   if(run.mission!=null)(node?require('./afs-mission'):AFSMission).validate(run.mission);

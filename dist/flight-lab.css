@@ -1,4 +1,15 @@
-#fl-panel #redshift-open,#fl-panel #ot-run{background:#85e8d4;border-color:#85e8d4;color:#092732;font-weight:700}
+#cc-panel{min-width:0;overflow-wrap:anywhere;scroll-margin-top:10px}
+#cc-panel h3{margin:6px 0 10px}
+#cc-panel h4{margin:16px 0 10px}
+#cc-panel #cc-guide tr:nth-child(even){background:#0c1e30}
+#cc-panel #cc-outcome{border-left:3px solid #82e3cd;padding:6px 16px;background:#102b38}
+#cc-outcome strong,#cc-legend,#cc-status{color:#8ee8d7}
+#cc-chart{width:100%;display:block;height:236px;background:#06111f;margin:14px 0;border-radius:8px}
+#cc-cursor{accent-color:#8ee8d7;margin:4px 0 10px}
+#cc-panel .fl-scroll{max-height:400px;margin-bottom:15px}
+#cc-panel thead{position:sticky;top:0;background:#122638;color:#bcece7}
+#cc-panel tr.cc-active{background:#1b3947}
+#fl-panel #cc-open,#fl-panel #cc-run,#fl-panel #redshift-open,#fl-panel #ot-run{background:#85e8d4;border-color:#85e8d4;color:#092732;font-weight:700}
 #ot-redshift,#ot-contrast{margin:14px 0;border-left:3px solid #79e7cf;background:#0e273b;padding:2px 15px}
 #ot-redshift details,#ot-contrast details{margin:12px 0}
 #ot-redshift a,#ot-confounding{color:#9aefdb}

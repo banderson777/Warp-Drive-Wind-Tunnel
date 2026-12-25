@@ -125,7 +125,7 @@ const CableView=(()=>{
  function restore(run){
   X.check(run);
   ({model,options:opts,tag,receipt,pvt}=structuredClone(run));stability.restore(run.stability);fill();refresh(run.timing);text('status','Plan restored. Hardware remains disconnected.');
-  mission.restore(run.mission);corridor.restore(run.corridor);flight.restore(run.flight,run.survey);
+  mission.restore(run.mission);corridor.restore(run.corridor);flight.restore(run.flight,run.survey,run.corrections);
  }
  function record(){
   snapshot();

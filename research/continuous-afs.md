@@ -1,0 +1,36 @@
+# Continuous AFS clock corrections
+
+[Open the simulator](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=corrections&v=81#afs-tx) · [Daily CSV](afs-cadence-week.csv) · [Reproduction script](afs-cadence.cjs)
+
+## What the replay supports
+
+The reference station is at 89.5° S, 35° E on the lunar reference sphere with a 5° elevation mask. The test uses seven separate runs starting at UTC midnight on April 1–7, 2012. Each run starts with aligned clocks, restarts the simulated relays, samples every 10 seconds for 24 hours and includes both endpoints. The reference and correction use the same gravity model and trajectories. Additional timing and orbit errors start at zero.
+
+The longest tested intervals that passed **on every day** are below. The peak column is the larger of the worst archived clock range error and worst 3D position error across all days. Each tolerance is an alternative limit for one additional per-link error, with the other two set to zero. Values are rounded.
+
+| Prediction | Target | Interval | Update rate | Peak | Phase | LOS orbit | Fractional rate |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Phase only | 1 m | 40 s | 25 mHz | 0.857 m | 73.8 ps | 22.1 mm | 1.84 × 10⁻¹² |
+| Phase + rate | 1 m | 1,500 s | 0.667 mHz | 0.936 m | 26.3 ps | 7.89 mm | 1.85 × 10⁻¹⁴ |
+| Phase + rate | 1 cm | 160 s | 6.25 mHz | 9.40 mm | 1.44 ps | 0.431 mm | 8.98 × 10⁻¹⁵ |
+| Phase + rate + drift | 1 m | 1,700 s | 0.588 mHz | 0.949 m | 171 ps | 51.1 mm | 1.00 × 10⁻¹³ |
+| Phase + rate + drift | 1 cm | 150 s | 6.67 mHz | 7.63 mm | 2.95 ps | 0.883 mm | 1.96 × 10⁻¹⁴ |
+
+No phase-only interval from 10 s through 6 h met the centimeter target across all seven days. For each row the script intersects actual passes, since changing the update phase relative to the orbit can make performance nonmonotonic. The drift predictor starts cold each day. A more complex predictor can still miss a peak. The table gives sampled design points. Allow margin for unmodeled effects before selecting an interval.
+
+## Reproduce and inspect
+
+Run `node research/afs-cadence.cjs > daily.csv` at the repository root. Standard output contains daily maxima and standard error reports the joint passing intervals and tolerances. Run `node correction-test.cjs` for sign, geometry, sampling, gravity mismatch and no-coverage checks. Reducing the integration step from 10 to 5 seconds changed the default 300-second linear prediction range residual by at most 1.42 µm at shared epochs in the first six hours of April 1. This checks numerical sampling only.
+
+The notebook saves the inputs for deterministic replay. Download the full JSON to retain the complete results and source metadata. The clock CSV includes every archived epoch, even when a craft is below the mask. Use the visibility flag when interpreting links. The fixes CSV leaves unavailable solutions blank. The sweep CSV records each tested combination, including passing flags and individual tolerances. A blank tolerance means no feasible nonnegative value with the other errors fixed or no usable archived geometry.
+
+## Model and assumptions
+
+* The bundled [LRO](https://naif.jpl.nasa.gov/pub/naif/pds/data/lro-l-spice-6-v1.0/lrosp_1000/data/spk/lrorg_2012076_2012169_v01.bsp) and [GRAIL](https://naif.jpl.nasa.gov/pub/naif/pds/data/grail-l-spice-6-v1.0/grlsp_1000/data/spk/grail_120301_120529_nav_v01.bsp) reconstructed trajectories are sampled from CSPICE every 30 s and interpolated within navigation segments. Velocities are inertial components expressed on DE421 lunar principal axes. Interpolating at 5 or 10 s adds no observations.
+* The reference uses [GRGM1200A](https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1/grail_1001/shadr/gggrx_1200a_sha.tab) through degree 180 at the surface and on archive tracks, plus Earth and Sun quadrupole tides. For a model mismatch choose [GRGM900C](https://pds-geosciences.wustl.edu/grail/grail-l-lgrs-5-rdr-v1/grail_1001/shadr/gggrx_0900c_sha.tab) through 90 or a spherical Moon. Each alternative accumulates its own clock discrepancy over the same trajectory. A message refresh does not erase that discrepancy.
+* Integrate the signed spacecraft-minus-station rate `[(Φsat − Φsite) + (vsite² − vsat²)/2] / c²` using negative potential and trapezoidal quadrature along the archive. Relays use fourth-order Runge–Kutta integration and degree 12 in orbit. The station rotates with the Moon. Signal travel time is iterated using local velocity and acceleration. The clock is evaluated at emission with a first-order light-time adjustment. The uncorrected pseudorange includes lunar Shapiro delay minus the satellite clock offset in range units.
+* With d seconds from the reference epoch to transmission, add `−(b + f d + ½ a d²)` to the transmit timestamp, omitting higher coefficients for the simpler models. The rate derivative is a one-step backward difference with zero initial slope. The expiring message is evaluated immediately before replacement. The receiver removes Shapiro delay separately. The additive correction follows [NASA LSIS–AFS v1.0 §§2.5.3–5](https://www.nasa.gov/wp-content/uploads/2025/02/lunanet-signal-in-space-recommended-standard-augmented-forward-signal-vol-a.pdf#page=37). Polynomial order, precision, update policy and the site-relative clock reference are study assumptions. A deployable broadcast would need a common reference timescale and the receiver's transformation to local proper time.
+* Three archival trajectories cannot determine four unknowns on their own. The geometry includes 24 simulated AFS relays in four planes with 75° inclination, 4,800 km nominal altitude and eccentricity 0.15. Each valid epoch solves linearized east, north, up and clock with equal weights, at least four links and PDOP ≤ 100. The reference case yielded 60,487 fixes, of which 6,464 included at least one archival trajectory. P95 is the nearest rank among valid fixes. The pass rule requires at least one archive-assisted fix and checks all valid fixes plus all three archive clock histories, including below-mask clock errors. It does not guarantee availability.
+* For each link the additional error bound is `u = c(phase + age × |fractional rate|) + LOS orbit error` in SI units. The initial sample allows for light time before the first knot. At a fix with pseudoinverse G the triangle inequality gives `||Gxyz residual|| + u Σⱼ ||Gxyz[:,j]||`. The worst archived clock range error receives an additional u. Solving these inequalities for one variable across all epochs gives the displayed tolerances. This conservative treatment of unknown signs does not estimate orbit accuracy from flight data.
+
+GRAIL and LRO did not transmit AFS. These are simulated relativistic contributions to a navigation budget. No flight clocks, receiver noise, multipath, terrain, packet losses, latency, hardware calibration or independent orbit truth enter the estimates. They do not demonstrate centimeter navigation or an independent gravitational redshift detection. See [Ashby and Patla](https://doi.org/10.3847/1538-3881/ad643a) and [High-precision Relativistic Timescales for Cislunar Navigation](https://doi.org/10.3847/1538-4357/ae25ff) for lunar time conventions and higher-order contributions.

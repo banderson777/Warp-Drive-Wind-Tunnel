@@ -2,6 +2,10 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Continuous AFS clock corrections
+
+[Open the correction simulator](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=corrections&v=81#afs-tx) to compare clock prediction methods on archived LRO and GRAIL orbits. Test how lunar gravity, velocity, signal travel time and per-link errors affect timing and 3D navigation with simulated AFS relays. The [seven daily replays](research/continuous-afs.md) give the tested update intervals and separate clock and orbit error limits for 1 m and 1 cm targets.
+
 ## Gravitational clock signals, tracking gaps and AFS
 
 [Open the adaptive GRAIL and AFS laboratory](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=adaptive&v=80#afs-tx). Inspect the gravitational signature left after removing motion, estimate error covariance from tracking residuals and compare overlapping trajectories during ground outages. A separate 24-hour receiver simulation shows the effect of clock corrections and update intervals on AFS time, range and position.

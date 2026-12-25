@@ -149,7 +149,7 @@ const Lunar=(()=>{
     reduced_chi2:rows.length>1?rows.reduce((a,v,i)=>a+(v.residual_ns-bias)**2*weights[i],0)/(rows.length-1):null};
  }
  // Linearized equal-weight range and range-rate fits. Last coordinate is clock in meters.
- function solve(links,responses=false){
+ function solve(links,responses=false,project=false){
   if(links.length<4)return null;
   const mat=Array.from({length:4},(_,i)=>Array.from({length:12},(_,j)=>{
     if(j>=4&&j<8)return +(i===j-4);
@@ -166,6 +166,8 @@ const Lunar=(()=>{
   const col=i=>mat.slice(0,3).map(v=>v[i]);
   return {pdop:Math.sqrt(mat[0][4]+mat[1][5]+mat[2][6]),tdop:Math.sqrt(mat[3][7]),east_m:mat[0][8],north_m:mat[1][8],up_m:mat[2][8],
     position_m:norm(col(8)),clock_ns:mat[3][8]*1e9/C,velocity_m_s:norm(col(9)),drift_ns_s:mat[3][9]*1e9/C,
+    // Columns of (HᵀH)⁻¹ Hᵀ map range biases to ENU and clock (all metres).
+    ...(project?{columns:links.map(({h})=>mat.map(row=>h.reduce((s,v,i)=>s+v*row[i+4],0)))}:{}),
     ...(responses?{response1:[...col(10),mat[3][10]*1e9/C],response2:[...col(11),mat[3][11]*1e9/C]}:{}),
     corrected_m:norm(col(10)),uncorrected_m:norm(col(11))};
  }

@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="afs-cable.css">
 <link rel="stylesheet" href="afs-mission.css">
 <link rel="stylesheet" href="afs-corridor.css">
-<link rel="stylesheet" href="flight-lab.css?v=80">
+<link rel="stylesheet" href="flight-lab.css?v=81">
 <script defer src="equations.js"></script>
 <script defer src="tensor.js"></script>
 <script defer src="metrics.js"></script>
@@ -82,7 +82,7 @@
 <script defer src="moon-samples.js"></script>
 <script defer src="solar.js"></script>
 <script defer src="solar-view.js"></script>
-<script defer src="lunar.js?v=70"></script>
+<script defer src="lunar.js?v=81"></script>
 <script defer src="lunar-plot.js"></script>
 <script defer src="lunar-view.js"></script>
 <script defer src="afs-tables.js"></script>
@@ -91,7 +91,7 @@
 <script defer src="afs-view.js"></script>
 <script defer src="afs-bench.js"></script>
 <script defer src="afs-bench-view.js"></script>
-<script defer src="afs-cable.js?v=61"></script>
+<script defer src="afs-cable.js?v=81"></script>
 <script defer src="afs-fleet.js"></script>
 <script defer src="afs-reference.js"></script>
 <script defer src="afs-terrain-data.js"></script>
@@ -149,8 +149,10 @@
 <script defer src="precision-view.js?v=70"></script>
 <script defer src="grail-survey.js?v=70"></script>
 <script defer src="survey-view.js?v=70"></script>
-<script defer src="flight-view.js?v=80"></script>
-<script defer src="afs-cable-view.js?v=61"></script>
+<script defer src="afs-corrections.js?v=81"></script>
+<script defer src="correction-view.js?v=81"></script>
+<script defer src="flight-view.js?v=81"></script>
+<script defer src="afs-cable-view.js?v=81"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="lab-optics.js"></script>
 <script defer src="lab-tools.js"></script>
@@ -274,12 +276,54 @@
 <section id="tx-lab" hidden>
  <div class="hb-row">
   <div><span class="eyebrow">SDR BENCH · CONDUCTED TEST</span><h2>Cabled AFS playback</h2></div>
-  <div class="hb-actions"><button id="tx-back">SDR bench</button><button id="msn-open">Lunar mission</button><button id="fl-open">NASA / JPL · Flight data</button><button id="cr-all">Moonbase · Artemis atlas</button><button id="cr-open">Moonbase · Long traverses</button><button id="msn-polar">Moonbase · South pole &amp; Artemis</button><button id="msn-nac">Moonbase · Hazards &amp; power</button><button id="msn-plan">Moonbase · Plan rover routes</button><button id="msn-terrain">Moonbase · Terrain &amp; rovers</button><button id="msn-join">Moonbase · Joint AFS</button><button id="msn-spice">Compare SPICE missions</button><button id="msn-grail">NASA/JPL GRAIL replay</button><button id="tx-jump">Synchronized TX/RX</button><button id="stab-jump">Long-term stability</button><button id="tx-save">Save to notebook</button><button id="tx-share">Share study</button></div>
+  <div class="hb-actions"><button id="tx-back">SDR bench</button><button id="msn-open">Lunar mission</button><button id="cc-jump">AFS clock corrections</button><button id="fl-open">NASA / JPL · Flight data</button><button id="cr-all">Moonbase · Artemis atlas</button><button id="cr-open">Moonbase · Long traverses</button><button id="msn-polar">Moonbase · South pole &amp; Artemis</button><button id="msn-nac">Moonbase · Hazards &amp; power</button><button id="msn-plan">Moonbase · Plan rover routes</button><button id="msn-terrain">Moonbase · Terrain &amp; rovers</button><button id="msn-join">Moonbase · Joint AFS</button><button id="msn-spice">Compare SPICE missions</button><button id="msn-grail">NASA/JPL GRAIL replay</button><button id="tx-jump">Synchronized TX/RX</button><button id="stab-jump">Long-term stability</button><button id="tx-save">Save to notebook</button><button id="tx-share">Share study</button></div>
  </div>
  <section id="fl-panel" hidden aria-labelledby="fl-title">
   <div class="hb-row"><div><small>NASA PDS &nbsp; / &nbsp; JPL NAIF</small><h2 id="fl-title">Flight data comparison</h2></div><button id="fl-close">Close</button></div>
   <p>Predict a lunar orbit from an archived state. Test how much the Moon's uneven gravity changes the fit to tracking data and reconstructed trajectories.</p>
-  <div class="hb-actions"><button id="adaptive-open">GRAIL gravity and AFS</button><button id="segments-open">Recover GRAIL orbits</button><button id="jointorbits-open">Joint GRAIL orbit estimator</button><button id="multiday-open">Multi-day GRAIL orbits</button><button id="orbits-open">Reconstruct GRAIL orbits</button><button id="tracking-open">GRAIL Doppler &amp; ranging</button><button id="redshift-open">Clock &amp; orbit optimizer</button><button id="optimize-open">Mission optimizer</button><button id="mit-open">Comb stabilization</button><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
+  <div class="hb-actions"><button id="cc-open">Continuous AFS corrections</button><button id="adaptive-open">GRAIL gravity and AFS</button><button id="segments-open">Recover GRAIL orbits</button><button id="jointorbits-open">Joint GRAIL orbit estimator</button><button id="multiday-open">Multi-day GRAIL orbits</button><button id="orbits-open">Reconstruct GRAIL orbits</button><button id="tracking-open">GRAIL Doppler &amp; ranging</button><button id="redshift-open">Clock &amp; orbit optimizer</button><button id="optimize-open">Mission optimizer</button><button id="mit-open">Comb stabilization</button><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
+  <section id="cc-panel" hidden aria-labelledby="cc-heading">
+   <small>LUNAR NAVIGATION &nbsp; / &nbsp; AFS</small>
+   <h3 id="cc-heading">How often should an AFS clock correction be updated?</h3>
+   <p>Replay LRO and GRAIL A/B as hypothetical transmitters. Compare a fixed clock offset with continuous predictions of clock offset from frequency and drift. Clock rates are relative to a rotating lunar surface station.</p>
+   <form id="cc-form">
+    <div class="fl-fields" id="cc-orbit"></div>
+    <h4>Correction and per-link uncertainty</h4>
+    <div class="fl-fields" id="cc-budget"></div>
+    <p>Every run tests all methods and intervals. The selected pair sets the trace below. Zero uncertainty isolates the relativistic model. Try a clock phase error of 1 ps and an orbit error of 0.5 mm to test the remaining margin.</p>
+    <div class="hb-actions"><button id="cc-run">Calculate corrections</button><button type="button" id="cc-cancel" hidden>Stop</button><button type="button" id="cc-reset">Restore reference case</button></div>
+   </form>
+   <p id="cc-status" role="status"></p>
+   <div id="cc-results" hidden>
+    <div id="cc-outcome"></div>
+    <h4>Longest tested update interval within each target</h4>
+    <div id="cc-guide" class="fl-scroll"></div>
+    <p>Each row must keep the largest sampled clock range error on all three archived tracks and the 3D error of every valid fix within the target, including the entered uncertainties. Each maximum varies one error source at a time, holding the others fixed. A dash means no qualifying interval. Shorter intervals can move updates into less favorable geometry. Check the sweep before choosing a schedule.</p>
+    <div class="hb-actions"><button id="cc-save">Save to notebook</button><button id="cc-share">Share study</button><button id="cc-json">Full results JSON</button><button id="cc-sweep">Update sweep CSV</button><button id="cc-epochs">Fixes CSV</button><button id="cc-traces">Clock corrections CSV</button></div>
+    <p id="cc-notice" role="status"></p>
+    <div class="fl-plot">
+     <div class="hb-row"><h4 id="cc-view"></h4><label>Archived trajectory<select id="cc-craft"></select></label></div>
+     <label>Plot<select id="cc-metric"><option>Signed clock residual · ps</option><option>Gravity and motion · ns</option><option>3D position error and bound · mm</option></select></label>
+     <canvas id="cc-chart" width="1200" height="236" aria-label="Time series for the selected metric. Inspect epochs with the slider below."></canvas>
+     <label><span id="cc-legend"></span><input type="range" id="cc-cursor" min="0" step="1" value="0"></label>
+     <div class="hb-actions"><button id="cc-peak">Largest clock residual</button><button id="cc-worst">Largest 3D error</button></div>
+     <p id="cc-read"></p>
+    </div>
+    <details><summary>Seven-day reference comparison · 1–7 April 2012</summary>
+     <p>Across seven separate 24-hour runs with the default station, 24 simulated relays, matched gravity models and zero additional errors, phase and rate updates passed every day at 1,500 s for 1 m and 160 s for 1 cm. Including drift gave 1,700 s and 150 s respectively. These are the longest common tested intervals. Each day restarted the clock fit and relay simulation.</p>
+     <p>At 160 s the centimeter case allowed 1.44 ps of clock phase error or 0.431 mm of projected orbit error considered separately. Try shorter intervals to reserve margin for other errors. <a href="https://github.com/banderson777/Warp-Drive-Wind-Tunnel/blob/main/research/continuous-afs.md">Methods and daily results</a></p>
+    </details>
+    <details><summary>All tested intervals and 95th percentiles</summary><p>Errors in meters. The two P95 columns use all valid fixes and only those with an archived link, respectively. Peak bounds include the entered errors. Coverage is reported separately.</p><div class="fl-scroll" id="cc-all"></div></details>
+    <details><summary>Model, limitations and source files</summary>
+     <p>Reference rates combine the potential difference divided by c² with the surface minus orbital speed squared divided by 2c². The model includes Earth and Sun tides, lunar rotation, transmit time and the lunar Shapiro delay. GRGM1200A is truncated at degree 180 for the surface and archived trajectories. Synthetic relays use degree 12 in orbit. The alternative gravity solutions change clock predictions on the same tracks, with phase differences accumulating from the start of each run.</p>
+     <p>All clocks start aligned. Each update supplies modeled phase, optionally frequency and its backward difference, with zero initial drift. The receiver adds the negative predicted offset at transmission and removes path delay separately. The expiring message is tested at each boundary. These polynomials and intervals are research assumptions. The AFS message format is preliminary.</p>
+     <p>Positions use equal-weight linearized east, north, up and clock solutions with at least four links and PDOP ≤ 100. The simulated relays occupy four 75° planes at 4,800 km nominal altitude and eccentricity 0.15. A conservative bound adds the sum of position response norms times the per-link phase, frequency aging over message age and line-of-sight orbit uncertainty. One meter of one-way light travel is 3,336 ps and one centimeter is 33.36 ps. Geometry can tighten those limits.</p>
+     <p>The pinned CSPICE archive samples reconstructed states every 30 seconds in the DE421 lunar principal-axis frame. Finer steps interpolate those states. GRAIL and LRO carried no AFS transmitters. The simulation omits RF noise, terrain, actual broadcast latency, instrument calibration and independent clock observations. The sampled bounds do not establish continuous coverage or flight accuracy.</p>
+     <div id="cc-sources"></div>
+     <p><a href="https://www.nasa.gov/wp-content/uploads/2025/02/lunanet-signal-in-space-recommended-standard-augmented-forward-signal-vol-a.pdf#page=37">NASA LSIS–AFS, §§2.5.3–5</a> · <a href="https://doi.org/10.3847/1538-3881/ad643a">Ashby and Patla on lunar time</a> · <a href="https://doi.org/10.3847/1538-4357/ae25ff">High-precision relativistic timescales</a></p>
+    </details>
+   </div>
+  </section>
   <section id="ot-panel" hidden>
    <div class="hb-row"><div><small>OPTICAL TIME TRANSFER · GRAIL A / B</small><h3 id="ot-heading">Can an optical link isolate gravitational time dilation?</h3></div><span>Independent 5σ test</span></div>
    <p>Replay the separation and relative motion of the GRAIL spacecraft with a simulated two-way optical link. The fit uses no AFS observations or auxiliary orbit updates. Published measurements inform the models. Neither spacecraft flew these optical terminals.</p>
@@ -406,6 +450,7 @@
     <section id="ot-od" hidden>
      <p id="ot-od-finding"></p>
      <section id="ot-gap-results" hidden>
+      <button type="button" id="cc-gap">Test continuous AFS corrections on SPICE orbits</button>
       <h4>Gravity and motion in the selected window</h4>
       <p id="ot-gap-window"></p>
       <div class="hb-actions"><button id="ot-gap-good">Inspect a validated gap</button><button id="ot-gap-bad">Inspect a rejected gap</button><button id="ot-gap-clocks">Clock signatures CSV</button></div>

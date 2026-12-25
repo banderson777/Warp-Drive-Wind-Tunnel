@@ -124,7 +124,7 @@ function FlightView(){
  function stop(){
   job?.terminate();job=null;$('stop').hidden=true;$('run').disabled=$('fresh').disabled=false;
  }
- function reset(){stop();active=null;points=[];$('results').hidden=true;status('Choose an interval and retrieve the mission data.');}
+ function reset(){corrections.hide();stop();active=null;points=[];$('results').hidden=true;status('Choose an interval and retrieve the mission data.');}
  function fill(p){
   for(const k of ['day','hour','hours','mission','degree','lead'])$(k).value=p[k];
   const grail=p.mission!=='lro',packet=p.mission==='raw';
@@ -159,7 +159,11 @@ function FlightView(){
   }catch(e){stop();status(e.message,true);}
  }
  const survey=SurveyView(p=>{launch(p);show();});
- const optical=OpticalView();
+ const optical=OpticalView(),corrections=CorrectionView();
+ const openCorrections=p=>{
+  reset();optical.hide();survey.clear();show();corrections.open(p);
+ };
+ for(const id of ['cc-open','cc-jump','cc-gap'])document.getElementById(id).onclick=()=>openCorrections(AFSCorrections.defaults);
  const openSurvey=settings=>{
   reset();
   if(settings?.optical){survey.clear();optical.open(settings);}
@@ -194,8 +198,8 @@ function FlightView(){
  $('stop').onclick=()=>{stop();status('Stopped. No comparison was saved.');};
  $('primary').onclick=()=>launch(D);$('extended').onclick=()=>launch({...D,day:'2012-10-01'});$('orbiter').onclick=()=>launch(lro);
  const show=()=>{$('panel').hidden=false;requestAnimationFrame(()=>$('panel').scrollIntoView({block:'start'}));};
- $('open').onclick=()=>{show();if(!active&&!job&&!survey.shown()&&!optical.shown())launch(read());};
- $('close').onclick=()=>{stop();$('panel').hidden=true;$('open').focus();};
+ $('open').onclick=()=>{show();if(!corrections.shown()&&!active&&!job&&!survey.shown()&&!optical.shown())launch(read());};
+ $('close').onclick=()=>{corrections.hide();stop();$('panel').hidden=true;$('open').focus();};
  const file=()=>active.config.mission+'-'+active.config.day;
  $('stream').onclick=()=>{
   const keys=['tag','t','metres','snr','phase','channel','arc','nearest'];
@@ -210,10 +214,10 @@ function FlightView(){
  $('save').onclick=()=>document.getElementById('tx-save').click();
  $('share').onclick=()=>{if(!Accounts.data||!Accounts.share)return status('Sign in to share a study or export its JSON.',true);document.getElementById('tx-share').click();};
  fill(new URLSearchParams(location.search).get('source')==='raw'?packetStudy:D);
- if(location.hash==='#afs-tx'&&new URLSearchParams(location.search).get('lab')==='flight')window.addEventListener('load',()=>setTimeout(()=>{const mode=new URLSearchParams(location.search).get('source');if(mode==='adaptive')document.getElementById('adaptive-open').click();else if(mode==='segments')document.getElementById('segments-open').click();else if(mode==='jointorbits')document.getElementById('jointorbits-open').click();else if(mode==='multiday')document.getElementById('multiday-open').click();else if(mode==='orbits')document.getElementById('orbits-open').click();else if(mode==='tracking')document.getElementById('tracking-open').click();else if(mode==='redshift')document.getElementById('redshift-open').click();else if(mode==='optimize')document.getElementById('optimize-open').click();else if(mode==='stabilization')document.getElementById('mit-open').click();else if(mode==='environment')document.getElementById('env-open').click();else if(mode==='optical')document.getElementById('ot-open').click();else if(mode==='fusion')document.getElementById('fu-open').click();else if(mode==='technology')document.getElementById('tech-open').click();else if(mode==='requirements')document.getElementById('rq-open').click();else if(mode==='isolation')document.getElementById('iso-open').click();else if(mode==='carrier')document.getElementById('cp-open').click();else if(mode==='kalman')document.getElementById('kf-open').click();else if(mode==='errors')document.getElementById('es-open').click();else if(mode==='precision')document.getElementById('pc-open').click();else if(mode==='survey')openSurvey();else $('open').click();},200));
+ if(location.hash==='#afs-tx'&&new URLSearchParams(location.search).get('lab')==='flight')window.addEventListener('load',()=>setTimeout(()=>{const mode=new URLSearchParams(location.search).get('source');if(mode==='corrections')openCorrections(AFSCorrections.defaults);else if(mode==='adaptive')document.getElementById('adaptive-open').click();else if(mode==='segments')document.getElementById('segments-open').click();else if(mode==='jointorbits')document.getElementById('jointorbits-open').click();else if(mode==='multiday')document.getElementById('multiday-open').click();else if(mode==='orbits')document.getElementById('orbits-open').click();else if(mode==='tracking')document.getElementById('tracking-open').click();else if(mode==='redshift')document.getElementById('redshift-open').click();else if(mode==='optimize')document.getElementById('optimize-open').click();else if(mode==='stabilization')document.getElementById('mit-open').click();else if(mode==='environment')document.getElementById('env-open').click();else if(mode==='optical')document.getElementById('ot-open').click();else if(mode==='fusion')document.getElementById('fu-open').click();else if(mode==='technology')document.getElementById('tech-open').click();else if(mode==='requirements')document.getElementById('rq-open').click();else if(mode==='isolation')document.getElementById('iso-open').click();else if(mode==='carrier')document.getElementById('cp-open').click();else if(mode==='kalman')document.getElementById('kf-open').click();else if(mode==='errors')document.getElementById('es-open').click();else if(mode==='precision')document.getElementById('pc-open').click();else if(mode==='survey')openSurvey();else $('open').click();},200));
  return {
-  snapshot:()=>optical.shown()?optical.snapshot():active?{flight:active.config}:survey.snapshot(),
-  summary:()=>optical.summary()||survey.summary()||(active&&!$('panel').hidden?active.isolation?'GRAIL raw · '+active.config.day+' · AFS RMS '+fmt(active.summary.after_position_m.rms)+' m':active.config.mission.toUpperCase()+' · '+active.config.day+' · '+active.config.lead+' min orbit RMS '+fmt(active.summary.orbit_m.rms)+' m':''),
-  restore(p,scan){optical.hide();survey.clear();if(scan)return openSurvey(scan);reset();$('panel').hidden=!p;if(p){show();launch(p);}else fill(D);}
+  snapshot:()=>corrections.shown()?corrections.snapshot():optical.shown()?optical.snapshot():active?{flight:active.config}:survey.snapshot(),
+  summary:()=>corrections.summary()||optical.summary()||survey.summary()||(active&&!$('panel').hidden?active.isolation?'GRAIL raw · '+active.config.day+' · AFS RMS '+fmt(active.summary.after_position_m.rms)+' m':active.config.mission.toUpperCase()+' · '+active.config.day+' · '+active.config.lead+' min orbit RMS '+fmt(active.summary.orbit_m.rms)+' m':''),
+  restore(p,scan,cc){if(cc)return openCorrections(cc);optical.hide();survey.clear();if(scan)return openSurvey(scan);reset();$('panel').hidden=!p;if(p){show();launch(p);}else fill(D);}
  };
 }
