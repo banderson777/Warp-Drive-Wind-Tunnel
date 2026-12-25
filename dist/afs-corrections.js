@@ -1,18 +1,20 @@
 'use strict';
 const AFSCorrections=(()=>{
  const node=typeof module==='object',C=299792458,ps=C*1e-12;
+ const reality=()=>node?require('./afs-reality'):AFSReality;
  const defaults={revision:1,day:1,hours:24,step:10,lat:-89.5,lon:35,mask:5,count:24,field:'grgm1200a',
   phase_ps:0,rate_e15:0,orbit_mm:0,interval:300,order:1};
  const intervals=[10,20,30,40,50,60,90,120,130,140,150,160,170,180,240,300,450,600,900,1200,1300,1400,1500,1600,1700,1800,2700,3600,5400,7200,10800,21600];
  const methods=['Phase only','Phase + rate','Phase + rate + drift'];
  function validate(p){
   const inRange=(k,a,b)=>Number.isFinite(p[k])&&p[k]>=a&&p[k]<=b;
-  if(!p||Object.keys(p).some(k=>!Object.hasOwn(defaults,k))||p.revision!==1||!Number.isInteger(p.day)||!inRange('day',1,7)||
+  if(!p||Object.keys(p).some(k=>k!=='noise'&&!Object.hasOwn(defaults,k))||p.revision!==1||!Number.isInteger(p.day)||!inRange('day',1,7)||
      ![6,12,24].includes(p.hours)||![5,10].includes(p.step)||p.hours*3600/p.step>12000||
      !inRange('lat',-90,90)||!inRange('lon',-180,180)||!inRange('mask',0,90)||![12,24,36].includes(p.count)||
      !['grgm1200a','grgm900c','sphere'].includes(p.field)||!inRange('phase_ps',0,1e6)||!inRange('rate_e15',0,1e6)||
      !inRange('orbit_mm',0,1e6)||!intervals.includes(p.interval)||![0,1,2].includes(p.order))
    throw Error('Check correction inputs. Use 6 or 12 hours for a 5-second integration step.');
+  if(p.noise!==undefined)reality().validate(p.noise);
   return p;
  }
  // Add this signed offset to the transmitting clock. Coefficients are in ps, ps/s and ps/s².
@@ -43,7 +45,7 @@ const AFSCorrections=(()=>{
      [tag+'_max_los_mm',ok?feasible(config.orbit_mm+m*1000):null],[tag+'_max_rate_e15',ok?feasible(config.rate_e15+s.freq[i]):null]];
    }))};
  }
- async function run(config,notify=()=>{}){
+ async function run(config,notify=()=>{},compare){
   validate(config);
   const M=node?require('./afs-mission'):AFSMission,L=node?require('./lunar'):Lunar;
   const S=node?require('./afs-spice'):AFSSpice,R=node?require('./afs-reference'):AFSReference;
@@ -55,12 +57,13 @@ const AFSCorrections=(()=>{
   const other={...p,harmonics:field!=='sphere',fieldModel:field==='sphere'?'legacy':field};
   const fieldAt=M.field(other),station=M.ground(other);
   const names=data.meta.targets.map(x=>x.name),n=names.length;
+  const geometry=[];
   const history=Array.from({length:n+count},()=>[]),traces=names.map(()=>[]),timeline=[];
   const cases=[scenario(-1,0),...methods.flatMap((_,j)=>intervals.map(dt=>scenario(j,dt)))];
   const selected=cases.find(s=>s.order===order&&s.interval===interval);
   let fixes=0,hybrid=0;
   for(const [i,t] of epochs.entries()){
-   if(!(i%240))notify(Math.round(i*100/epochs.length));
+   if(!(i%240))notify(Math.round(i*(config.noise?65:100)/epochs.length));
    const F=prop.advance(t),alt=field===p.fieldModel?null:station(fieldAt(t));
    const links=[...F.spice,...prop.states].map((y,j)=>{
     const archive=j<n,l=M.link(p,F,y,j+1,0,archive);
@@ -81,6 +84,10 @@ const AFSCorrections=(()=>{
    const fit=L.solve(visible,false,true),valid=fit&&fit.pdop<=100;
    const gain=valid?fit.columns.reduce((v,a)=>v+Math.hypot(a[0],a[1],a[2]),0):null;
    if(valid){fixes++;if(archived)hybrid++;}
+   if(config.noise)geometry.push({valid:!!valid,archived,links:valid?visible.map((l,q)=>({
+    j:l.j,truth:l.truth,delay:l.delay,col:fit.columns[q],sine:-l.h[2],
+    u:F.u.map((v,d)=>-l.h[0]*F.east[d]-l.h[1]*F.north[d]-l.h[2]*v)
+   })):[]});
    const firstAge=i?0:Math.max(...links.map(l=>l.delay));
    const row={utc:new Date(p.utc+1000*t).toISOString(),time_s:t,links:visible.length,archive_links:archived,
     pdop:valid?fit.pdop:null,position_gain:gain};
@@ -137,7 +144,10 @@ const AFSCorrections=(()=>{
     max_los_mm:best?.[i?'cm_max_los_mm':'m_max_los_mm']??null,
     max_rate_e15:best?.[i?'cm_max_rate_e15':'m_max_rate_e15']??null};
   }));
-  return {format:'afs-corrections-1',config,ephemeris:data.meta,gravity:Object.fromEntries(Object.entries(R.sources()).filter(([url])=>url.includes('shadr'))),
+  const simulate=noise=>reality().analyze({...config,noise},geometry,history,correct,f=>notify(65+Math.round(35*f)));
+  const experiment=config.noise?simulate(config.noise):null;
+  if(experiment&&compare)compare(simulate);
+  return {format:'afs-corrections-1',...(experiment?{experiment}:{}),config,ephemeris:data.meta,gravity:Object.fromEntries(Object.entries(R.sources()).filter(([url])=>url.includes('shadr'))),
    relays:{count,planes:p.planes,alt_km:p.alt,ecc:p.ecc,inc_deg:p.inc},epochs:epochs.length,fixes,hybrid,
    raw:{archive_peak_m:peak(cases[0].archive),fix_p95_m:p95(cases[0].positions)},guidance,sweep,timeline,traces};
  }

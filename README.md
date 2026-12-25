@@ -2,6 +2,10 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## AFS navigation with realistic errors
+
+[Run the expanded corrections lab](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=corrections&v=82#afs-tx) to test transmitter instability, correlated orbit errors, receiver tracking, multipath and delayed or lost updates. The [seven-day simulation study](research/afs-noise.md) compares a LANS-scale baseline with two prospective designs and records how often the receiver met 1 m and 1 cm targets.
+
 ## Continuous AFS clock corrections
 
 [Open the correction simulator](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=corrections&v=81#afs-tx) to compare clock prediction methods on archived LRO and GRAIL orbits. Test how lunar gravity, velocity, signal travel time and per-link errors affect timing and 3D navigation with simulated AFS relays. The [seven daily replays](research/continuous-afs.md) give the tested update intervals and separate clock and orbit error limits for 1 m and 1 cm targets.

@@ -22,9 +22,68 @@ function CorrectionView(){
  input('budget','field','Clock model',[['grgm1200a','GRGM1200A · 180'],['grgm900c','GRGM900C · 90'],['sphere','Spherical Moon']]);
  input('budget','order','Trace method',C.methods.map((m,i)=>[i,m]));
  input('budget','interval','Update interval',options(C.intervals,' s'));
- input('budget','phase_ps','Phase · ps',null,0,1e6);
- input('budget','rate_e15','Fractional rate · 10⁻¹⁵',null,0,1e6);
- input('budget','orbit_mm','Orbit along link · mm',null,0,1e6);
+ input('bounds','phase_ps','Phase · ps',null,0,1e6);
+ input('bounds','rate_e15','Fractional rate · 10⁻¹⁵',null,0,1e6);
+ input('bounds','orbit_mm','Orbit along link · mm',null,0,1e6);
+ const R=AFSReality;
+ const labels={orbit_mm:'Orbit σ/axis · mm',sync_ps:'Clock sync σ · ps',white_e15:'Allan σ at 1 s · 10⁻¹⁵',
+  walk_e15:'Frequency walk at 1 s · 10⁻¹⁵',tracking_mm:'Zenith tracking σ · mm',multipath_mm:'Multipath σ · mm',
+  correlation_h:'Orbit & sync correlation · h',latency_s:'Latency · s',jitter_s:'Jitter σ · s',loss_pct:'Loss · %',valid_s:'Expiry · s',trials:'Trials',seed:'Random seed'};
+ for(const [key,label] of Object.entries(labels)){
+  const l=add($(Object.hasOwn(R.profiles.baseline,key)||key==='correlation_h'?'errors':'delivery'),'label',label);
+  const el=add(l,'input'),[min,max,int]=R.limits[key]||[0,1e7];
+  Object.assign(el,{id:'cc-n-'+key,type:'number',min,max,step:int?1:'any',required:true});
+ }
+ function profileMode(){
+  const mode=$('profile').value;
+  $('noise').disabled=$('noise').hidden=mode==='off';
+  $('assumptions').textContent=mode==='baseline'?'Orbit and synchronization errors use scales from the LANS simulation study. Delivery and oscillator settings are illustrative.':
+   mode==='custom'?'Enter one standard deviation for each error source.':'This is a hypothetical engineering target. It assumes much tighter orbit tracking, time transfer and ranging.';
+ }
+ function fillNoise(noise){
+  const values=noise||R.defaults;
+  for(const k of Object.keys(labels))$('n-'+k).value=values[k];
+  $('profile').value=!noise?'off':Object.keys(R.profiles).find(k=>Object.entries(R.profiles[k]).every(([a,b])=>noise[a]===b))||'custom';
+  profileMode();
+ }
+ $('profile').onchange=()=>{
+  const preset=R.profiles[$('profile').value];
+  if(preset)for(const [k,v] of Object.entries(preset))$('n-'+k).value=v;
+  profileMode();
+ };
+ $('errors').oninput=e=>{if(e.target.id!=='cc-n-correlation_h'){$('profile').value='custom';profileMode();}};
+ function simulation(d){
+  const e=d.experiment;$('real').hidden=!e;if(!e)return;
+  const p=d.config,s=e.selected,instant=e.instant;
+  const rate=x=>x===null?'—':x.toFixed(2)+'%',period=x=>x===null?'none':x+' s';
+  $('real-title').textContent='Simulated navigation · '+C.methods[p.order]+' every '+p.interval+' s · '+p.noise.trials+' trials';
+  $('cards').replaceChildren();
+  const card=(heading,value,pass)=>{
+   const box=add($('cards'),'div');add(box,'span',heading);
+   add(box,'strong',value);if(pass!=null)add(box,'span',!s.archived_epochs?'No archived geometry':pass?'Meets 95% criterion':'Below 95% criterion').className=pass?'cc-met':'cc-missed';
+  };
+  card('Within 1 meter',rate(s.meter_pct),s.meter_pass);
+  card('Within 1 centimeter',rate(s.cm_pct),s.cm_pass);
+  card('3D error · P95',s.p95_m===null?'—':fmt(s.p95_m)+' m');
+  card('Fix availability',rate(s.availability_pct));
+  const conclusion=!s.archived_epochs?'No archived trajectory contributed to a valid reference fix.':
+   !e.max_meter_s?'No tested interval met either target.':
+   'The longest passing interval was '+period(e.max_meter_s)+' for 1 m'+(e.max_cm_s?' and '+period(e.max_cm_s)+' for 1 cm.':'. No interval met the centimeter target.');
+  $('verdict').textContent=conclusion+' '+s.valid+' of '+s.epochs+' samples yielded fixes. '+s.archived_valid+' included an archived trajectory. '+
+   'The lowest individual trial success rates were '+rate(s.worst_trial_meter_pct)+' for 1 m and '+rate(s.worst_trial_cm_pct)+' for 1 cm.';
+  const names={relativity:'Relativity after correction',clock:'Transmitter clock',orbit:'Orbit error',receiver:'Receiver & multipath'};
+  const scale=Math.max(1e-15,...Object.values(e.components_p95_m));
+  $('bars').replaceChildren();
+  for(const [key,value] of Object.entries(e.components_p95_m)){
+   const bar=add($('bars'),'div');add(bar,'span',names[key]);
+   add(add(bar,'div'),'i').style.width=100*value/scale+'%';
+   add(bar,'strong',value==null?'—':fmt(value)+' m');
+  }
+  $('delays').textContent='With instant, lossless delivery, P95 was '+fmt(instant.p95_m)+' m and availability was '+rate(instant.availability_pct)+
+   '. With the selected delivery settings, '+s.lost+' of '+s.issued+' updates were lost and '+s.missing_update+' samples had no current message. P95 message age was '+fmt(s.p95_age_s)+' s. Absolute receiver timing error at P95 was '+fmt(s.receiver_p95_ps)+' ps.';
+  table('comparison',['Interval · s','Availability','P95 · m','Peak · m','Within 1 m','Within 1 cm','Archive ≤1 m','Archive ≤1 cm','Age P95 · s'],
+   e.sweep.map(v=>[v.interval_s,rate(v.availability_pct),v.p95_m,v.peak_m,rate(v.meter_pct),rate(v.cm_pct),rate(v.archive_meter_pct),rate(v.archive_cm_pct),v.p95_age_s]),e.sweep.indexOf(s));
+ }
  function table(k,head,rows,active=-1){
   $(k).replaceChildren();
   const tbl=add($(k),'table'),headers=add(add(tbl,'thead'),'tr'),body=add(tbl,'tbody');
@@ -38,9 +97,10 @@ function CorrectionView(){
   if(!data)return;
   const index=+$('cursor').value,trace=data.traces[$('craft').selectedIndex],r=trace[index],fix=data.timeline[index];
   const metric=$('metric').selectedIndex;
-  const series=metric===0?[trace.map(a=>a.residual_ps)]:metric===1?[trace.map(a=>a.gravity_ps/1000),trace.map(a=>a.motion_ps/1000)]:
+  const trial=data.experiment?.trace;
+  const series=metric===3?[trial,data.timeline].map(rows=>rows.map(v=>v.position_m===null?null:v.position_m*1000)):metric===0?[trace.map(a=>a.residual_ps)]:metric===1?[trace.map(a=>a.gravity_ps/1000),trace.map(a=>a.motion_ps/1000)]:
    ['position_m','position_bound_m'].map(k=>data.timeline.map(a=>a[k]===null?null:a[k]*1000));
-  $('legend').textContent=['Mint · residual after correction','Mint · gravity    /    Gold · motion','Mint · 3D error    /    Gold · with uncertainty'][metric];
+  $('legend').textContent=['Mint · residual after correction','Mint · gravity    /    Gold · motion','Mint · 3D error    /    Gold · with uncertainty','Mint · noisy trial 1    /    Gold · reference'][metric];
   const c=$('chart'),w=Math.max(210,c.clientWidth),h=236;
   c.width=w*2;c.height=h*2;
   const ctx=c.getContext('2d');ctx.scale(2,2);
@@ -59,13 +119,18 @@ function CorrectionView(){
    ctx.stroke();
   });
   ctx.fillStyle='#ffffff';ctx.fillRect(X(index),10,1,h-36);
+  if(metric===3){
+   const v=trial[index];
+   $('read').textContent=r.utc+' · '+v.status+' · update age '+fmt(v.age_s)+' s · noisy 3D error '+fmt(v.position_m)+' m · receiver time '+fmt(v.receiver_ps)+' ps · clock '+fmt(v.clock_m)+' m · orbit '+fmt(v.orbit_m)+' m · receiver '+fmt(v.receiver_m)+' m · relativistic residual '+fmt(v.relativity_m)+' m';
+   return;
+  }
   $('read').textContent=r.utc.slice(0,19).replace('T',' ')+' UTC · '+r.spacecraft+(r.visible?' in view':' below mask')+
    ' · age '+fix.age_s+' s · gravity '+fmt(r.gravity_ps/1000,7)+' ns · motion '+fmt(r.motion_ps/1000,7)+' ns · additive clock correction '+
    fmt(r.correction_ps/1000,8)+' ns · residual '+fmt(r.residual_ps)+' ps · path delay '+fmt(r.shapiro_ps)+' ps · '+
    fix.links+' links · '+(fix.position_m===null?'no fix':'3D error '+fmt(fix.position_m*1000)+' mm · receiver bias '+fmt(fix.receiver_ps)+' ps');
  }
  function render(d){
-  data=d;$('results').hidden=false;
+  data=d;$('results').hidden=false;simulation(d);
   const p=d.config,index=d.sweep.findIndex(s=>s.order===p.order&&s.interval_s===p.interval),s=d.sweep[index];
   $('outcome').replaceChildren();
   const coverage=d.fixes+' of '+d.epochs+' epochs yielded a fix. '+d.hybrid+' included an archived trajectory.';
@@ -80,7 +145,10 @@ function CorrectionView(){
   $('sources').replaceChildren();
   for(const url of [...d.ephemeris.files,d.ephemeris.orientation,...Object.keys(d.gravity)])add(add($('sources'),'div'),'a',url.split('/').at(-1)).href=url;
   $('craft').replaceChildren();
+  $('craft').onchange=()=>{if($('metric').selectedIndex===3){$('metric').selectedIndex=0;plot();}};
   for(const a of d.traces)add($('craft'),'option',a[0].spacecraft);
+  $('metric').options[3].disabled=!d.experiment;
+  $('metric').selectedIndex=d.experiment?3:0;
   $('view').textContent=s.method+' · '+s.interval_s+' s';
   $('cursor').max=d.epochs-1;$('cursor').value=p.interval/p.step;$('worst').disabled=!d.fixes;
   $('status').textContent='Completed '+d.epochs+' epochs · '+d.sweep.length+' update tests · '+d.ephemeris.mode;
@@ -90,8 +158,8 @@ function CorrectionView(){
  function jump(arr){
   $('cursor').value=arr.reduce((best,x,i)=>x>arr[best]?i:best,0);plot();
  }
- $('peak').onclick=()=>jump(data.traces[$('craft').selectedIndex].map(r=>Math.abs(r.residual_ps)));
- $('worst').onclick=()=>jump(data.timeline.map(r=>r.position_m??-1));
+ $('peak').onclick=()=>{$('metric').selectedIndex=0;jump(data.traces[$('craft').selectedIndex].map(r=>Math.abs(r.residual_ps)));};
+ $('worst').onclick=()=>jump(($('metric').selectedIndex===3?data.experiment.trace:data.timeline).map(r=>r.position_m??-1));
  new ResizeObserver(()=>{if(data&&!$('panel').hidden)plot();}).observe($('chart'));
  function clear(){
   job?.terminate();job=null;data=null;$('results').hidden=true;$('cancel').hidden=true;$('run').disabled=false;$('notice').textContent='';
@@ -100,14 +168,14 @@ function CorrectionView(){
   clear();$('panel').hidden=false;
   try{
    C.validate(p);
-   for(const k of fields)$(k).value=p[k];
+   for(const k of fields)$(k).value=p[k];fillNoise(p.noise);
    $('status').textContent='Loading the archived spacecraft ephemerides…';
-   const w=job=new Worker('correction-worker.js?v=81');
+   const w=job=new Worker('correction-worker.js?v=82');
    $('cancel').hidden=false;$('run').disabled=true;
    w.onerror=e=>{if(w===job){clear();$('status').textContent=e.message||'Could not load the correction study.';}};
    w.onmessage=({data:a})=>{
     if(w!==job)return;
-    if(a.progress!=null){$('status').textContent='Integrating clock rates and testing updates · '+a.progress+'%';return;}
+    if(a.progress!=null){$('status').textContent=(p.noise&&a.progress>=65?'Sampling clock, orbit and receiver errors · ':'Integrating clock rates and testing updates · ')+a.progress+'%';return;}
     clear();if(a.error)$('status').textContent=a.error;else render(a.result);
    };
    w.postMessage(p);
@@ -117,10 +185,16 @@ function CorrectionView(){
  $('step').onchange=()=>{if($('step').value==='5'&&$('hours').value==='24')$('hours').value='12';};
  $('hours').onchange=()=>{if($('hours').value==='24')$('step').value='10';};
  $('form').onsubmit=e=>{
-  e.preventDefault();const p={revision:1};for(const k of fields)p[k]=k==='field'?$(k).value:+$(k).value;open(p);
+  e.preventDefault();const p={revision:1};for(const k of fields)p[k]=k==='field'?$(k).value:+$(k).value;
+  if($('profile').value!=='off')p.noise=Object.fromEntries(Object.keys(labels).map(k=>[k,+$('n-'+k).value]));
+  open(p);
  };
  $('cancel').onclick=()=>{clear();$('status').textContent='Calculation stopped.';};
- $('reset').onclick=()=>open(C.defaults);
+ $('reset').onclick=()=>open({...C.defaults,noise:R.defaults});
+ $('full').onclick=()=>$('json').click();
+ $('noisecsv').onclick=()=>download('simulated-cadence',data.experiment.sweep);
+ $('trialcsv').onclick=()=>download('trials',data.experiment.trials);
+ $('samplecsv').onclick=()=>download('first-trial',data.experiment.trace);
  function download(name,rows){
   const keys=Object.keys(rows[0]);
   EHTView.download('afs-'+name+'.csv',[keys.join(','),...rows.map(r=>keys.map(k=>r[k]).join(','))].join('\r\n'),'text/csv');
@@ -135,5 +209,5 @@ function CorrectionView(){
   document.getElementById('tx-share').click();
  };
  return {open,hide(){clear();$('panel').hidden=true;},shown:()=>!$('panel').hidden,
-  snapshot:()=>data?{corrections:data.config}:{},summary:()=>data?'AFS clock corrections · '+data.config.day+' Apr 2012 · '+C.methods[data.config.order]+' · '+data.config.interval+' s':''};
+  snapshot:()=>data?{corrections:data.config}:{},summary:()=>data?'AFS clock corrections · '+data.config.day+' Apr 2012 · '+C.methods[data.config.order]+' · '+data.config.interval+' s'+(data.experiment?' · '+data.config.noise.trials+' trials · P95 '+fmt(data.experiment.selected.p95_m)+' m':''):''};
 }

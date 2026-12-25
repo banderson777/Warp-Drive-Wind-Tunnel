@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="afs-cable.css">
 <link rel="stylesheet" href="afs-mission.css">
 <link rel="stylesheet" href="afs-corridor.css">
-<link rel="stylesheet" href="flight-lab.css?v=81">
+<link rel="stylesheet" href="flight-lab.css?v=82">
 <script defer src="equations.js"></script>
 <script defer src="tensor.js"></script>
 <script defer src="metrics.js"></script>
@@ -149,9 +149,10 @@
 <script defer src="precision-view.js?v=70"></script>
 <script defer src="grail-survey.js?v=70"></script>
 <script defer src="survey-view.js?v=70"></script>
-<script defer src="afs-corrections.js?v=81"></script>
-<script defer src="correction-view.js?v=81"></script>
-<script defer src="flight-view.js?v=81"></script>
+<script defer src="afs-reality.js?v=82"></script>
+<script defer src="afs-corrections.js?v=82"></script>
+<script defer src="correction-view.js?v=82"></script>
+<script defer src="flight-view.js?v=82"></script>
 <script defer src="afs-cable-view.js?v=81"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="lab-optics.js"></script>
@@ -284,17 +285,49 @@
   <div class="hb-actions"><button id="cc-open">Continuous AFS corrections</button><button id="adaptive-open">GRAIL gravity and AFS</button><button id="segments-open">Recover GRAIL orbits</button><button id="jointorbits-open">Joint GRAIL orbit estimator</button><button id="multiday-open">Multi-day GRAIL orbits</button><button id="orbits-open">Reconstruct GRAIL orbits</button><button id="tracking-open">GRAIL Doppler &amp; ranging</button><button id="redshift-open">Clock &amp; orbit optimizer</button><button id="optimize-open">Mission optimizer</button><button id="mit-open">Comb stabilization</button><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
   <section id="cc-panel" hidden aria-labelledby="cc-heading">
    <small>LUNAR NAVIGATION &nbsp; / &nbsp; AFS</small>
-   <h3 id="cc-heading">How often should an AFS clock correction be updated?</h3>
-   <p>Replay LRO and GRAIL A/B as hypothetical transmitters. Compare a fixed clock offset with continuous predictions of clock offset from frequency and drift. Clock rates are relative to a rotating lunar surface station.</p>
+   <h3 id="cc-heading">Can AFS deliver meter or centimeter accuracy?</h3>
+   <p>Replay LRO and GRAIL A/B as hypothetical transmitters alongside simulated relays. Test whether relativistic clock corrections hold up under clock instability, orbit errors, receiver noise and delayed updates. These spacecraft did not broadcast AFS.</p>
    <form id="cc-form">
     <div class="fl-fields" id="cc-orbit"></div>
-    <h4>Correction and per-link uncertainty</h4>
+    <h4>Correction strategy</h4>
     <div class="fl-fields" id="cc-budget"></div>
-    <p>Every run tests all methods and intervals. The selected pair sets the trace below. Zero uncertainty isolates the relativistic model. Try a clock phase error of 1 ps and an orbit error of 0.5 mm to test the remaining margin.</p>
+    <div class="hb-row"><h4>Navigation error simulation</h4><label>Hardware and orbit assumptions<select id="cc-profile"><option value="baseline">LANS-scale baseline</option><option value="precise">Precision concept</option><option value="stretch">Submillimeter concept</option><option value="custom">Custom</option><option value="off">Reference only</option></select></label></div>
+    <fieldset id="cc-noise">
+     <p id="cc-assumptions"></p>
+     <div class="fl-fields" id="cc-errors"></div>
+     <h4>Delivery and repeatability</h4>
+     <div class="fl-fields" id="cc-delivery"></div>
+     <p>Use the same seed to compare designs under the same disturbances. Each trial repeats the orbital geometry with a different noise history. Allow at least one full update interval plus delivery time before expiry.</p>
+    </fieldset>
+    <details><summary>Separate deterministic bounds</summary><p>These limits apply only to the reference calculation. The noise simulation uses the standard deviations above.</p><div class="fl-fields" id="cc-bounds"></div></details>
     <div class="hb-actions"><button id="cc-run">Calculate corrections</button><button type="button" id="cc-cancel" hidden>Stop</button><button type="button" id="cc-reset">Restore reference case</button></div>
    </form>
    <p id="cc-status" role="status"></p>
    <div id="cc-results" hidden>
+    <section id="cc-real" hidden>
+     <h4 id="cc-real-title"></h4>
+     <div id="cc-cards"></div>
+     <p id="cc-verdict"></p>
+     <h4>Where does the position error come from?</h4>
+     <div id="cc-bars"></div>
+     <p>Bars show the 95th percentile of each contribution to 3D error in isolation. Components combine as vectors, so the bar lengths do not add up to the total.</p>
+     <p id="cc-delays"></p>
+     <h4>Can faster updates meet the targets?</h4>
+     <p>Each target requires at least 95% of scheduled samples to yield a fix within tolerance, both overall and when an archived trajectory contributes to the reference fix. Missing updates and unavailable fixes count against success. P95 uses available fixes only.</p>
+     <div class="fl-scroll" id="cc-comparison"></div>
+     <div class="hb-actions"><button id="cc-noisecsv">Simulation sweep CSV</button><button id="cc-trialcsv">Trials CSV</button><button id="cc-samplecsv">First trial CSV</button><button id="cc-full">Full results JSON</button></div>
+     <details><summary>What passed across the seven archived days?</summary>
+      <p>With 300 s phase and rate updates, daily P95 position error ranged from 14.65 to 16.22 m for the baseline, 31.3 to 33.8 cm for the precision concept, and 6.95 to 7.45 mm for the submillimeter concept. The last case needs 0.5 mm orbit error per axis, 1 ps synchronization and 0.5 mm zenith tracking noise. These are hypothetical assumptions.</p>
+      <p>Eight trials per day used the default station, relays and delivery settings. These pooled 95% thresholds differ from the peak limits of the deterministic reference. <a href="https://github.com/banderson777/Warp-Drive-Wind-Tunnel/blob/main/research/afs-noise.md">Read the methods and daily results</a>.</p>
+     </details>
+     <details><summary>Assumptions, definitions and evidence</summary>
+      <p>Clock synchronization error and three inertial orbit components follow independent first-order Gauss–Markov processes. Orbit σ is per axis. The receiver projects each error onto the moving line of sight. White frequency noise uses the 1 s Allan deviation. Frequency random walk is the standard deviation of a 1 s frequency increment. Each issue corrects the instantaneous random-walk frequency and accumulated offset with a residual synchronization error.</p>
+      <p>Zenith tracking noise grows as 1/sin(elevation), capped at 4×. Multipath has a 60 s correlation time. Receiver clock offset is solved with position at each fix. The receiver timing statistic is the absolute error of that solution.</p>
+      <p>A synchronized upload serves the constellation. Gaussian delivery jitter is added to mean latency with a floor at zero. The newest delivered issue is used at the next sample, including after packet loss. No fix is counted before the first delivery or past expiry. The instant comparison keeps the same clock, orbit and receiver histories with zero delay, jitter and loss.</p>
+      <p>The <a href="https://ntrs.nasa.gov/citations/20250009447">LANS demonstration study, Table 2</a> motivates 4 m position and 1 m clock range scales with a 5 h correlation time. The <a href="https://ioag.org/Cislunar%20PNT%20Workshop/6.%20Lunar%20PNT%20User%2C%20Test%20Equipment%20%26%20Technologies/06_Stewart_ICG_IOAG_IM_AFS_RX_Vienna_Feb2025.pdf#page=6">AFS receiver design study</a> gives a 0.1 m pseudorange target. Their use here is illustrative. Other inputs are assumptions. Neither concept represents demonstrated lunar performance. The simulation omits cycle slips, terrain blockage and measured equipment faults. Correlated samples do not establish independent reliability or a 5σ detection.</p>
+     </details>
+    </section>
+    <h4>Deterministic reference · no receiver noise or delivery delays</h4>
     <div id="cc-outcome"></div>
     <h4>Longest tested update interval within each target</h4>
     <div id="cc-guide" class="fl-scroll"></div>
@@ -303,7 +336,7 @@
     <p id="cc-notice" role="status"></p>
     <div class="fl-plot">
      <div class="hb-row"><h4 id="cc-view"></h4><label>Archived trajectory<select id="cc-craft"></select></label></div>
-     <label>Plot<select id="cc-metric"><option>Signed clock residual · ps</option><option>Gravity and motion · ns</option><option>3D position error and bound · mm</option></select></label>
+     <label>Plot<select id="cc-metric"><option>Signed clock residual · ps</option><option>Gravity and motion · ns</option><option>3D position error and bound · mm</option><option>Trial 1 and reference · mm</option></select></label>
      <canvas id="cc-chart" width="1200" height="236" aria-label="Time series for the selected metric. Inspect epochs with the slider below."></canvas>
      <label><span id="cc-legend"></span><input type="range" id="cc-cursor" min="0" step="1" value="0"></label>
      <div class="hb-actions"><button id="cc-peak">Largest clock residual</button><button id="cc-worst">Largest 3D error</button></div>
@@ -318,7 +351,7 @@
      <p>Reference rates combine the potential difference divided by c² with the surface minus orbital speed squared divided by 2c². The model includes Earth and Sun tides, lunar rotation, transmit time and the lunar Shapiro delay. GRGM1200A is truncated at degree 180 for the surface and archived trajectories. Synthetic relays use degree 12 in orbit. The alternative gravity solutions change clock predictions on the same tracks, with phase differences accumulating from the start of each run.</p>
      <p>All clocks start aligned. Each update supplies modeled phase, optionally frequency and its backward difference, with zero initial drift. The receiver adds the negative predicted offset at transmission and removes path delay separately. The expiring message is tested at each boundary. These polynomials and intervals are research assumptions. The AFS message format is preliminary.</p>
      <p>Positions use equal-weight linearized east, north, up and clock solutions with at least four links and PDOP ≤ 100. The simulated relays occupy four 75° planes at 4,800 km nominal altitude and eccentricity 0.15. A conservative bound adds the sum of position response norms times the per-link phase, frequency aging over message age and line-of-sight orbit uncertainty. One meter of one-way light travel is 3,336 ps and one centimeter is 33.36 ps. Geometry can tighten those limits.</p>
-     <p>The pinned CSPICE archive samples reconstructed states every 30 seconds in the DE421 lunar principal-axis frame. Finer steps interpolate those states. GRAIL and LRO carried no AFS transmitters. The simulation omits RF noise, terrain, actual broadcast latency, instrument calibration and independent clock observations. The sampled bounds do not establish continuous coverage or flight accuracy.</p>
+     <p>The pinned CSPICE archive samples reconstructed states every 30 seconds in the DE421 lunar principal-axis frame. Finer steps interpolate those states. GRAIL and LRO carried no AFS transmitters. The deterministic reference omits RF noise, terrain, actual broadcast latency, instrument calibration and independent clock observations. The sampled bounds do not establish continuous coverage or flight accuracy.</p>
      <div id="cc-sources"></div>
      <p><a href="https://www.nasa.gov/wp-content/uploads/2025/02/lunanet-signal-in-space-recommended-standard-augmented-forward-signal-vol-a.pdf#page=37">NASA LSIS–AFS, §§2.5.3–5</a> · <a href="https://doi.org/10.3847/1538-3881/ad643a">Ashby and Patla on lunar time</a> · <a href="https://doi.org/10.3847/1538-4357/ae25ff">High-precision relativistic timescales</a></p>
     </details>
