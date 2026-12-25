@@ -2,6 +2,10 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## LRO tracking validation
+
+[Compare LRO radio and laser observations](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=lrocheck&v=85#afs-tx) with two lunar gravity models. The [reproducible study](research/lro-validation.md) tests the lunar clock term on held-out data and measures how simulated AFS positions respond to tracking discrepancies.
+
 ## AFS without lunar surface laser stations
 
 [Compare radio and optical spacecraft ranging](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=space&v=84#afs-tx) with and without Earth support. The [seven-day study](research/afs-space.md) separates published benchmarks from engineering targets, tests shared orbit uncertainty and shows how gravity models change predicted clock time on a public LRO trajectory.

@@ -122,6 +122,8 @@ const AFSRanging=(()=>{
    const decay=Math.exp(-p.spacing/(3600*noise.correlation_h)),qvar=prior**2*(1-decay**2);
    const shrink=Float64Array.from({length:N},(_,i)=>Math.exp(-i*config.step/(3600*noise.correlation_h)));
    const samples=epochs.map(({counts},m)=>({time_s:m*p.spacing,ground:counts[0],cross:counts[1],laser:counts[2]}));
+   const obs=config.validation?(typeof module==='object'?require('./lro-validation'):LROValidation):null;
+   const enu=obs?new Float64Array(3*N*T):null;
    const summary=[],trials=[],assisted=geometry.filter(g=>g.valid&&g.archived).length;
    const plans=[0,1,2,4,3,5,6,7,8].map(mask=>({mask})),technologyRows=[];
    if(space){
@@ -170,6 +172,9 @@ const AFSRanging=(()=>{
        east+=v[0]*bias;north+=v[1]*bias;up+=v[2]*bias;time+=v[3]*bias;
       }
       if(mask===8){east=fix[j+4];north=fix[j+5];up=fix[j+6];time=fix[j+7];}
+      if(enu&&mask===2&&!extra){
+       enu[3*index]=fix[j]-east;enu[3*index+1]=fix[j+1]-north;enu[3*index+2]=fix[j+2]-up;
+      }
       const error=Math.hypot(fix[j]-east,fix[j+1]-north,fix[j+2]-up);
       pos.push(error);orb.push(Math.hypot(fix[j+4]-east,fix[j+5]-north,fix[j+6]-up));
       clock.push(Math.abs(fix[j+3]-time)/.000299792458);
@@ -194,7 +199,9 @@ const AFSRanging=(()=>{
     if(!extra)summary.push(row);
     if(tech&&(mask===2||mask===7))technologyRows.push({...row,tech});
    }
-   return {model:'afs-ranging-1',totals,summary,samples,trace,trials,
+   const validation=obs?.reduce(config);
+   if(validation)validation.stress=obs.stress(config,validation,geometry,issue,enu);
+   return {model:'afs-ranging-1',...(validation?{validation}:{}),totals,summary,samples,trace,trials,
     ...(space?{space:engine.report(technologyRows,{...totals,optical})}:{})};
   }
   return {orbit,record,run};

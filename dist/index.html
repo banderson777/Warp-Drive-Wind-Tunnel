@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="afs-cable.css">
 <link rel="stylesheet" href="afs-mission.css">
 <link rel="stylesheet" href="afs-corridor.css">
-<link rel="stylesheet" href="flight-lab.css?v=84">
+<link rel="stylesheet" href="flight-lab.css?v=85">
 <script defer src="equations.js"></script>
 <script defer src="tensor.js"></script>
 <script defer src="metrics.js"></script>
@@ -150,11 +150,13 @@
 <script defer src="grail-survey.js?v=70"></script>
 <script defer src="survey-view.js?v=70"></script>
 <script defer src="afs-space.js?v=84"></script>
-<script defer src="afs-ranging.js?v=84"></script>
+<script defer src="lro-validation.js?v=85"></script>
+<script defer src="lro-view.js?v=85"></script>
+<script defer src="afs-ranging.js?v=85"></script>
 <script defer src="afs-reality.js?v=84"></script>
-<script defer src="afs-corrections.js?v=84"></script>
-<script defer src="correction-view.js?v=84"></script>
-<script defer src="flight-view.js?v=84"></script>
+<script defer src="afs-corrections.js?v=85"></script>
+<script defer src="correction-view.js?v=85"></script>
+<script defer src="flight-view.js?v=85"></script>
 <script defer src="afs-cable-view.js?v=81"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="lab-optics.js"></script>
@@ -279,17 +281,24 @@
 <section id="tx-lab" hidden>
  <div class="hb-row">
   <div><span class="eyebrow">SDR BENCH · CONDUCTED TEST</span><h2>Cabled AFS playback</h2></div>
-  <div class="hb-actions"><button id="tx-back">SDR bench</button><button id="msn-open">Lunar mission</button><button id="cc-space-jump">Spacecraft ranging</button><button id="cc-jump">AFS clock corrections</button><button id="fl-open">NASA / JPL · Flight data</button><button id="cr-all">Moonbase · Artemis atlas</button><button id="cr-open">Moonbase · Long traverses</button><button id="msn-polar">Moonbase · South pole &amp; Artemis</button><button id="msn-nac">Moonbase · Hazards &amp; power</button><button id="msn-plan">Moonbase · Plan rover routes</button><button id="msn-terrain">Moonbase · Terrain &amp; rovers</button><button id="msn-join">Moonbase · Joint AFS</button><button id="msn-spice">Compare SPICE missions</button><button id="msn-grail">NASA/JPL GRAIL replay</button><button id="tx-jump">Synchronized TX/RX</button><button id="stab-jump">Long-term stability</button><button id="tx-save">Save to notebook</button><button id="tx-share">Share study</button></div>
+  <div class="hb-actions"><button id="tx-back">SDR bench</button><button id="msn-open">Lunar mission</button><button id="cc-check-jump">LRO tracking validation</button><button id="cc-space-jump">Spacecraft ranging</button><button id="cc-jump">AFS clock corrections</button><button id="fl-open">NASA / JPL · Flight data</button><button id="cr-all">Moonbase · Artemis atlas</button><button id="cr-open">Moonbase · Long traverses</button><button id="msn-polar">Moonbase · South pole &amp; Artemis</button><button id="msn-nac">Moonbase · Hazards &amp; power</button><button id="msn-plan">Moonbase · Plan rover routes</button><button id="msn-terrain">Moonbase · Terrain &amp; rovers</button><button id="msn-join">Moonbase · Joint AFS</button><button id="msn-spice">Compare SPICE missions</button><button id="msn-grail">NASA/JPL GRAIL replay</button><button id="tx-jump">Synchronized TX/RX</button><button id="stab-jump">Long-term stability</button><button id="tx-save">Save to notebook</button><button id="tx-share">Share study</button></div>
  </div>
  <section id="fl-panel" hidden aria-labelledby="fl-title">
   <div class="hb-row"><div><small>NASA PDS &nbsp; / &nbsp; JPL NAIF</small><h2 id="fl-title">Flight data comparison</h2></div><button id="fl-close">Close</button></div>
   <p>Predict a lunar orbit from an archived state. Test how much the Moon's uneven gravity changes the fit to tracking data and reconstructed trajectories.</p>
-  <div class="hb-actions"><button id="cc-space-open">AFS without lunar lasers</button><button id="cc-open">AFS corrections &amp; ranging</button><button id="adaptive-open">GRAIL gravity and AFS</button><button id="segments-open">Recover GRAIL orbits</button><button id="jointorbits-open">Joint GRAIL orbit estimator</button><button id="multiday-open">Multi-day GRAIL orbits</button><button id="orbits-open">Reconstruct GRAIL orbits</button><button id="tracking-open">GRAIL Doppler &amp; ranging</button><button id="redshift-open">Clock &amp; orbit optimizer</button><button id="optimize-open">Mission optimizer</button><button id="mit-open">Comb stabilization</button><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
+  <div class="hb-actions"><button id="cc-check-open">LRO tracking validation</button><button id="cc-space-open">AFS without lunar lasers</button><button id="cc-open">AFS corrections &amp; ranging</button><button id="adaptive-open">GRAIL gravity and AFS</button><button id="segments-open">Recover GRAIL orbits</button><button id="jointorbits-open">Joint GRAIL orbit estimator</button><button id="multiday-open">Multi-day GRAIL orbits</button><button id="orbits-open">Reconstruct GRAIL orbits</button><button id="tracking-open">GRAIL Doppler &amp; ranging</button><button id="redshift-open">Clock &amp; orbit optimizer</button><button id="optimize-open">Mission optimizer</button><button id="mit-open">Comb stabilization</button><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
   <section id="cc-panel" hidden aria-labelledby="cc-heading">
    <small>LUNAR NAVIGATION &nbsp; / &nbsp; AFS</small>
    <h3 id="cc-heading">Can combined tracking improve AFS navigation?</h3>
    <p>Replay LRO and GRAIL A/B as hypothetical transmitters alongside simulated relays. Test whether relativistic clock corrections hold up under clock instability, orbit errors, receiver noise and delayed updates. These spacecraft did not broadcast AFS.</p>
    <form id="cc-form">
+    <fieldset id="cc-check-input" hidden>
+     <small>LRO &nbsp; / &nbsp; 2 APR 2012</small>
+     <p>Compare measured two-way radio ranges from Dongara with one-way laser timing from Yarragadee. Fit each pass on its earliest bins and test the rest. Then apply the remaining discrepancies to simulated AFS links.</p>
+     <div class="fl-fields" id="cc-check-fields"></div>
+     <p>Use the experimental settings below to change the simulated receiver and constellation. The tracking comparison always uses the same archived day and degree-180 gravity field.</p>
+     <div class="hb-actions"><button>Run validation</button><button type="button" id="cc-exit-check">Return to spacecraft ranging</button></div>
+    </fieldset>
     <div class="hb-actions"><button type="button" id="cc-base">Baseline · 4 m prior</button><button type="button" id="cc-precision">Precision · 35 cm prior</button><button type="button" id="cc-frontier">Experimental · 4 mm prior</button></div>
     <p>Choose a starting design to set the clock, receiver and tracking inputs. The prior is the initial orbit uncertainty per axis. The experimental design assumes extremely precise clocks and receivers. In spacecraft comparison mode every preset excludes lunar laser stations.</p>
     <div class="fl-fields" id="cc-orbit"></div>
@@ -319,6 +328,33 @@
    </form>
    <p id="cc-status" role="status"></p>
    <div id="cc-results" hidden>
+    <section id="cc-check" hidden>
+     <small>01 &nbsp; / &nbsp; HELD-OUT TRACKING</small>
+     <h3 id="cc-check-title"></h3>
+     <p id="cc-check-scope"></p>
+     <div id="cc-highlights"></div>
+     <p>Both propagations start from one reconstructed LRO state per pass and include Earth and Sun tides. The columns show range-equivalent RMS errors in meters. SPICE uses the reconstructed trajectory throughout. Its orbit fit may include the same observations.</p>
+     <div id="cc-check-table" class="fl-scroll"></div>
+     <h4>Can the lunar clock contribution be isolated?</h4>
+     <p id="cc-check-clock-note"></p>
+     <div class="hb-row"><label>Paired residuals<select id="cc-check-plot"></select></label></div>
+     <canvas id="cc-check-chart" role="img" aria-label="Laser minus radio conditional residuals and modeled lunar clock signature by spacecraft time"></canvas>
+     <p>Teal points show laser minus radio residuals after fitting clock drift and velocity dependence. Gold points show the remaining modeled lunar signal. Each pair shares a 15 s bin. Station geometry and measurement times differ.</p>
+     <small>02 &nbsp; / &nbsp; AFS SENSITIVITY</small>
+     <h3 id="cc-check-verdict"></h3>
+     <p id="cc-check-navigation"></p>
+     <div id="cc-check-impact" class="fl-scroll"></div>
+     <p id="cc-check-limit"></p>
+     <p>These residuals mix orbit, station, propagation and instrument errors. LRO carried no AFS transmitter. This perturbation tests sensitivity only. It cannot establish actual receiver performance.</p>
+     <details><summary>Data, calibration and references</summary>
+      <div id="cc-check-counts" class="fl-scroll"></div>
+      <p>Radio uses valid UTDF two-way light times divided by two. Laser records pair ground transmit UTC with spacecraft receive time on the LRO clock. Each path includes an approximate atmosphere and relativistic propagation delay. Radio fits one offset. Laser and paired data fit clock offset and drift separately in each pass. The clock test holds the SPICE trajectory fixed.</p>
+      <p><a href="https://pds-geosciences.wustl.edu/missions/lro/rss.htm" target="_blank" rel="noopener">NASA PDS tracking archive</a> · <a href="https://pgda.gsfc.nasa.gov/products/55" target="_blank" rel="noopener">LOLA laser timing</a> · <a href="https://github.com/banderson777/Warp-Drive-Wind-Tunnel/blob/main/research/lro-validation.md" target="_blank" rel="noopener">Methods and reproduction</a></p>
+      <p>Download JSON for the source URLs, SHA-256 hashes, settings and full results.</p>
+     </details>
+     <div class="hb-actions"><button id="cc-check-rows">Observations CSV</button><button id="cc-check-summary">Gravity CSV</button><button id="cc-check-export">AFS sensitivity CSV</button><button id="cc-check-json">Full JSON</button><button id="cc-check-save">Save study</button><button id="cc-check-share">Share study</button></div>
+     <p id="cc-check-message" role="status"></p>
+    </section>
     <section id="cc-space-results" hidden>
      <small>TECHNOLOGY COMPARISON &nbsp; / &nbsp; NO LUNAR LASER STATIONS</small>
      <h3 id="cc-space-title"></h3>

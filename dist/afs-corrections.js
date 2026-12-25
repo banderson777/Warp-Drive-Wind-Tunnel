@@ -9,7 +9,7 @@ const AFSCorrections=(()=>{
  const methods=['Phase only','Phase + rate','Phase + rate + drift'];
  function validate(p){
   const inRange=(k,a,b)=>Number.isFinite(p[k])&&p[k]>=a&&p[k]<=b;
-  if(!p||Object.keys(p).some(k=>k!=='noise'&&k!=='tracking'&&k!=='space'&&!Object.hasOwn(defaults,k))||p.revision!==1||!Number.isInteger(p.day)||!inRange('day',1,7)||
+  if(!p||Object.keys(p).some(k=>k!=='noise'&&k!=='tracking'&&k!=='space'&&k!=='validation'&&!Object.hasOwn(defaults,k))||p.revision!==1||!Number.isInteger(p.day)||!inRange('day',1,7)||
      ![6,12,24].includes(p.hours)||![5,10].includes(p.step)||p.hours*3600/p.step>12000||
      !inRange('lat',-90,90)||!inRange('lon',-180,180)||!inRange('mask',0,90)||![12,24,36].includes(p.count)||
      !['grgm1200a','grgm900c','sphere'].includes(p.field)||!inRange('phase_ps',0,1e6)||!inRange('rate_e15',0,1e6)||
@@ -23,6 +23,10 @@ const AFSCorrections=(()=>{
   if(p.space!==undefined){
    if(p.tracking?.laser!=='earth')throw Error('Space ranging comparisons exclude lunar laser stations.');
    (node?require('./afs-space'):AFSSpace).validate(p.space);
+  }
+  if(p.validation!==undefined){
+   if(!p.space||p.day!==2||p.hours!==24||p.step!==10)throw Error('LRO validation needs the April 2 UTC replay with spacecraft comparison enabled.');
+   (node?require('./lro-validation'):LROValidation).validate(p.validation);
   }
   return p;
  }
