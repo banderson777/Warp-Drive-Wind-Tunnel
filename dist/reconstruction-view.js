@@ -1,6 +1,7 @@
 'use strict';
 function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
  const el=k=>$('od-'+k),say=(k,s)=>txt('od-'+k,s),pct=x=>Number.isFinite(x)?(100*x).toFixed(2)+'%':'—';
+ const gap=GapView({$,txt,table,add,span,pick,csv,num});
  let states,highlight=null;
  function fill(p,multi){
   states=null;highlight=null;
@@ -9,6 +10,8 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   el('scope').value=multi?.scope??'window';el('field').value=multi?.field??'glgm3';
   const joint=!!multi?.link,seg=!!multi?.noise;
   for(const k of ['segment-intro','segment-limit','noise-box','recovery','serial'])el(k).hidden=!seg;
+  gap.fill(multi);
+  if(multi?.afs)for(const k of ['segment-intro','segment-limit','noise-box','recovery','serial'])el(k).hidden=true;
   el('noise').value=multi?.noise??'serial';
   el('scope').options[1].text=seg?'Entire fitted segment':'Entire multi-day arc';
   say('map-title',seg?'Explore 79 fitted intervals':'Explore 66 continuous arcs');
@@ -16,14 +19,14 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   el('joint-intro').hidden=seg||!joint;
   el('original').hidden=joint;el('multi-limit').hidden=joint||!multi;
   el('link').disabled=!joint;el('link').value=multi?.link??.05;
-  say('compare-title',seg?'How do segmentation and correlated errors change the forecast?':joint?'How much does joint estimation improve detection?':'Does a longer fit change the result?');
-  say('heading',seg?'Maneuver-aware orbit recovery':joint?'Joint GRAIL orbit estimator':multi?'Continuous multi-day orbit reconstruction':'Independent orbit reconstruction');
+  say('compare-title',multi?.afs?'Which velocity checks improve 5σ detection?':seg?'How do segmentation and correlated errors change the forecast?':joint?'How much does joint estimation improve detection?':'Does a longer fit change the result?');
+  say('heading',multi?.afs?'Adaptive tracking and lunar clock corrections':seg?'Maneuver-aware orbit recovery':joint?'Joint GRAIL orbit estimator':multi?'Continuous multi-day orbit reconstruction':'Independent orbit reconstruction');
   $('od').hidden=el('controls').hidden=!p;
   for(const k of ['pad','rms','min','inflation']){
    el(k).disabled=!p;el(k).value=p?.[k]??'';
   }
   if(p){
-   txt('heading',seg?'Can recovered GRAIL orbits support 95% reliability at 5σ?':joint?'Can spacecraft forces and ranging improve the 5σ forecast?':multi?'Can multi-day trajectories improve velocity calibration?':'Can independent GRAIL orbit fits calibrate velocity?');
+   txt('heading',multi?.afs?'How does gravitational time dilation affect AFS navigation?':seg?'Can recovered GRAIL orbits support 95% reliability at 5σ?':joint?'Can spacecraft forces and ranging improve the 5σ forecast?':multi?'Can multi-day trajectories improve velocity calibration?':'Can independent GRAIL orbit fits calibrate velocity?');
    txt('run','Evaluate orbit solutions');
   }
  }
@@ -31,6 +34,7 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   return {...OrbitStudy.settings().reconstruction,...Object.fromEntries(['pad','min','rms','inflation'].map(k=>[k,+el(k).value]))};
  }
  function compare(t,list){
+  if(t.nav)gap.render(t,list);
   if(t.recovered){
    const r=t.recovered;
    const cards=el('counts');cards.replaceChildren();
@@ -49,7 +53,7 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   const paired=t.arcs.filter(a=>a.paired).length;
   say('finding',MultiDay.labels[t.field]+' · '+paired+' of '+t.arcs.length+' arcs have both trajectories. '+(t.scope==='arc'?'Each check pools withheld Doppler over the full arc.':'Each window needs its own withheld observations.')+' The conditional forecast '+(t.conditionalMet?'reaches':'misses')+' the reliability goal. Flight reliability remains unknown.');
   table('od-compare',['Gravity model','Checks','Qualifying windows','Detections','Lower bound','Perfect if paired'],
-   t.comparison.filter(r=>r.population==='Mission').map(r=>[r.model,r.scope==='arc'?(r.model.startsWith('Split')?'Segment':'Full arc'):'Window',r.screened+' / '+r.intervals,pct(r.detect_rate),pct(r.detect_lower),pct(r.perfect)]));
+   t.comparison.filter(r=>r.population==='Mission').map(r=>[r.model,r.scope==='arc'?((t.nav||r.model.startsWith('Split'))?'Segment':'Full arc'):'Window',r.screened+' / '+r.intervals,pct(r.detect_rate),pct(r.detect_lower),pct(r.perfect)]));
   say('independence','GLGM-3 is the independent gravity control. GRGM1200A uses GRAIL tracking, so its results share information with the mission. The two fields also differ in resolution. Every row uses the same simulated optical trials and keeps missing fits in the denominator.');
   if(t.maneuvers)el('burns').onclick=()=>csv('grail-maneuvers',t.maneuvers);
   el('comparison').onclick=()=>csv('multiday-models',t.comparison);
@@ -100,6 +104,7 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   el('window').value=r.key;
   say('status',span(arc)+' · '+(r.boundary?'Window crosses a fit boundary':!r.paired?'Missing orbit solution':!r.checked?'Insufficient withheld data':!r.passed?'Withheld rate exceeds limit':r.screened?'Qualifies for conditional forecast':'Calibration withheld')+' · Formal phase uncertainty '+pct(r.formal_fraction));
   highlight=null;
+  if(study.orbits.nav)gap.inspect(study,r,arc);
   if(study.orbits.recovered){
    const a=study.orbits.arcs[r.arc_id],serial=study.orbits.noise==='serial';
    say('segment-info','Original arc '+(a.parent_id+1)+' · '+a.split+' · '+(a.minutes/60).toFixed(2)+' hours'+
@@ -140,6 +145,7 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   if(!empty)draw();
  }
  function trajectory(detail){
+  if(detail.clockEffects)gap.draw(detail.clockEffects);
   states=detail.trajectory;
   if(!states?.length){
    if(detail.trajectoryError)say('status',el('status').textContent+' · '+detail.trajectoryError);
@@ -180,5 +186,5 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
  }
  el('cursor').oninput=draw;
  new ResizeObserver(()=>{if(states&&el('chart').clientWidth&&!el('chart').hidden)draw();}).observe(el('chart'));
- return {fill,read,render,inspect,trajectory};
+ return {fill,read,render,inspect,trajectory,gapSettings:gap.settings};
 }

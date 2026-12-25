@@ -2,6 +2,12 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Gravitational clock signals, tracking gaps and AFS
+
+[Open the adaptive GRAIL and AFS laboratory](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=adaptive&v=80#afs-tx). Inspect the gravitational signature left after removing motion, estimate error covariance from tracking residuals and compare overlapping trajectories during ground outages. A separate 24-hour receiver simulation shows the effect of clock corrections and update intervals on AFS time, range and position.
+
+The 13,408-trial repeat reached 70.88% with independent GLGM-3 gravity and 91.00% with GRGM1200A, which incorporates GRAIL measurements. Both miss the 95% reliability criterion for 5σ detection. See the [methods, mission results and caveats](research/adaptive-afs.md).
+
 ## Recovering missing GRAIL orbits under correlated tracking errors
 
 [Explore segmented estimation](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=segments&v=79#afs-tx). The GLGM-3 experiment recovers 146 missing windows and evaluates both spacecraft over 822 of 838 windows. The correlated tracking scenario gives 65.35% conditional detections with local checks and 83.29% with validation pooled within each segment. Both miss the 95% target. Compare independent and correlated fits, inspect residual correlations, and export the recovery records. The [methods and results](research/segmented-orbits.md) explain the limitations.

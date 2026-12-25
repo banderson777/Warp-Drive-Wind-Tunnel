@@ -17,6 +17,7 @@ require('./reconstruction-test.cjs');
 require('./multiday-test.cjs');
 require('./joint-orbit-test.cjs');
 require('./segmented-test.cjs');
+require('./adaptive-test.cjs');
 const Warp = require('./dist/physics');
 const settings = { speed: .65, radius: 2.1, width: .37, compactness: .4 };
 const flat = { ...settings, model: 'flat', speed: 0 };

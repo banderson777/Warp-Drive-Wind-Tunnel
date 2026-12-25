@@ -4,6 +4,8 @@ const MultiDay=(()=>{
  const digest='eeaa682c5a144992a26ca8c6904fce3ff53e5161c5e818fba5e7a0c41216519d';
  const jointDigest='cc13fa6c925538cf7f23792cdab730bc07da131c411a5778378d9905761f90b6';
  const segmentDigest='2426748b8574f44cd48809540f4b11d8885bdc3827547ba189e5d71b4caede62';
+ const gaps=()=>typeof module==='object'?require('./gap-afs'):GapAFS;
+ const adaptive=()=>({...joint(),multiday:{...joint().multiday,digest:gaps().digest,noise:'adaptive',afs:gaps().defaults()}});
  const segmented=()=>({...joint(),multiday:{...joint().multiday,digest:segmentDigest,noise:'serial'}});
  const joint=()=>({...settings(),multiday:{...settings().multiday,digest:jointDigest,link:.05}});
  const labels={glgm3:'GLGM-3 · 150',grgm1200a:'GRGM1200A · 180'};
@@ -11,7 +13,7 @@ const MultiDay=(()=>{
  function validate(o){
   const p=o.multiday;
   if(!p||!o.reconstruction||o.reconstruction.pad!==180||!['window','arc'].includes(p.scope)||
-    !(p.digest===digest&&Object.keys(p).length===3||(p.digest===jointDigest&&Object.keys(p).length===4||p.digest===segmentDigest&&Object.keys(p).length===5&&['white','serial'].includes(p.noise))&&Number.isFinite(p.link)&&p.link>=.000001&&p.link<=50)||
+    !(p.digest===digest&&Object.keys(p).length===3||(p.digest===jointDigest&&Object.keys(p).length===4||gaps().valid(p)||p.digest===segmentDigest&&Object.keys(p).length===5&&['white','serial'].includes(p.noise))&&Number.isFinite(p.link)&&p.link>=.000001&&p.link<=50)||
     typeof p.field!=='string'||!Object.hasOwn(labels,p.field))throw Error('Invalid multi-day orbit study or archive revision.');
  }
  async function sha(b){
@@ -19,7 +21,7 @@ const MultiDay=(()=>{
   return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
  }
  async function verify(data,id,expected=digest){
-  if(![digest,jointDigest,segmentDigest].includes(expected)||data.index!==id||await sha(new TextEncoder().encode(JSON.stringify(data)))!==expected)
+  if(![digest,jointDigest,segmentDigest,gaps().digest].includes(expected)||data.index!==id||await sha(new TextEncoder().encode(JSON.stringify(data)))!==expected)
    throw Error('Multiday archive changed. Refresh the page to start a new study.');
   return data;
  }
@@ -131,10 +133,11 @@ const MultiDay=(()=>{
    if(raw.byteLength!==f.raw)throw Error('Incomplete trajectory.');
    return raw;
  }
- async function loadSegments(manifest,id,request=fetch){
-  await verify(manifest,id,segmentDigest);
+ async function loadSegments(manifest,id,request=fetch,expected=segmentDigest){
+  await verify(manifest,id,expected);
   const data=JSON.parse(new TextDecoder().decode(await unpack(manifest.files[0],request)));
   if(data.index!==id||JSON.stringify(data.files)!==JSON.stringify(manifest.files.slice(1)))throw Error('Segment archive mismatch.');
+  if(manifest.refs)data.files.push(...manifest.refs);
   return data;
  }
  async function block(data,f,request){
@@ -165,6 +168,6 @@ const MultiDay=(()=>{
    return row;
   });
  }
- return {settings,joint,segmented,loadSegments,validate,verify,labels,audit,trace};
+ return {settings,joint,segmented,adaptive,model,loadSegments,validate,verify,labels,audit,trace};
 })();
 if(typeof module==='object')module.exports=MultiDay;

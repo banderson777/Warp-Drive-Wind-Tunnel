@@ -118,6 +118,7 @@ static bool screenRestart(const Field& field,Segment& a,int *rejected){
  }
  return true;
 }
+#ifndef ADAPTIVE_ORBIT
 int main(int argc,char**argv){
  if(argc!=4)return 1;
  const string path=argv[1],model=argv[2],prefix=path+"/"+argv[3];
@@ -148,3 +149,4 @@ int main(int argc,char**argv){
  cerr<<model<<" done in "<<omp_get_wtime()-start<<" seconds\n";
  return 0;
 }
+#endif

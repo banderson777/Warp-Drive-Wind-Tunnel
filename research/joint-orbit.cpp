@@ -46,6 +46,9 @@ static void axpy(Track& a,const Track& b,double f){
 // experiment passes an explicit one-minute coefficient for each channel.
 struct Sample{double t,err;int station;V jac;};
 struct System{
+ #ifdef ADAPTIVE_ORBIT
+ vector<Sample> training[3];
+ #endif
  int n;
  D N;V b;
  double loss=0,ss[3]={},hold=0,range=0;
@@ -53,6 +56,9 @@ struct System{
  System(int n):n(n),N(n,V(n)),b(n){}
  void observations(int type,vector<Sample>& rows,double sigma,double rho){
   sort(rows.begin(),rows.end(),[](auto& a,auto& b){return a.t<b.t;});
+  #ifdef ADAPTIVE_ORBIT
+  training[type]=rows;
+  #endif
   const Sample* prev=nullptr;
   for(const auto& r:rows){
    double dt=prev?r.t-prev->t:0;
@@ -152,7 +158,9 @@ static bool integrate(const Field& field,const PairArc& a,int sat,const V& param
   V prior(sys.n);prior[off+i]=1;
   sys.append(-1,-p[i],1,prior);
  }
- #ifdef SEGMENTED_ORBIT
+ #ifdef ADAPTIVE_ORBIT
+ return sys.count[sat]>=12;
+ #elif defined(SEGMENTED_ORBIT)
  return sys.count[sat]>=40;
 #else
  return sys.count[sat]>=60;

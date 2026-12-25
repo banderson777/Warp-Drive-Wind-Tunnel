@@ -3,9 +3,9 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict'),z=re
 const {state,checks,round,rms,hash,dot}=require('./build-multiday.cjs');
 const K=require('../dist/kepler-fit'),survey=require('../dist/grail-tracking.json'),base=require('../dist/multiday.json');
 const dir=process.argv[2],read=f=>fs.readFileSync(path.join(dir,f)),json=f=>JSON.parse(read(f));
-const segmented=process.argv[3]==='segments',folder=segmented?'research/segment-data/':'research/joint-data/';
+const adaptive=process.argv[3]==='adaptive',segmented=adaptive||process.argv[3]==='segments',folder=adaptive?'research/adaptive-data/':segmented?'research/segment-data/':'research/joint-data/';
 const meta=json(segmented?'segment-meta.json':'multi-meta.json'),events=meta.forces??json('joint-events.json'),links=meta.rates??json('joint-links.json');
-const streams=['a','b'].map(id=>json('od-'+id+'.json').filter(r=>r.kind!=='fit'));
+const all=['a','b'].map(id=>json('od-'+id+'.json')),streams=all.map(s=>s.filter(r=>r.kind!=='fit'));
 function solution(a,prefix){
  const file=prefix+'-'+a.id,aux=events[a.id],counts=aux.map(x=>8+3*x.impulses.length);
  const empty=aux.map(x=>({impulses:x.impulses,initial_kg:x.mass[0][1]}));
@@ -88,11 +88,11 @@ function uncertainty({sol,cov},start,n){
  for(let i=0;i<jac.length;i++)for(let j=0;j<jac.length;j++)variance+=cov[i*jac.length+j]*dot(jac[i],jac[j]);
  return power>1e-18&&variance>=0?round(Math.sqrt(variance/power)):null;
 }
-const models={},files=[];
+const models={},files=[],refs=adaptive?require('../dist/segmented.json').files.filter(f=>f.name.startsWith('serial-')):[];
 fs.mkdirSync(folder,{recursive:true});
-for(const mode of (segmented?['serial','white']:['joint'])){
+for(const mode of (adaptive?['adaptive']:segmented?['serial','white']:['joint'])){
 for(const [field,original] of [['glgm3','jl'],['grgm1200a','jg']]){
- const prefix=segmented?'rs'+original[1]+(mode==='white'?'w':'c'):original;
+ const prefix=adaptive?'a'+original[1]:segmented?'rs'+original[1]+(mode==='white'?'w':'c'):original;
  const arcs=[],rows=[],degree=base.models[field].degree;
  for(const phase of [0,1]){
   const parts=[];let offset=0;
@@ -101,9 +101,11 @@ for(const [field,original] of [['glgm3','jl'],['grgm1200a','jg']]){
    const record={id:a.id,start:a.start,minutes:a.minutes,first:a.days[0],last:a.days.at(-1),block:files.length,offset,forces,link,calls,loss};
    if(segmented){
     const parent=require('../dist/joint-orbits.json').models[field].arcs[a.parent];
-    const removed=sol[0]?read(prefix.slice(0,3)+'-edit-'+a.id+'.txt').toString().trim().split(/\s+/).map(Number):[null,null];
+    const removed=sol[0]?read(('rs'+original[1])+'-edit-'+a.id+'.txt').toString().trim().split(/\s+/).map(Number):[null,null];
     Object.assign(record,{parent:a.parent,reason:a.reason,priorPair:!!(parent.a&&parent.b),removed:removed.slice(0,2),restart:removed[2]===1});
    }
+   const gaps=adaptive?require('./gap-diagnostics.cjs')(dir,prefix,a,record,tests,all):null;
+   if(adaptive)record.removed=all.map((s,i)=>s.filter(r=>r.kind==='fit'&&r.t>=a.start&&r.t<a.start+60*a.minutes).length-sol[i].count);
    const obs=streams.map(s=>s.filter(r=>r.t>=a.start&&r.t<a.start+60*a.minutes));
    if(segmented)record.lags=[...obs.map((v,i)=>lag(held(sol[i],v))),lag(tests.map(([t,r])=>[t,r,0]))];
    const block=Buffer.alloc((a.minutes+1)*48);
@@ -119,15 +121,15 @@ for(const [field,original] of [['glgm3','jl'],['grgm1200a','jg']]){
      rows.push([key,a.id,blank,blank,null,blank,true]);continue;
     }
     const stats=obs.map((s,i)=>checks(sol[i],s.filter(r=>r.t>=start&&r.t<=end)));
-    rows.push([key,a.id,...stats,uncertainty(result,start,n),statistics(tests.filter(([t])=>t>=start&&t<=end))]);
+    rows.push([key,a.id,...stats,uncertainty(result,start,n),statistics(tests.filter(([t])=>t>=start&&t<=end)),...(adaptive?[false,gaps(start,n)]:[])]);
    }
   }
   const raw=Buffer.concat(parts);
   let reference;
-  if(mode==='white'){
-   const ref=files.find(f=>f.name==='serial-'+field+'-'+phase+'.gz');
+  if(mode==='white'||adaptive){
+   const ref=(adaptive?refs:files).find(f=>f.name==='serial-'+field+'-'+phase+'.gz');
    reference=ref.id;
-   const v=z.gunzipSync(fs.readFileSync(folder+ref.name));
+   const v=z.gunzipSync(fs.readFileSync('research/segment-data/'+ref.name));
    assert.equal(raw.length,v.length);
    for(let i=0;i<v.length;i++)raw[i]^=v[i];
   }
@@ -142,13 +144,14 @@ for(const [field,original] of [['glgm3','jl'],['grgm1200a','jg']]){
 }
 const sources=hash(JSON.stringify(require('./joint-sources.json'))),training=[...base.training,hash(read('joint.in'))];
 if(segmented)training.push(hash(read('segments.in')));
+if(adaptive)training.push(hash(JSON.stringify(require('../dist/segmented.json'))));
 const data={...base,sources,training,files,models},text=JSON.stringify(data);
 if(segmented){
  const bytes=z.gzipSync(text,{level:9}),name='solutions.gz';
  fs.writeFileSync(folder+name,bytes);
  const bundle={id:hash(bytes),size:bytes.length,raw:Buffer.byteLength(text),name};
- const manifest=JSON.stringify({index:data.index,files:[bundle,...files]});
- fs.writeFileSync('dist/segmented.json',manifest+'\n');
+ const manifest=JSON.stringify({index:data.index,files:[bundle,...files],...(adaptive?{refs}:{})});
+ fs.writeFileSync(adaptive?'dist/adaptive.json':'dist/segmented.json',manifest+'\n');
  console.log('manifest',hash(manifest));
 }else fs.writeFileSync('dist/joint-orbits.json',text+'\n');
 console.log(hash(text),z.gzipSync(text).length);
