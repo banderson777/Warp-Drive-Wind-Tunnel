@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="afs-cable.css">
 <link rel="stylesheet" href="afs-mission.css">
 <link rel="stylesheet" href="afs-corridor.css">
-<link rel="stylesheet" href="flight-lab.css?v=82">
+<link rel="stylesheet" href="flight-lab.css?v=83">
 <script defer src="equations.js"></script>
 <script defer src="tensor.js"></script>
 <script defer src="metrics.js"></script>
@@ -149,10 +149,11 @@
 <script defer src="precision-view.js?v=70"></script>
 <script defer src="grail-survey.js?v=70"></script>
 <script defer src="survey-view.js?v=70"></script>
-<script defer src="afs-reality.js?v=82"></script>
-<script defer src="afs-corrections.js?v=82"></script>
-<script defer src="correction-view.js?v=82"></script>
-<script defer src="flight-view.js?v=82"></script>
+<script defer src="afs-ranging.js?v=83"></script>
+<script defer src="afs-reality.js?v=83"></script>
+<script defer src="afs-corrections.js?v=83"></script>
+<script defer src="correction-view.js?v=83"></script>
+<script defer src="flight-view.js?v=83"></script>
 <script defer src="afs-cable-view.js?v=81"></script>
 <script defer src="research-notebook.js"></script>
 <script defer src="lab-optics.js"></script>
@@ -282,12 +283,14 @@
  <section id="fl-panel" hidden aria-labelledby="fl-title">
   <div class="hb-row"><div><small>NASA PDS &nbsp; / &nbsp; JPL NAIF</small><h2 id="fl-title">Flight data comparison</h2></div><button id="fl-close">Close</button></div>
   <p>Predict a lunar orbit from an archived state. Test how much the Moon's uneven gravity changes the fit to tracking data and reconstructed trajectories.</p>
-  <div class="hb-actions"><button id="cc-open">Continuous AFS corrections</button><button id="adaptive-open">GRAIL gravity and AFS</button><button id="segments-open">Recover GRAIL orbits</button><button id="jointorbits-open">Joint GRAIL orbit estimator</button><button id="multiday-open">Multi-day GRAIL orbits</button><button id="orbits-open">Reconstruct GRAIL orbits</button><button id="tracking-open">GRAIL Doppler &amp; ranging</button><button id="redshift-open">Clock &amp; orbit optimizer</button><button id="optimize-open">Mission optimizer</button><button id="mit-open">Comb stabilization</button><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
+  <div class="hb-actions"><button id="cc-open">AFS corrections &amp; ranging</button><button id="adaptive-open">GRAIL gravity and AFS</button><button id="segments-open">Recover GRAIL orbits</button><button id="jointorbits-open">Joint GRAIL orbit estimator</button><button id="multiday-open">Multi-day GRAIL orbits</button><button id="orbits-open">Reconstruct GRAIL orbits</button><button id="tracking-open">GRAIL Doppler &amp; ranging</button><button id="redshift-open">Clock &amp; orbit optimizer</button><button id="optimize-open">Mission optimizer</button><button id="mit-open">Comb stabilization</button><button id="env-open">Comb environmental tests</button><button id="ot-open">Lunar optical transfer</button><button id="fu-open">AFS + optical links</button><button id="tech-open">Technology feasibility</button><button id="rq-open">5σ requirements</button><button id="iso-open">AFS-only 5σ test</button><button id="cp-open">Carrier tracking</button><button id="kf-open">Joint Kalman filter</button><button id="es-open">Error budget</button><button id="pc-open">Clock requirements</button><button id="gs-open">Search all GRAIL data</button><button id="fl-packets">Raw timing &amp; AFS</button><button id="fl-primary">GRAIL · Primary mission</button><button id="fl-extended">GRAIL · Extended mission</button><button id="fl-orbiter">LRO · November 2022</button></div>
   <section id="cc-panel" hidden aria-labelledby="cc-heading">
    <small>LUNAR NAVIGATION &nbsp; / &nbsp; AFS</small>
-   <h3 id="cc-heading">Can AFS deliver meter or centimeter accuracy?</h3>
+   <h3 id="cc-heading">Can combined tracking improve AFS navigation?</h3>
    <p>Replay LRO and GRAIL A/B as hypothetical transmitters alongside simulated relays. Test whether relativistic clock corrections hold up under clock instability, orbit errors, receiver noise and delayed updates. These spacecraft did not broadcast AFS.</p>
    <form id="cc-form">
+    <div class="hb-actions"><button type="button" id="cc-base">Baseline · 4 m prior</button><button type="button" id="cc-precision">Precision · 35 cm prior</button><button type="button" id="cc-frontier">Experimental · 4 mm prior</button></div>
+    <p>Choose a starting design to set the clock, receiver and tracking inputs. The prior is the initial orbit uncertainty per axis. Only the experimental design uses a hypothetical lunar laser network.</p>
     <div class="fl-fields" id="cc-orbit"></div>
     <h4>Correction strategy</h4>
     <div class="fl-fields" id="cc-budget"></div>
@@ -297,6 +300,11 @@
      <div class="fl-fields" id="cc-errors"></div>
      <h4>Delivery and repeatability</h4>
      <div class="fl-fields" id="cc-delivery"></div>
+     <div class="hb-row"><h4>Tracking network</h4><label>Comparison<select id="cc-network"><option value="on">All seven combinations</option><option value="off">No tracking</option></select></label></div>
+     <fieldset id="cc-sensors">
+      <div id="cc-ranging" class="fl-fields"></div>
+      <p>Range inputs are one-way equivalent standard deviations. Each link also has a persistent bias drawn once per trial. Laser returns are sampled from visible opportunities. The filter uses only measurements available by the issue time of the most recently delivered AFS correction.</p>
+     </fieldset>
      <p>Use the same seed to compare designs under the same disturbances. Each trial repeats the orbital geometry with a different noise history. Allow at least one full update interval plus delivery time before expiry.</p>
     </fieldset>
     <details><summary>Separate deterministic bounds</summary><p>These limits apply only to the reference calculation. The noise simulation uses the standard deviations above.</p><div class="fl-fields" id="cc-bounds"></div></details>
@@ -304,6 +312,21 @@
    </form>
    <p id="cc-status" role="status"></p>
    <div id="cc-results" hidden>
+    <section id="cc-fusion" hidden>
+     <small>ORBIT ESTIMATION &nbsp; / &nbsp; PAIRED TRIALS</small>
+     <h3 id="cc-find"></h3>
+     <div id="cc-benefit"></div>
+     <p id="cc-conclusion"></p>
+     <div class="fl-scroll" id="cc-networks"></div>
+     <p>Orbit RMS is the error per axis immediately after tracking updates. The position columns include correction age, clock instability and receiver noise. P95 is the 95th percentile over valid fixes. A pass requires 95% of scheduled samples within tolerance, both overall and for the subset with archival links. A missing fix counts as a miss.</p>
+     <p id="cc-opportunities"></p>
+     <div class="hb-actions"><button id="cc-inspect">Inspect first trial</button><button id="cc-networkcsv">Network CSV</button><button id="cc-orbitcsv">Orbit history CSV</button><button id="cc-fixcsv">Paired fixes CSV</button><button id="cc-study">Save study</button><button id="cc-data">Full JSON</button></div>
+     <details><summary>How tracking changes the orbit estimate</summary>
+      <p>All seven combinations use the same truth, range noise, link biases, clock histories and delivery schedule. A joint Kalman filter estimates three position errors per spacecraft, retaining cross-spacecraft covariance. Two-way ground and laser ranges constrain absolute position along each sightline. Inter-satellite ranges measure differences and cannot sense a common translation. Ranging does not directly correct the AFS clocks.</p>
+      <p>Earth stations use three illustrative rotating locations, a 10° elevation mask and lunar occultation. The optional lunar laser network uses six surveyed anchors on a sphere. Satellite pairs use three fixed index offsets and require a clear path past the Moon. All visible links can be sampled concurrently. The model omits scheduling contention, atmosphere, terrain and tracking processing time. Each tracking error evolves under the same Gauss–Markov prior as the simulation. This is an optimistic position-error model without velocity estimation or independent flight observations.</p>
+      <p>Baseline settings draw on <a href="https://ipnpr.jpl.nasa.gov/progress_report/42-203/203C.pdf#page=6">JPL radio ranging</a> and <a href="https://doi.org/10.1186/s40623-020-01243-w">Grasse laser measurements of LRO</a>. Their reported precision does not establish network performance. The crosslink inputs are design assumptions. <a href="https://github.com/banderson777/Warp-Drive-Wind-Tunnel/blob/main/research/afs-ranging.md">Read the seven-day study and assumptions</a>.</p>
+     </details>
+    </section>
     <section id="cc-real" hidden>
      <h4 id="cc-real-title"></h4>
      <div id="cc-cards"></div>
@@ -336,7 +359,7 @@
     <p id="cc-notice" role="status"></p>
     <div class="fl-plot">
      <div class="hb-row"><h4 id="cc-view"></h4><label>Archived trajectory<select id="cc-craft"></select></label></div>
-     <label>Plot<select id="cc-metric"><option>Signed clock residual · ps</option><option>Gravity and motion · ns</option><option>3D position error and bound · mm</option><option>Trial 1 and reference · mm</option></select></label>
+     <label>Plot<select id="cc-metric"><option>Signed clock residual · ps</option><option>Gravity and motion · ns</option><option>3D position error and bound · mm</option><option>Trial 1 and reference · mm</option><option>Combined tracking and no tracking · m</option></select></label>
      <canvas id="cc-chart" width="1200" height="236" aria-label="Time series for the selected metric. Inspect epochs with the slider below."></canvas>
      <label><span id="cc-legend"></span><input type="range" id="cc-cursor" min="0" step="1" value="0"></label>
      <div class="hb-actions"><button id="cc-peak">Largest clock residual</button><button id="cc-worst">Largest 3D error</button></div>

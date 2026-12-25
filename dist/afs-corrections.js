@@ -2,19 +2,24 @@
 const AFSCorrections=(()=>{
  const node=typeof module==='object',C=299792458,ps=C*1e-12;
  const reality=()=>node?require('./afs-reality'):AFSReality;
+ const ranging=()=>node?require('./afs-ranging'):AFSRanging;
  const defaults={revision:1,day:1,hours:24,step:10,lat:-89.5,lon:35,mask:5,count:24,field:'grgm1200a',
   phase_ps:0,rate_e15:0,orbit_mm:0,interval:300,order:1};
  const intervals=[10,20,30,40,50,60,90,120,130,140,150,160,170,180,240,300,450,600,900,1200,1300,1400,1500,1600,1700,1800,2700,3600,5400,7200,10800,21600];
  const methods=['Phase only','Phase + rate','Phase + rate + drift'];
  function validate(p){
   const inRange=(k,a,b)=>Number.isFinite(p[k])&&p[k]>=a&&p[k]<=b;
-  if(!p||Object.keys(p).some(k=>k!=='noise'&&!Object.hasOwn(defaults,k))||p.revision!==1||!Number.isInteger(p.day)||!inRange('day',1,7)||
+  if(!p||Object.keys(p).some(k=>k!=='noise'&&k!=='tracking'&&!Object.hasOwn(defaults,k))||p.revision!==1||!Number.isInteger(p.day)||!inRange('day',1,7)||
      ![6,12,24].includes(p.hours)||![5,10].includes(p.step)||p.hours*3600/p.step>12000||
      !inRange('lat',-90,90)||!inRange('lon',-180,180)||!inRange('mask',0,90)||![12,24,36].includes(p.count)||
      !['grgm1200a','grgm900c','sphere'].includes(p.field)||!inRange('phase_ps',0,1e6)||!inRange('rate_e15',0,1e6)||
      !inRange('orbit_mm',0,1e6)||!intervals.includes(p.interval)||![0,1,2].includes(p.order))
    throw Error('Check correction inputs. Use 6 or 12 hours for a 5-second integration step.');
   if(p.noise!==undefined)reality().validate(p.noise);
+  if(p.tracking!==undefined){
+   if(!p.noise)throw Error('Ranging requires navigation error simulation.');
+   ranging().validate(p.tracking);
+  }
   return p;
  }
  // Add this signed offset to the transmitting clock. Coefficients are in ps, ps/s and ps/s².
@@ -88,6 +93,7 @@ const AFSCorrections=(()=>{
     j:l.j,truth:l.truth,delay:l.delay,col:fit.columns[q],sine:-l.h[2],
     u:F.u.map((v,d)=>-l.h[0]*F.east[d]-l.h[1]*F.north[d]-l.h[2]*v)
    })):[]});
+   if(config.tracking&&t%config.tracking.spacing===0)geometry[i].ranges=ranging().frame(config,t,F,[...F.spice,...prop.states],L);
    const firstAge=i?0:Math.max(...links.map(l=>l.delay));
    const row={utc:new Date(p.utc+1000*t).toISOString(),time_s:t,links:visible.length,archive_links:archived,
     pdop:valid?fit.pdop:null,position_gain:gain};

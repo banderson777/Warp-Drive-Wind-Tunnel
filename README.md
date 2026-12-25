@@ -2,6 +2,10 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Combined tracking for lunar AFS
+
+[Compare ground radio, inter-satellite ranging and laser ranging](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=corrections&v=83#afs-tx) with all seven tracking combinations, a no-tracking control and a perfect-orbit comparison. The [seven-day study](research/afs-ranging.md) reports which simulated designs met the meter and centimeter criteria after clock instability, receiver noise and correction latency.
+
 ## AFS navigation with realistic errors
 
 [Run the expanded corrections lab](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=corrections&v=82#afs-tx) to test transmitter instability, correlated orbit errors, receiver tracking, multipath and delayed or lost updates. The [seven-day simulation study](research/afs-noise.md) compares a LANS-scale baseline with two prospective designs and records how often the receiver met 1 m and 1 cm targets.

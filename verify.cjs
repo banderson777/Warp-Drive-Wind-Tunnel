@@ -20,6 +20,7 @@ require('./segmented-test.cjs');
 require('./adaptive-test.cjs');
 require('./correction-test.cjs');
 require('./afs-reality-test.cjs');
+require('./afs-ranging-test.cjs');
 const Warp = require('./dist/physics');
 const settings = { speed: .65, radius: 2.1, width: .37, compactness: .4 };
 const flat = { ...settings, model: 'flat', speed: 0 };

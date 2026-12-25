@@ -71,6 +71,7 @@ const AFSReality=(()=>{
  }
  function analyze(config,geometry,history,correct,notify=()=>{}){
   const p=validate(config.noise),dt=config.step,N=geometry.length,n=history.length;
+  const tracking=config.tracking?(typeof module==='object'?require('./afs-ranging'):AFSRanging).study(config,geometry,n,random,quantile):null;
   const periods=[...new Set([10,30,60,120,150,160,300,600,900,1500,1800,config.interval])].sort((a,b)=>a-b);
   const stats=[...periods,config.interval].map(newStats),trace=[],trials=[];
   const parts={relativity:[],clock:[],orbit:[],receiver:[]};
@@ -79,7 +80,7 @@ const AFSReality=(()=>{
   const mp=Math.exp(-dt/60),mpScale=Math.sqrt(1-mp*mp);
   const walk=c*1e-15*p.walk_e15*Math.sqrt(dt),white=c*1e-15*p.white_e15*Math.sqrt(dt);
   for(let trial=0;trial<p.trials;trial++){
-   notify(trial/p.trials);
+   notify((tracking?.6:1)*trial/p.trials);
    const seed=(p.seed+Math.imul(trial+1,0x9e3779b1)+Math.imul(config.day,0x85ebca6b))|0;
    const {normal}=random(seed),delivery=random(seed^0x4f15c021);
    const delay=Float64Array.from({length:N},delivery.normal),drop=Float64Array.from({length:N},delivery.uniform);
@@ -103,6 +104,7 @@ const AFSReality=(()=>{
       a.phase[i]=a.phase[i-1]+white*normal()+dt*(a.frequency[i-1]+.5*dy+walk*normal()/Math.sqrt(12));
      }
     }
+    tracking?.orbit(trial,i,nodes);
     if(g.valid)for(const l of g.links){
      const a=nodes[l.j],u=l.u;
      a.orbit=p.orbit_mm*.001*(u[0]*a.axis[0]+u[1]*a.axis[1]+u[2]*a.axis[2]);
@@ -119,7 +121,7 @@ const AFSReality=(()=>{
      }
      if(k<0){s.missing++;continue;}
      if(!g.valid)continue;
-     let x=0,y=0,z=0,b=0;
+     let x=0,y=0,z=0,b=0,orbitClock=0;
      const component=selected?Array(12).fill(0):null;
      for(const l of g.links){
       const a=nodes[l.j],v=l.col;
@@ -127,6 +129,7 @@ const AFSReality=(()=>{
       const clk=-(a.residual[k]+a.phase[i]-a.phase[k]-a.frequency[k]*age);
       const e=rel+clk+a.orbit+a.receiver;
       x+=v[0]*e;y+=v[1]*e;z+=v[2]*e;b+=v[3]*e;
+      if(selected)orbitClock+=v[3]*a.orbit;
       if(selected)for(let d=0;d<3;d++){
        component[d]+=v[d]*rel;component[3+d]+=v[d]*clk;
        component[6+d]+=v[d]*a.orbit;component[9+d]+=v[d]*a.receiver;
@@ -137,6 +140,7 @@ const AFSReality=(()=>{
      s.m+=m;s.cm+=cm;hit.m+=m;hit.cm+=cm;hit.n++;
      if(g.archived){s.archive.push(pos);s.am+=m;s.acm+=cm;}
      if(selected){
+      tracking?.record(trial,i,k,x,y,z,b,component,orbitClock);
       if(r){r.position_m=pos;r.receiver_ps=b/ps;}
       let d=0;
       for(const name of Object.keys(parts)){
@@ -155,7 +159,7 @@ const AFSReality=(()=>{
   const sweep=stats.map(s=>summarize(s,N*p.trials,assisted*p.trials));
   const instant=sweep.pop();
   const best=key=>sweep.filter(s=>s[key]).at(-1)?.interval_s??null;
-  return {model:'afs-noise-1',instant,sweep,trials,trace,selected:sweep.find(s=>s.interval_s===config.interval),
+  return {model:'afs-noise-1',...(tracking?{tracking:tracking.run(f=>notify(.6+.4*f))}:{}),instant,sweep,trials,trace,selected:sweep.find(s=>s.interval_s===config.interval),
    max_meter_s:best('meter_pass'),max_cm_s:best('cm_pass'),
    components_p95_m:Object.fromEntries(Object.entries(parts).map(([k,a])=>[k,quantile(a)]))};
  }
