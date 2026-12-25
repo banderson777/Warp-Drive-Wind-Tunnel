@@ -3,13 +3,15 @@ const MultiDay=(()=>{
  const O=typeof module==='object'?require('./orbit-study'):OrbitStudy;
  const digest='eeaa682c5a144992a26ca8c6904fce3ff53e5161c5e818fba5e7a0c41216519d';
  const jointDigest='cc13fa6c925538cf7f23792cdab730bc07da131c411a5778378d9905761f90b6';
+ const segmentDigest='2426748b8574f44cd48809540f4b11d8885bdc3827547ba189e5d71b4caede62';
+ const segmented=()=>({...joint(),multiday:{...joint().multiday,digest:segmentDigest,noise:'serial'}});
  const joint=()=>({...settings(),multiday:{...settings().multiday,digest:jointDigest,link:.05}});
  const labels={glgm3:'GLGM-3 · 150',grgm1200a:'GRGM1200A · 180'};
  const settings=()=>({...O.settings(),multiday:{field:'glgm3',scope:'window',digest}});
  function validate(o){
   const p=o.multiday;
   if(!p||!o.reconstruction||o.reconstruction.pad!==180||!['window','arc'].includes(p.scope)||
-    !(p.digest===digest&&Object.keys(p).length===3||p.digest===jointDigest&&Object.keys(p).length===4&&Number.isFinite(p.link)&&p.link>=.000001&&p.link<=50)||
+    !(p.digest===digest&&Object.keys(p).length===3||(p.digest===jointDigest&&Object.keys(p).length===4||p.digest===segmentDigest&&Object.keys(p).length===5&&['white','serial'].includes(p.noise))&&Number.isFinite(p.link)&&p.link>=.000001&&p.link<=50)||
     typeof p.field!=='string'||!Object.hasOwn(labels,p.field))throw Error('Invalid multi-day orbit study or archive revision.');
  }
  async function sha(b){
@@ -17,7 +19,7 @@ const MultiDay=(()=>{
   return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
  }
  async function verify(data,id,expected=digest){
-  if(![digest,jointDigest].includes(expected)||data.index!==id||await sha(new TextEncoder().encode(JSON.stringify(data)))!==expected)
+  if(![digest,jointDigest,segmentDigest].includes(expected)||data.index!==id||await sha(new TextEncoder().encode(JSON.stringify(data)))!==expected)
    throw Error('Multiday archive changed. Refresh the page to start a new study.');
   return data;
  }
@@ -25,7 +27,7 @@ const MultiDay=(()=>{
   const map=new Map(record.rows.map(r=>[r[0],r])),p=o.reconstruction;
   if(map.size!==study.rows.length||map.size!==record.rows.length)throw Error('Orbit coverage mismatch.');
   const rows=study.rows.map(w=>{
-   const [key,id,a,b,sigma,link]=map.get(w.key),arc=record.arcs[id];
+   const [key,id,a,b,sigma,link,cross]=map.get(w.key),arc=record.arcs[id];
    const [u,v]=scope==='window'?[a,b]:[arc.a?.test??a,arc.b?.test??b];
    const r={key,day:w.day,start:w.start,end:w.end,minutes:w.minutes,field,scope,arc_id:id,first:arc.first,last:arc.last};
    for(const [sat,test] of [['a',u],['b',v]]){
@@ -33,7 +35,9 @@ const MultiDay=(()=>{
     Object.assign(r,{[sat+'_train']:fit?.count??null,[sat+'_train_rms']:fit?.train??null,[sat+'_s_count']:test[0],[sat+'_x_count']:test[1],
      [sat+'_s_rms']:test[2],[sat+'_x_rms']:test[3]});
    }
-   r.paired=!!(arc.a&&arc.b);
+   r.paired=!!(arc.a&&arc.b&&!cross);
+   if(arc.reason)Object.assign(r,{parent_id:arc.parent,split:arc.reason,boundary:!!cross,previous_pair:arc.priorPair,
+    recovered:r.paired&&!arc.priorPair,noise:record.noise});
    r.checked=r.paired&&[u,v].every(x=>x[0]>=p.min&&x[1]>=p.min&&Number.isFinite(x[2])&&Number.isFinite(x[3]));
    r.passed=r.checked&&[u,v].every(x=>Math.max(x[2],x[3])<=p.rms);
    if(link){
@@ -54,6 +58,13 @@ const MultiDay=(()=>{
   for(const a of arcs){
    const src=record.arcs[a.id];
    if(!src.forces)continue;
+   if(src.reason){
+    Object.assign(a,{parent_id:src.parent,split:src.reason,previous_pair:src.priorPair,noise:record.noise,
+     restart:src.restart,removed_a:src.removed[0],removed_b:src.removed[1],recovered:rows.filter(r=>r.arc_id===a.id&&r.recovered).length});
+    for(const [i,k] of ['a','b','kbr'].entries()){
+     a[k+'_lag_pairs']=src.lags[i][0];a[k+'_lag_r']=src.lags[i][1];
+    }
+   }
    const [count,rms,n,err,m,range]=src.link;
    Object.assign(a,{kbr_fit:count,kbr_fit_rms_m_s:rms,kbr_count:n,kbr_rms_m_s:err,change_count:m,change_rms_m:range});
    for(const [i,f] of src.forces.entries()){
@@ -66,8 +77,31 @@ const MultiDay=(()=>{
   }
   return {rows,arcs,...(maneuvers.length?{maneuvers}:{}),...O.summarize(rows,o,study)};
  }
- function audit(study,data,o,baseline){
+ function recovery(study,data,o,prior){
+  const {field,scope,noise}=o.multiday,comparison=[];
+  if(!prior||!data.models.serial||!data.models.white)throw Error('Missing segment comparison records.');
+  let selected;
+  for(const k of Object.keys(labels))for(const mode of ['original','white','serial'])for(const gate of ['window','arc']){
+   const rec=mode==='original'?prior.models[k]:{...data.models[mode][k],noise:mode};
+   const result=model(study,rec,o,k,gate);
+   const title={original:'Original',white:'Split · independent',serial:'Split · correlated'}[mode];
+   comparison.push(...result.summary.map(s=>({model:title+' · '+labels[k],scope:gate,...s})));
+   if(k===field&&gate===scope&&mode===noise)selected=result;
+  }
+  const counts=selected.rows.filter(r=>r.recovered);
+  const recovered={windows:counts.length,qualified:counts.filter(r=>r.screened).length,
+   parents:new Set(counts.map(r=>r.parent_id)).size,excluded:selected.rows.filter(r=>r.boundary).length,
+   unpaired:selected.rows.filter(r=>!r.boundary&&!r.paired).length,
+   lost:selected.rows.filter(r=>r.previous_pair&&!r.paired).length};
+  const method='Failed multi-day arcs are split at maneuver buffers or the midpoint. Each segment has its own state and covariance. '+
+   (noise==='serial'?'Tracking innovations assume one-minute correlations of 0.80 for S-band and 0.95 for Ka-band. ':'The control assumes independent errors. ')+
+   'Validation retains the original holdouts. Windows spanning boundaries use the free velocity fit. The 5σ results are conditional optical simulations.';
+  const orbits={...selected,field,scope,noise,recovered,digest:segmentDigest,method,comparison,measuredReliability:null,sources:data.sources,training:data.training,files:data.files};
+  return {...study,orbits,method:method+' '+study.method.slice(study.orbits.method.length).trim(),met:false,verdict:'Flight reliability unverified'};
+ }
+ function audit(study,data,o,baseline,prior){
   validate(o);
+  if(o.multiday.noise)return recovery(study,data,o,prior);
   const field=o.multiday.field,comparison=study.orbits.summary.map(s=>({model:'Kepler · short arcs',scope:'window',...s}));
   const coupled=o.multiday.digest===jointDigest;
   if(coupled){
@@ -88,19 +122,38 @@ const MultiDay=(()=>{
   return {...study,orbits,method:method+' '+study.method.slice(study.orbits.method.length).trim(),met:false,verdict:'Flight reliability unverified'};
  }
  const cache=new Map();
- async function trace(data,field,id,request=fetch){
-  const arc=data.models[field].arcs[id],f=data.files[arc.block];
-  if(!arc.a&&!arc.b)return [];
-  if(!cache.has(f.id)){
+ async function unpack(f,request){
    const res=await request('/multiday-data/'+f.id,{credentials:'omit',signal:AbortSignal.timeout(90000)});
    if(!res.ok)throw Error('Trajectory unavailable. Retry the study.');
    const bytes=await res.arrayBuffer();
    if(bytes.byteLength!==f.size||await sha(bytes)!==f.id)throw Error('Trajectory integrity check failed.');
    const raw=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
    if(raw.byteLength!==f.raw)throw Error('Incomplete trajectory.');
+   return raw;
+ }
+ async function loadSegments(manifest,id,request=fetch){
+  await verify(manifest,id,segmentDigest);
+  const data=JSON.parse(new TextDecoder().decode(await unpack(manifest.files[0],request)));
+  if(data.index!==id||JSON.stringify(data.files)!==JSON.stringify(manifest.files.slice(1)))throw Error('Segment archive mismatch.');
+  return data;
+ }
+ async function block(data,f,request){
+  if(!cache.has(f.id)){
+   const raw=await unpack(f,request);
+   if(f.reference){
+    const ref=data.files.find(x=>x.id===f.reference);
+    if(!ref||ref.reference||ref.raw!==f.raw)throw Error('Missing trajectory reference.');
+    const base=new Uint8Array((await block(data,ref,request)).buffer),v=new Uint8Array(raw);
+    for(let i=0;i<v.length;i++)v[i]^=base[i];
+   }
    cache.set(f.id,new DataView(raw));
   }
-  const v=cache.get(f.id);
+  return cache.get(f.id);
+ }
+ async function trace(data,field,id,request=fetch,noise){
+  const arc=(noise?data.models[noise]:data.models)[field].arcs[id],f=data.files[arc.block];
+  if(!arc.a&&!arc.b)return [];
+  const v=await block(data,f,request);
   return Array.from({length:arc.minutes+1},(_,i)=>{
    const row={tdb_s:arc.start+60*i,elapsed_min:i};
    for(const [k,sat] of ['a','b'].entries()){
@@ -112,6 +165,6 @@ const MultiDay=(()=>{
    return row;
   });
  }
- return {settings,joint,validate,verify,labels,audit,trace};
+ return {settings,joint,segmented,loadSegments,validate,verify,labels,audit,trace};
 })();
 if(typeof module==='object')module.exports=MultiDay;

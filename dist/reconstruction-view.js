@@ -7,18 +7,23 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   for(const k of ['model-box','scope-box','model-note','multi','multi-limit'])el(k).hidden=!multi;
   for(const k of ['pad-box','kepler-note','kepler-limit','kepler-phase'])el(k).hidden=!!multi;
   el('scope').value=multi?.scope??'window';el('field').value=multi?.field??'glgm3';
-  const joint=!!multi?.link;
+  const joint=!!multi?.link,seg=!!multi?.noise;
+  for(const k of ['segment-intro','segment-limit','noise-box','recovery','serial'])el(k).hidden=!seg;
+  el('noise').value=multi?.noise??'serial';
+  el('scope').options[1].text=seg?'Entire fitted segment':'Entire multi-day arc';
+  say('map-title',seg?'Explore 79 fitted intervals':'Explore 66 continuous arcs');
   for(const k of ['joint-intro','joint-limit','link-box','joint-panel'])el(k).hidden=!joint;
+  el('joint-intro').hidden=seg||!joint;
   el('original').hidden=joint;el('multi-limit').hidden=joint||!multi;
   el('link').disabled=!joint;el('link').value=multi?.link??.05;
-  say('compare-title',joint?'How much does joint estimation improve detection?':'Does a longer fit change the result?');
-  say('heading',joint?'Joint GRAIL orbit estimator':multi?'Continuous multi-day orbit reconstruction':'Independent orbit reconstruction');
+  say('compare-title',seg?'How do segmentation and correlated errors change the forecast?':joint?'How much does joint estimation improve detection?':'Does a longer fit change the result?');
+  say('heading',seg?'Maneuver-aware orbit recovery':joint?'Joint GRAIL orbit estimator':multi?'Continuous multi-day orbit reconstruction':'Independent orbit reconstruction');
   $('od').hidden=el('controls').hidden=!p;
   for(const k of ['pad','rms','min','inflation']){
    el(k).disabled=!p;el(k).value=p?.[k]??'';
   }
   if(p){
-   txt('heading',joint?'Can spacecraft forces and ranging improve the 5σ forecast?':multi?'Can multi-day trajectories improve velocity calibration?':'Can independent GRAIL orbit fits calibrate velocity?');
+   txt('heading',seg?'Can recovered GRAIL orbits support 95% reliability at 5σ?':joint?'Can spacecraft forces and ranging improve the 5σ forecast?':multi?'Can multi-day trajectories improve velocity calibration?':'Can independent GRAIL orbit fits calibrate velocity?');
    txt('run','Evaluate orbit solutions');
   }
  }
@@ -26,10 +31,25 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   return {...OrbitStudy.settings().reconstruction,...Object.fromEntries(['pad','min','rms','inflation'].map(k=>[k,+el(k).value]))};
  }
  function compare(t,list){
+  if(t.recovered){
+   const r=t.recovered;
+   const cards=el('counts');cards.replaceChildren();
+   for(const [label,value] of [['Recovered windows',r.windows],['Newly qualified',r.qualified],['Across breaks',r.excluded],['Unsolved windows',r.unpaired]])
+    add(add(cards,'div',label),'strong',value);
+   say('recovery-text',r.parents+' original arcs gained coverage. '+r.lost+' previously paired windows lost coverage. '+
+    (t.noise==='serial'?'The selected fit accounts for serial correlation.':'The selected control treats samples as independent.')+
+    ' The original rows use the earlier joint solution without segmentation.');
+   const recovered=t.rows.filter(r=>r.recovered);
+   el('export-recovered').disabled=!recovered.length;
+   el('export-recovered').onclick=()=>csv('recovered-windows',recovered);
+   for(const [tag,item] of [['restored',recovered.find(x=>x.screened)||recovered[0]],['boundary',t.rows.find(x=>x.boundary)]]){
+    el(tag).disabled=!item;el(tag).onclick=()=>pick(list.find(w=>w.key===item.key));
+   }
+  }
   const paired=t.arcs.filter(a=>a.paired).length;
   say('finding',MultiDay.labels[t.field]+' · '+paired+' of '+t.arcs.length+' arcs have both trajectories. '+(t.scope==='arc'?'Each check pools withheld Doppler over the full arc.':'Each window needs its own withheld observations.')+' The conditional forecast '+(t.conditionalMet?'reaches':'misses')+' the reliability goal. Flight reliability remains unknown.');
   table('od-compare',['Gravity model','Checks','Qualifying windows','Detections','Lower bound','Perfect if paired'],
-   t.comparison.filter(r=>r.population==='Mission').map(r=>[r.model,r.scope==='arc'?'Full arc':'Window',r.screened+' / '+r.intervals,pct(r.detect_rate),pct(r.detect_lower),pct(r.perfect)]));
+   t.comparison.filter(r=>r.population==='Mission').map(r=>[r.model,r.scope==='arc'?(r.model.startsWith('Split')?'Segment':'Full arc'):'Window',r.screened+' / '+r.intervals,pct(r.detect_rate),pct(r.detect_lower),pct(r.perfect)]));
   say('independence','GLGM-3 is the independent gravity control. GRGM1200A uses GRAIL tracking, so its results share information with the mission. The two fields also differ in resolution. Every row uses the same simulated optical trials and keeps missing fits in the denominator.');
   if(t.maneuvers)el('burns').onclick=()=>csv('grail-maneuvers',t.maneuvers);
   el('comparison').onclick=()=>csv('multiday-models',t.comparison);
@@ -47,7 +67,7 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
     b.onfocus=b.onmouseenter=()=>say('arc-read',b.title);
     b.onclick=()=>{
      const options=t.rows.filter(r=>r.arc_id===a.id).sort((x,y)=>x.key.localeCompare(y.key));
-     pick(list.find(w=>w.key===(options.find(x=>x.screened)||options[0]).key));
+     pick(list.find(w=>w.key===(options.find(x=>x.screened)||options.find(x=>!x.boundary)||options[0]).key));
     };
    }
   }
@@ -67,7 +87,7 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
   if(t.field)compare(t,list);
   el('window').replaceChildren(...list.map(a=>new Option(span(a),a.key)));
   el('window').onchange=()=>pick(list.find(a=>a.key===el('window').value));
-  for(const [name,test] of [['example',r=>r.screened],['failed',r=>r.checked&&!r.passed],['gap',r=>!r.paired]]){
+  for(const [name,test] of [['example',r=>r.screened],['failed',r=>r.checked&&!r.passed],['gap',r=>!r.paired&&!r.boundary]]){
    const a=t.rows.find(test);
    el(name).disabled=!a;el(name).onclick=()=>pick(list.find(b=>b.key===a?.key));
   }
@@ -78,11 +98,19 @@ function ReconstructionView({$,txt,table,add,span,pick,csv,num}){
  function inspect(study,arc){
   const r=study.orbits.rows.find(x=>x.key===arc.key);
   el('window').value=r.key;
-  say('status',span(arc)+' · '+(!r.paired?'Missing orbit solution':!r.checked?'Insufficient withheld data':!r.passed?'Withheld rate exceeds limit':r.screened?'Qualifies for conditional forecast':'Calibration withheld')+' · Formal phase uncertainty '+pct(r.formal_fraction));
+  say('status',span(arc)+' · '+(r.boundary?'Window crosses a fit boundary':!r.paired?'Missing orbit solution':!r.checked?'Insufficient withheld data':!r.passed?'Withheld rate exceeds limit':r.screened?'Qualifies for conditional forecast':'Calibration withheld')+' · Formal phase uncertainty '+pct(r.formal_fraction));
   highlight=null;
+  if(study.orbits.recovered){
+   const a=study.orbits.arcs[r.arc_id],serial=study.orbits.noise==='serial';
+   say('segment-info','Original arc '+(a.parent_id+1)+' · '+a.split+' · '+(a.minutes/60).toFixed(2)+' hours'+
+    (a.restart?' · Seeded from the previous endpoint':'')+(r.recovered?' · Recovered window':'')+
+    (a.paired?' · '+(a.removed_a+a.removed_b)+' training samples rejected':' · Fit unavailable'));
+   table('od-lag',['Series','Assumed ρ','Measured r','Pairs'],['a','b','kbr'].map((k,i)=>[
+    ['S-band A','S-band B','Ka-band'][i],serial?(i===2?.95:.8):0,num(a[k+'_lag_r'],3),a[k+'_lag_pairs']]));
+  }
   if(study.orbits.maneuvers){
    const a=study.orbits.arcs[r.arc_id],burns=study.orbits.maneuvers.filter(e=>e.arc_id===a.id);
-   say('link-result','Arc '+(a.id+1)+' · '+a.first+' to '+a.last+' · '+(a.paired?
+   say('link-result','Arc '+(a.id+1)+' · '+a.first+' to '+a.last+' · '+(r.boundary?'This window spans a break. Only segment statistics are available.':a.paired?
     a.kbr_fit+' Ka-band rates fitted across the arc. The selected '+(r.scope==='window'?'window':'arc')+' has '+r.kbr_count+
     ' withheld rates (RMS '+num(r.kbr_rms_m_s,4)+' m/s) and '+r.change_count+' range changes (RMS '+num(r.change_rms_m,4)+' m).':'No paired solution. Recorded thruster activity remains available.'));
    table('od-forces',['Craft','Initial kg','Radiation scale','Thermal scale','Events'],['a','b'].map(k=>[

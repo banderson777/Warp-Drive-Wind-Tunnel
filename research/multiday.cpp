@@ -4,7 +4,7 @@
 using Six=array<double,6>;
 using Matrix=array<Six,6>;
 struct Frame{Mat rot,tide;};
-struct Observation{double t,y; Vec x,v;};
+struct Observation{double t,y; Vec x,v;int station=0;};
 struct PV{Vec x,v;};
 using State=array<PV,7>;
 struct Case{int seed;PV initial;vector<Observation> obs;};
@@ -132,7 +132,7 @@ static bool propagate(const Field &field,const Arc &arc,const Case &c,int span,S
  }
  return sol.fit.n>=40;
 }
-static void solve(const Field &field,const Arc &arc,int id,const string &prefix){
+static void solve(const Field &field,const Arc &arc,int id,const string &prefix,Solution *capture=nullptr){
  const auto &c=arc.craft[id];
  PV state=c.initial;
  if(c.obs.size()<60||norm(state.x)<1700)return;
@@ -169,7 +169,9 @@ static void solve(const Field &field,const Arc &arc,int id,const string &prefix)
  Solution result{};result.state=state;result.rows.resize(arc.minutes+1);
  Matrix covariance;
  if(!propagate(field,arc,c,arc.minutes,result)||result.fit.n!=int(c.obs.size())||
-    !result.fit.inverse(covariance)||!(sqrt(result.fit.raw/result.fit.n)<=30))return;
+    !result.fit.inverse(covariance))return;
+ if(capture){*capture=move(result);return;}
+ if(!(sqrt(result.fit.raw/result.fit.n)<=30))return;
  string name=prefix+to_string(arc.id)+char('a'+id);
  ofstream out(name+".bin",ios::binary);
  out.write((char*)result.rows.data(),sizeof(Row)*result.rows.size());

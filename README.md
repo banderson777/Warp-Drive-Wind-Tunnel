@@ -2,6 +2,10 @@
 
 Exploring Warp Theory, Worm Holes, Gravity Wells, and their Effects
 
+## Recovering missing GRAIL orbits under correlated tracking errors
+
+[Explore segmented estimation](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=segments&v=79#afs-tx). The GLGM-3 experiment recovers 146 missing windows and evaluates both spacecraft over 822 of 838 windows. The correlated tracking scenario gives 65.35% conditional detections with local checks and 83.29% with validation pooled within each segment. Both miss the 95% target. Compare independent and correlated fits, inspect residual correlations, and export the recovery records. The [methods and results](research/segmented-orbits.md) explain the limitations.
+
 ## Can joint GRAIL tracking reach 95% reliability at 5σ?
 
 [Open the joint estimator](https://gravitational-research-platform.ben-anderson534104.chatgpt.site/?lab=flight&source=jointorbits&v=78#afs-tx) to compare two lunar fields with and without spacecraft force estimates and inter-satellite ranging. Inspect 198 possible maneuver events, change the withheld Ka-band error limit, and export the fitted impulses and trajectories. The default GLGM-3 forecast rises from 58.51% to 63.60%. Pooling validation data by arc gives 81.50%. Neither supports a claim of 95% reliability. The [research guide](research/joint-orbits.md) explains the measured inputs, assumed optical instrument, missing coverage and reproduction steps.

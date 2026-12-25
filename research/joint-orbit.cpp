@@ -10,7 +10,7 @@ struct Extras{
  int n()const{return 8+3*burns.size();}
 };
 struct Link{int minute;double rate,change;};
-struct PairArc:Arc{vector<Vec> sun;Extras aux[2];vector<Link> link;};
+struct PairArc:Arc{int offset=0;vector<Vec> sun;Extras aux[2];vector<Link> link;};
 static Vec minus3(Vec x,const Vec& y){for(int i=0;i<3;i++)x[i]-=y[i];return x;}
 static Vec cross(const Vec& a,const Vec& b){
  return {a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]};
@@ -42,14 +42,33 @@ static void axpy(Track& a,const Track& b,double f){
   a[j].x[i]+=f*b[j].x[i];a[j].v[i]+=f*b[j].v[i];
  }
 }
+// The original estimator uses zero serial correlation. The segmented
+// experiment passes an explicit one-minute coefficient for each channel.
+struct Sample{double t,err;int station;V jac;};
 struct System{
  int n;
  D N;V b;
  double loss=0,ss[3]={},hold=0,range=0;
  int count[3]={},nh=0,nr=0;
  System(int n):n(n),N(n,V(n)),b(n){}
- void append(int type,double err,double sigma,const V& h){
-  if(type>=0){ss[type]+=err*err;count[type]++;}
+ void observations(int type,vector<Sample>& rows,double sigma,double rho){
+  sort(rows.begin(),rows.end(),[](auto& a,auto& b){return a.t<b.t;});
+  const Sample* prev=nullptr;
+  for(const auto& r:rows){
+   double dt=prev?r.t-prev->t:0;
+   double f=prev&&prev->station==r.station&&dt>=1&&dt<=90?pow(rho,dt/60.):0;
+   if(!f)append(type,r.err,sigma,r.jac);
+   else{
+    V h=r.jac;
+    for(int j=0;j<n;j++)h[j]-=f*prev->jac[j];
+    append(type,r.err-f*prev->err,sigma*sqrt(1-f*f),h,false);
+    ss[type]+=r.err*r.err;
+   }
+   prev=&r;
+  }
+ }
+ void append(int type,double err,double sigma,const V& h,bool raw=true){
+  if(type>=0){if(raw)ss[type]+=err*err;count[type]++;}
   const double z=abs(err)/sigma,w=(type<0||z<=5?1.:5/z)/(sigma*sigma);
   loss+=type<0||z<=5?z*z:5*(2*z-5);
   for(int i=0;i<n;i++)if(h[i]){
@@ -75,7 +94,8 @@ struct System{
   return true;
  }
 };
-static bool integrate(const Field& field,const PairArc& a,int sat,const V& params,System& sys,vector<Track>& samples){
+static bool integrate(const Field& field,const PairArc& a,int sat,const V& params,System& sys,vector<Track>& samples,double rho){
+ vector<Sample> rows;
  const Case &c=a.craft[sat];const Extras &e=a.aux[sat];
  int n=e.n(),off=sat?a.aux[0].n():0,mid=4*c.seed;
  const double *p=params.data()+off;
@@ -119,24 +139,32 @@ static bool integrate(const Field& field,const PairArc& a,int sat,const V& param
      PV y=at(i+1);
      h[off+i]=1000*(dot(d,y.v)-dot(v,y.x)+rate*dot(d,y.x)/range)/range;
     }
-    sys.append(sat,r.y-1000*rate,.05,h);index+=sign;
+    if(rho)rows.push_back({r.t,r.y-1000*rate,r.station,h});
+    else sys.append(sat,r.y-1000*rate,.05,h);
+    index+=sign;
    }
    if(sign>0)impulse(j+1,s,1);
    if((j+sign)%4==0)samples[(j+sign)/4]=s;
   }
  }
+ if(rho)sys.observations(sat,rows,.05,rho);
  for(int i=6;i<n;i++){
   V prior(sys.n);prior[off+i]=1;
   sys.append(-1,-p[i],1,prior);
  }
+ #ifdef SEGMENTED_ORBIT
+ return sys.count[sat]>=40;
+#else
  return sys.count[sat]>=60;
+#endif
 }
 struct Evaluation{
  System fit;
  vector<Track> s[2];
  Evaluation(int n):fit(n){}
- bool compute(const Field& field,const PairArc& a,const V& p,double linkSigma){
-  for(int i=0;i<2;i++)if(!integrate(field,a,i,p,fit,s[i]))return false;
+ bool compute(const Field& field,const PairArc& a,const V& p,double linkSigma,double groundRho,double linkRho){
+  vector<Sample> rows;
+  for(int i=0;i<2;i++)if(!integrate(field,a,i,p,fit,s[i],groundRho))return false;
   V h(p.size());
   for(const auto& l:a.link){
    const int j=l.minute;
@@ -144,9 +172,9 @@ struct Evaluation{
    Vec d=diff(j),v=minus3(s[1][j][0].v,s[0][j][0].v);
    double range=norm(d);if(!(range>1))return false;
    const double rate=dot(d,v)/range,err=l.rate-1000*rate;
-   if(j%60>=45){
+   if((a.offset+j)%60>=45){
     fit.hold+=err*err;fit.nh++;
-    if(j%60>45&&l.change<1e19){
+    if((a.offset+j)%60>45&&j>0&&l.change<1e19){
      double z=l.change-1000*(range-norm(diff(j-1)));fit.range+=z*z;fit.nr++;
     }
     continue;
@@ -156,12 +184,14 @@ struct Evaluation{
     const auto &y=s[i][j][u];
     h[k++]=(i?1000:-1000)*(dot(d,y.v)+dot(v,y.x)-rate*dot(d,y.x)/range)/range;
    }
-   fit.append(2,err,linkSigma,h);
+   if(linkRho)rows.push_back({60.*j,err,0,h});
+   else fit.append(2,err,linkSigma,h);
   }
+  if(linkRho)fit.observations(2,rows,linkSigma,linkRho);
   return fit.count[2]>=60&&isfinite(fit.loss);
  }
 };
-static void joint(const Field& field,const PairArc& a,const string& prefix){
+static void joint(const Field& field,const PairArc& a,const string& prefix,double groundRho=0,double linkRho=0){
  int n=a.aux[0].n()+a.aux[1].n(),calls=0;
  V p(n);
  D C;
@@ -170,7 +200,7 @@ static void joint(const Field& field,const PairArc& a,const string& prefix){
   V center=p;System normal(n);
   for(int i=0;i<(sigma>.1?5:10);i++){
    Evaluation trial(n);calls++;
-   if(trial.compute(field,a,p,sigma)&&trial.fit.loss<best){
+   if(trial.compute(field,a,p,sigma,groundRho,linkRho)&&trial.fit.loss<best){
     double diff=best-trial.fit.loss;
     center=p;normal=trial.fit;best=normal.loss;lambda=max(1e-13,lambda*.1);
     if(diff<best*1e-6)break;
@@ -196,7 +226,7 @@ static void joint(const Field& field,const PairArc& a,const string& prefix){
   p=center;
  }
  Evaluation final(n);
- if(!final.compute(field,a,p,.02)||!final.fit.inverse(C,0))return;
+ if(!final.compute(field,a,p,.02,groundRho,linkRho)||!final.fit.inverse(C,0))return;
  auto &fit=final.fit;
  for(int i=0;i<3;i++)if(sqrt(fit.ss[i]/fit.count[i])>30)return;
  const string name=prefix+to_string(a.id);
@@ -218,6 +248,7 @@ static void joint(const Field& field,const PairArc& a,const string& prefix){
  }
  if(!out||!info)throw runtime_error("Output failure");
 }
+#ifndef SEGMENTED_ORBIT
 int main(int argc,char**argv){
  if(argc!=4)return 1;
  string path=argv[1],model=argv[2],prefix=path+"/"+argv[3]+"-";
@@ -264,3 +295,4 @@ int main(int argc,char**argv){
  }
  cerr<<"Done "<<model<<" in "<<omp_get_wtime()-start<<" s\n";
 }
+#endif
